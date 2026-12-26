@@ -34,8 +34,9 @@ scripts/setup.sh model-small     # optional: the 1.55-bit model, 287 GB
 ```
 
 `setup.sh` pins the exact engine commit and the exact model revisions, so a later upstream change cannot alter the result.
-It is safe to run again: finished steps are skipped or resumed. `engine test` was run from nothing on 2026-12-26. The `model`
-steps wrap the same `hf` command and checksums that were used then, but the wrapped steps themselves were not re-run.
+It is safe to run again: finished steps are skipped or resumed. `engine test` was run from nothing on 2026-12-26. If a model file is
+already complete, the `model` steps only check its SHA-256 (about 10 minutes). Their download part has not been run through
+`setup.sh` itself; it uses the same `hf` command as the original download.
 
 What it does, if you prefer to do it by hand:
 
