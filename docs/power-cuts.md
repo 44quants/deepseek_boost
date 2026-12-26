@@ -41,7 +41,8 @@ starts and stops both GPUs and the CPU many times per second, which is harder on
 
 That explains why the power limit did not help (`-pl` reacts too slowly) and why the clock cap did: a lower clock also lowers
 the voltage and the spikes. Other causes are still possible: ageing of the supply, a cable, or the PCIe riser that one of the
-cards uses.
+cards uses. The cards also run with [gpu-unlock](https://github.com/Zagitta/gpu-unlock), which lets them do FP16/BF16 matrix maths
+at full speed. It was active during both cuts and may make the spikes higher; this was not tested.
 
 ## What should still be done
 

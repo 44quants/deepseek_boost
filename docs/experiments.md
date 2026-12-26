@@ -27,6 +27,7 @@ answer, without reading the prompt.
   code prompt gave 31.7 tok/s the first time and 49.8 the second. Do not quote numbers from repeated prompts.
 - Very short answers right after the start are slower too: with 50 tokens per answer the same setup gave 18 tok/s.
 - A background download was using the same SSD during the Basalt runs up to 24.8 tok/s, so those are a little too low.
+- The GPUs' tensor-core unlock was active in all runs; see [setup.md](setup.md#6-another-computer).
 - `bench_hard.py` runs 12 tasks with checkable answers at temperature 0. Code is executed in a sandbox against tests.
 
 ## 1. Research: which routes exist
@@ -167,6 +168,7 @@ Contexts above about 31,000 tokens were not tested.
 
 - **128 GB of RAM** would remove the SSD from the loop. This is probably the largest gain available.
 - Join the power supply's rails, then test without the clock cap ([power-cuts.md](power-cuts.md)). The cap's cost was not measured.
+- Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.
 - Give the 12 hard tasks to the old 3-bit model, and find harder tasks that separate the 1.75-bit and 1.55-bit models.
 - Test the 1.55-bit model with thinking on, and contexts above 31,000 tokens.

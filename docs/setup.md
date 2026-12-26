@@ -144,6 +144,11 @@ Only the first row was measured here. The rest follows from the engine's documen
 | RTX 40-series | Fork [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada), `ARCH=89`. The patch is made for one commit of Basalt-Ampere and may need porting |
 | RTX 50-series or newer | [Upstream Basalt](https://github.com/jesdga95/basalt). The same note about the patch |
 
+**One difference to know about:** the 3090s here run with [gpu-unlock](https://github.com/Zagitta/gpu-unlock), which removes
+NVIDIA's half-speed limit on FP16/BF16 matrix maths. It was active for every measurement in this repository. The engine uses such
+maths, mainly for reading prompts, so without the unlock long prompts may take longer. The effect was not measured. The setup
+does not need the unlock.
+
 Memory the models need to avoid the SSD entirely (GPU memory + free RAM): 122.1 GiB for 1.75-bit, 109.4 GiB for 1.55-bit.
 This computer has about 93 GiB, which is why the SSD matters here.
 
