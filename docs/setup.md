@@ -60,16 +60,16 @@ hf download florian862-art/DGX-Spark-DeepSeek-V4.1-1214-STQ-Exp DeepSeek-V4.1-Fl
 | `...STQ-1.750bpw-v2.basalt` | 300,093,740,257 | `62ba6501ffaea903b00b5cd0ff85d67a793856a969cc2423c51b8d9518f57e75` |
 | `...STQ-exp-test.basalt` | 286,504,195,291 | `b3444dcc6d7ea17c6f53e239605f663af3842f80601b18470d9db9f1b76fc55a` |
 
-To start the model from anywhere as `deepseek-fast`:
+To control the model from anywhere as `deepseek-fast-basalt`:
 
 ```bash
-ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast
+ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt
 ```
 
 ## 3. Start and check
 
 ```bash
-scripts/deepseek.sh                                      # leave it running; ready in about 35 s
+scripts/deepseek.sh start                                # runs in the background; ready in about 35 s
 curl -s http://127.0.0.1:8080/health                     # "loaded": true
 curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
   -d '{"messages":[{"role":"user","content":"What is 17*23?"}],"max_tokens":300}'
@@ -155,7 +155,7 @@ This computer has about 93 GiB, which is why the SSD matters here.
 |---|---|
 | The PC switches off instantly | Clock cap missing: [power-cuts.md](power-cuts.md) |
 | "Only N GiB of RAM is available" | Close programs, or start with the smaller `RAM_GIB` it suggests |
-| "Port 8080 is already in use" | The model is already running, or the old llama.cpp server is: `deepseek stop` |
+| "Port 8080 is used by another program" | On the original computer probably the old llama.cpp server: `deepseek-slow-llama stop` |
 | Out of GPU memory at start | Something else uses the cards. `nvidia-smi` shows what; unload Ollama models with `ollama stop NAME` |
 | `no grouped expert kernels for gate/up ? (214)` | The 1.55-bit model on an engine without the patch |
 | About 15-18 tok/s | The "tight spill" line is missing from the engine log. Check that `BASALT` points to the patched engine |

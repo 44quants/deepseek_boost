@@ -21,13 +21,16 @@ By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English p
 ## Daily use
 
 ```bash
-deepseek-fast                # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
-deepseek-fast small          # 1.55-bit model
-systemctl --user stop deepseek-basalt.scope    # stop (or Ctrl+C in its terminal)
+deepseek-fast-basalt start          # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
+deepseek-fast-basalt start small    # 1.55-bit model
+deepseek-fast-basalt status         # also: restart, log, help
+deepseek-fast-basalt stop
 ```
 
-`deepseek-fast` is a link in `~/.local/bin` to `scripts/deepseek.sh`. The older `deepseek` command on this computer is something
-else: it controls the slow llama.cpp server. Both use port 8080, so only one can run.
+It runs in the background, so the terminal can be closed. The command is a link in `~/.local/bin` to `scripts/deepseek.sh`.
+
+The old llama.cpp server on this computer has the same commands under the name `deepseek-slow-llama` (it was called `deepseek`
+before 2026-12-27; it is not part of this repository). Both use port 8080, so only one can run.
 
 - It asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
   cap. See [docs/power-cuts.md](docs/power-cuts.md).

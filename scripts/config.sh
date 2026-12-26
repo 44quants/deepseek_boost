@@ -1,5 +1,5 @@
 # config.sh: the paths and engine settings every script here shares. Edit this file to adapt to another computer.
-# Everything can also be set from the environment, e.g. DEEPSEEK_ROOT=/data/deepseek scripts/deepseek.sh
+# Everything can also be set from the environment, e.g. DEEPSEEK_ROOT=/data/deepseek scripts/deepseek.sh start
 export DEEPSEEK_ROOT=${DEEPSEEK_ROOT:-/mnt/data/basalt}          # fast NVMe, ~300 GB per model
 export CUDA_HOME=${CUDA_HOME:-/opt/cuda}
 export BASALT=${BASALT:-$DEEPSEEK_ROOT/engine${STOCK:+-stock}}   # built by setup.sh

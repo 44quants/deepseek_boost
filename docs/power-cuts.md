@@ -1,6 +1,6 @@
 # The power cuts
 
-**Rule: never run this model without the GPU clock cap.** `scripts/deepseek.sh` sets it on every start.
+**Rule: never run this model without the GPU clock cap.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it every time.
 
 ```bash
 sudo nvidia-smi -lgc 210,1400     # cap both cards at 1400 MHz; gone after a reboot
@@ -68,5 +68,5 @@ ExecStart=/usr/bin/nvidia-smi -lgc 210,1400
 WantedBy=multi-user.target
 ```
 
-After that, `SKIP_CLOCK_CAP=1 scripts/deepseek.sh` starts without asking for the password. The cap also slows down other GPU
+After that, `SKIP_CLOCK_CAP=1 deepseek-fast-basalt start` starts without asking for the password. The cap also slows down other GPU
 programs, including games.

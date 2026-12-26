@@ -6,14 +6,14 @@
 
 | Script | Use |
 |---|---|
-| `deepseek.sh [small]` | **Starts the model** on port 8080. Caps the GPU clocks, checks free RAM and the port. In the PATH as `deepseek-fast` |
+| `deepseek.sh start [small]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
 | `setup.sh STEP...` | Installs everything: `engine`, `test`, `model`, `model-small`, `verify` |
 | `config.sh` | Paths and engine settings. Not run directly |
 | `serve-basalt.sh [engine options]` | Starts only the engine, on port 8091, without the clock cap. The other scripts use it |
 
-To put the start script in the PATH on another computer: `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast`
+To put it in the PATH on another computer: `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 
-It is not the same as an older `deepseek` command on the original computer, which controls the slow llama.cpp server.
+On the original computer, `deepseek-slow-llama` controls the old llama.cpp server. It is not part of this repository.
 
 ## Benchmarks
 
