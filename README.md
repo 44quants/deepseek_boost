@@ -21,10 +21,13 @@ By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English p
 ## Daily use
 
 ```bash
-scripts/deepseek.sh          # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
-scripts/deepseek.sh small    # 1.55-bit model
+deepseek-fast                # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
+deepseek-fast small          # 1.55-bit model
 systemctl --user stop deepseek-basalt.scope    # stop (or Ctrl+C in its terminal)
 ```
+
+`deepseek-fast` is a link in `~/.local/bin` to `scripts/deepseek.sh`. The older `deepseek` command on this computer is something
+else: it controls the slow llama.cpp server. Both use port 8080, so only one can run.
 
 - It asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
   cap. See [docs/power-cuts.md](docs/power-cuts.md).
@@ -45,7 +48,7 @@ systemctl --user stop deepseek-basalt.scope    # stop (or Ctrl+C in its terminal
 
 | Folder | Contents |
 |---|---|
-| `scripts/` | `setup.sh` (install), `deepseek.sh` (daily use), `config.sh` (paths and settings), the benchmarks |
+| `scripts/` | Installation, daily use and benchmarks. Every script is described in [scripts/README.md](scripts/README.md) |
 | `patches/` | `basalt-3090-final.patch` is the one in use. `tight-spill.patch` is only our own change, without the upstream commits |
 | `results/` | Every benchmark's answers and speeds as JSON; `results/logs/` has engine logs and power recordings |
 | `tools/cache-sim/` | Recorded expert lookups and a simulator that replays them against cache policies |
