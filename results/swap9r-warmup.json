@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 24.9,
+  "wall_tps": 21.22,
+  "prefill": 12.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expiry = entry\n            if expiry is not None and time.monotonic() >= expiry:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        effective_ttl = ttl if ttl is not None else self._default_ttl\n        if effective_ttl is not None and effective_ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        expiry = None if effective_ttl is None else time.monotonic() + effective_ttl\n        with self._lock:\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expiry)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.5,
+  "wall_tps": 16.41,
+  "prefill": 15.7,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised purple and the sea a restless, grey animal. Elias, keeper of the Blackrock Point lighthouse, walked the beach as he did every morning after a squall, his boots sinking into the wet, kelp-strewn sand. He was searching for flotsam, for anything the sea had spat out in its fury.\n\nNear the jagged rocks at the point, something caught his eye. A bottle, green and barnacled, lying just above the tide line. It was a common enough find, but this one had a stopper sealed with a dollop of faded wax. He picked it up, the glass cold and slick in his weathered hand.\n\nBack in the lamp room, with the great lens polished and silent above him, Elias carefully pried out the cork. A single, rolled piece of paper fell out. It was yellowed but surprisingly dry. He unrolled it, his calloused fingers gentle on the fragile parchment.\n\nThe handwriting was neat, precise, and heartbreakingly hopeful.\n\n*To whoever finds this,*\n*My name is Clara. I am twelve years old. My father is a fisherman, and he is missing. His boat, the 'Sea Lily,' was last seen near these rocks. I am sending this message because I cannot send a search party. I am told the sea is too big. But I believe a light can find anything. If you are a keeper of a light, please, look for him. Look for a red flare. He promised to send one if he was in trouble. Please don't let his light go out.*\n\nElias read the letter three times. The ink was smudged in one corner, as if a tear had fallen there. He looked out the window at the vast, indifferent ocean. He knew the 'Sea Lily' had been lost a month ago, its wreckage found shattered on a distant shore. There was no red flare to look for"
+ }
+]

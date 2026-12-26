@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 18.8,
+  "wall_tps": 18.7,
+  "prefill": 357.1,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive or None\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 18.4,
+  "wall_tps": 18.27,
+  "prefill": 370.4,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The air smelled of salt and seaweed, a familiar and comforting scent. He was performing his usual post-storm survey, looking for debris or damage, when a glint of green caught his eye near the tide line.\n\nIt was a bottle, tumbled and weathered, half-buried in the wrack. Elias picked it up, the glass cool and smooth in his calloused hands. Inside, a single, rolled piece of paper was visible. He carefully uncorked it, the stopper crumbling, and teased out the note. The paper was brittle, but the handwriting was clear, if shaky.\n\nIt read: *“To whoever finds this. My name is Sarah. I am 9 years old. My father says the sea is a graveyard, but I think it’s a library. Every wave is a page. I am sending this to see if the story is true. If you are reading this, it is. Please write back. Tell me one thing you know.”*\n\nElias read it twice. He looked out at the vast, grey expanse of the ocean. He knew many things: the precise angle of the light beam, the speed of the tide, the loneliness that clung to the walls of his tower like damp. But none of those seemed right.\n\nHe walked back to the lighthouse, the bottle clutched in his hand. In his small, tidy kitchen, he found a piece of paper and a pen. He thought for a long time, the silence only broken by the distant cry of a gull. Finally, he wrote:\n\n*“Dear Sarah. You are right. The sea is a library. I know that a lighthouse doesn’t stop the storms. It just helps you find your way home through them. Keep writing your story.”*\n\n"
+ }
+]

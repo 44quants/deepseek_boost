@@ -1,0 +1,35 @@
+[
+ {
+  "test": "math",
+  "tokens": 159,
+  "tps": 24.5,
+  "wall_tps": 17.94,
+  "prefill": 22.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s go step-by-step.\n\n**Step 1: Total time from departure to arrival**  \nDeparture: 14:35  \nArrival: 17:10  \nTime difference: 17:10 − 14:35 = 2 hours 35 minutes = 155 minutes.\n\n**Step 2: Remove the stop time**  \nThe train stopped for 20 minutes, so moving time = 155 − 20 = 135 minutes.\n\n**Step 3: Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4: Calculate average moving speed**  \nDistance = 180 km  \nSpeed = distance ÷ time = 180 ÷ 2.25 = 80 km/h.\n\nANSWER: 80"
+ },
+ {
+  "test": "polish",
+  "tokens": 163,
+  "tps": 18.1,
+  "wall_tps": 15.87,
+  "prefill": 23.8,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) – zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego właśnie niebieskie światło dociera do naszych oczu z całego nieba, a nie tylko wprost ze Słońca. Ten sam mechanizm sprawia, że zachody słońca są czerwone – przy niskim Słońcu światło przechodzi przez grubszą warstwę atmosfery i niebieska część jest rozpraszana po drodze."
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 24.5,
+  "wall_tps": 23.07,
+  "prefill": 24.5,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised purple and the sea a restless, grey animal. Elias, keeper of the remote Ostrava Point lighthouse, walked the beach as he did every morning after a squall, collecting debris. Seaweed, a shattered lobster trap, a single rubber boot. Then he saw it, half-buried in the wrack line: a bottle, green and thick, sealed with a cork and a crust of tar.\n\nHe took it back to his cottage, warmed his hands by the stove, and pried the cork loose with a knife. Inside, rolled tight, was a piece of yellowed paper. The handwriting was cramped, the ink faded to brown.\n\n*To whoever finds this,*\n\n*My name is Clara. I am twelve. My father says the sea takes everything, but I don't believe him. I am sending this from the island of St. Kilda, though I don't know if anyone will ever read it. I am writing because I want someone to know I was here. I like the sound of rain on the roof and the way the lighthouse beam cuts through fog. If you are reading this, please look at the light tonight and think of me. That way we will be looking at the same thing.*\n\n*Yours, Clara*\n\nElias read it three times. St. Kilda was two hundred miles north, and the bottle had drifted for who knew how long. He checked the date at the bottom: 1911. Clara would be long dead, or very old. He didn't know which.\n\nThat night, he climbed the spiral stairs to the lamp room. The beam swung out over the water, steady and white. He stood in its path and thought of a girl he had never met, who had wanted only to be remembered. He thought of all the messages the sea swallowed, all the voices it kept.\n\nHe found a bottle of his own, wrote a reply, and sealed"
+ }
+]

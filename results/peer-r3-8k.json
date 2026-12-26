@@ -1,0 +1,35 @@
+[
+ {
+  "test": "code",
+  "tokens": 500,
+  "tps": 16.1,
+  "wall_tps": 13.44,
+  "prefill": 5.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            if self._is_expired(entry[1]):\n                del self._store[key]\n                return False\n            return True\n\n    def __len__(self) -> int:\n"
+ },
+ {
+  "test": "polish",
+  "tokens": 125,
+  "tps": 9.5,
+  "wall_tps": 6.65,
+  "prefill": 5.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a rozpraszanie Rayleigha jest znacznie silniejsze dla krótszych fal (niebieskich) niż dla dłuższych (czerwonych). Dzięki temu niebieskie światło jest rozpraszane we wszystkich kierunkach i dociera do nas z całego nieba, podczas gdy czerwone przechodzi przez atmosferę bardziej bezpośrednio. Dlatego widzimy niebo jako niebieskie, a nie czerwone."
+ },
+ {
+  "test": "prose",
+  "tokens": 464,
+  "tps": 15.8,
+  "wall_tps": 13.41,
+  "prefill": 4.6,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Lighthouse, walked the cobblestone beach, his boots crunching on the wet shingle. The sea, so recently a monster, was now a placid, grey beast, licking the shore with a gentle, rhythmic sigh. He was performing his morning ritual, scanning the tideline for debris, a habit born of decades of solitude.\n\nA glint of green caught his eye, nestled between a bleached plank and a tangle of kelp. It was a bottle, old and thick, its glass clouded by years of salt and sea. Elias knelt, his weathered fingers brushing away the sand. The cork was intact, sealed with a crust of brine. He tucked it into his coat pocket and continued his walk, a quiet anticipation humming beneath his skin.\n\nBack in the lamp room, with the great lens silent and still, Elias warmed the bottle's neck with his hands and carefully pried the cork loose. A single, rolled piece of paper slid out. It was brittle, yellowed, and smelled of the deep ocean. He unrolled it, his eyes tracing the faded ink.\n\n\"My Dearest Clara,\" it began. \"The sea has taken my ship, and I fear it will take me too. But I wanted you to know that my last thoughts are of you. Of the way you laughed when we danced in the kitchen, of the way you hummed while you painted. If this reaches you, know that my love for you is as vast and enduring as the ocean itself. It is the only thing I have left to give. Yours, forever, Thomas.\"\n\nElias read the words twice, a strange ache blooming in his chest. He had no Clara. He had no Thomas. He had only the sea and the light. But as he looked out the window at the vast, indifferent water, he felt a profound connection to the stranger's lost love. He carefully rolled the note back up, placed it in a small wooden box, and set it on his desk. The lighthouse keeper, a man who guided ships safely to shore, now held a piece of a ship that never made it, a testament to a love that refused to be lost."
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 20.1,
+  "wall_tps": 17.72,
+  "prefill": 12.6,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and expires_at <= time.monotonic()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            if ttl is None:\n                ttl = self.default_ttl\n            expires_at = None if ttl is None else time.monotonic() + ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self.capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n   "
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.9,
+  "wall_tps": 16.47,
+  "prefill": 12.7,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Alderney Point Light, walked the shingle beach, his boots crunching on seaweed and broken shells. He did this after every squall, collecting debris, a ritual as old as his tenure. The sea, having vented its fury, now offered up its secrets.\n\nNear the base of the black rocks, something caught his eye. A bottle, green and barnacled, lying just above the tide line. He picked it up, the glass cold and slick in his weathered hands. A cork sealed its neck, and inside, a single, rolled piece of paper.\n\nBack in the lamp room, with the great lens silent and still above him, Elias pried out the cork. The paper was brittle, the ink faded to a ghostly brown. He unrolled it, his heart a slow, steady drum against his ribs.\n\nThe message was not a cry for help, nor a lover’s plea. It was a single sentence, written in a neat, careful hand: *The light is not for the ships, but for the one who is lost.*\n\nHe read it again. The words were a riddle, a quiet confession. He had tended the light for thirty years, believing its purpose was to guide vessels through the treacherous channel. He had never thought of it as a beacon for a soul. Who was the lost one? A sailor, adrift? A passenger, searching for a shore that was not on any map? Or perhaps, Elias thought, it was the keeper himself. The one who kept the light, but was never guided by it.\n\nHe looked at the paper, then at the vast, darkening sea. For the first time, he felt the light was not just his duty, but his companion. It was a promise he had been keeping for someone he had never met. He carefully folded the note and placed it in his pocket,"
+ }
+]

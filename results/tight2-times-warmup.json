@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 19.4,
+  "wall_tps": 17.07,
+  "prefill": 11.9,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and expires_at <= time.monotonic()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            if ttl is None:\n                ttl = self.default_ttl\n            expires_at = None if ttl is None else time.monotonic() + ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self.capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n   "
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.7,
+  "wall_tps": 16.45,
+  "prefill": 13.7,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Lighthouse for forty years, walked the cobbled shore, his routine a comfort after the night’s fury. The sea, now calm, had deposited its usual gifts: kelp, driftwood, and the occasional shard of porcelain. But today, nestled in a tangle of seaweed, was a bottle. It was a dark green glass, sealed with a cork that looked ancient.\n\nHe picked it up, its weight familiar in his hand. Back in the lamp room, the great lens silent and still, he carefully pried the cork loose. A single, rolled slip of paper fell out. The handwriting was neat, deliberate, and achingly familiar. It was his own.\n\n*“To my future self,”* it began. *“I hope you are well. I hope you have found peace. Do you remember the summer of ‘62? The summer we built the boat, the one we named the ‘Sea Sparrow’? We planned to sail to the Azores. We never did. I’m writing this on the eve of our departure, and I am afraid. Afraid of the vastness, of the unknown. I’m sealing this bottle and throwing it into the tide, a message to the man I might become. If you find it, it means the sea has returned it to you. It means you are still here, still watching. Tell me, did you ever find the courage to leave? Or did you find that the lighthouse was the adventure all along?”*\n\nElias stared at the paper, his hands trembling. He remembered that boy, twenty-two and full of restless dreams. He remembered the fear that had ultimately kept him anchored to the shore. He had never sailed. He had never left. The lighthouse had been his world.\n\nHe looked out the window at the grey, endless water. The sea had returned his own"
+ }
+]

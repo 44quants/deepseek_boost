@@ -1,0 +1,79 @@
+[
+ {
+  "test": "code",
+  "tokens": 800,
+  "tps": 16.3,
+  "wall_tps": 15.35,
+  "prefill": 10.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                self._store.pop(key, None)\n                return\n            expires_at = (\n                None if effective_ttl is None else time.monotonic() + effective_ttl\n            )\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expires_at)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __len__(self) -> int:\n        with self._lock:\n            return len(self._store)\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return False\n            return True\n\n    def purge_expired(self) -> int:\n        with self._lock:\n            expired = [\n                k for k, (_, exp) in self._store.items()\n                if self._is_expired(exp)\n            ]\n            for k in expired:\n                del self._store[k]\n            return len(expired)\n\n\n# ---------------- Unit Tests ----------------\n\nimport unittest\n\n\nclass TestLRUCache(unittest.TestCase):\n    def test_basic_set_get(self):\n        cache = LRUCache(capacity=2)\n        cache.set(\"a\", 1)\n        cache.set(\"b\", 2)\n        self.assertEqual(cache.get(\"a\"), 1)\n        self.assertEqual(cache.get(\"b\"), 2)\n        self.assertIsNone(cache.get(\"c\"))\n\n    def test_lru_eviction(self):\n        cache = LRUCache(capacity=2)\n        cache.set(\"a\", 1)\n        cache.set(\"b\", 2)\n        cache.get(\"a\")  # a is now most recently used\n        cache.set(\"c\", 3)  # b should be evicted\n        self.assertIsNone(cache.get(\"b\"))\n        self.assertEqual(cache.get(\"a\"),"
+ },
+ {
+  "test": "math",
+  "tokens": 142,
+  "tps": 15.9,
+  "wall_tps": 10.63,
+  "prefill": 11.8,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s go step-by-step.\n\n**Step 1: Total time from departure to arrival**  \nDeparture: 14:35  \nArrival: 17:10  \nTime difference = 2 hours 35 minutes = 155 minutes.\n\n**Step 2: Subtract the stop time to get moving time**  \n155 minutes − 20 minutes = 135 minutes moving time.\n\n**Step 3: Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4: Calculate average moving speed**  \nDistance = 180 km  \nSpeed = 180 km ÷ 2.25 h = 80 km/h.\n\nANSWER: 80"
+ },
+ {
+  "test": "logic",
+  "tokens": 68,
+  "tps": 14.5,
+  "wall_tps": 9.36,
+  "prefill": 14.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let's compare their ages step by step:\n\n1. Anna is older than Ben → Anna > Ben  \n2. Carl is younger than Ben → Ben > Carl  \n3. Dana is older than Anna → Dana > Anna  \n\nOrder from oldest to youngest: Dana > Anna > Ben > Carl  \n\nSecond oldest = Anna.\n\nANSWER: Anna"
+ },
+ {
+  "test": "fact",
+  "tokens": 18,
+  "tps": 15.1,
+  "wall_tps": 6.59,
+  "prefill": 15.2,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The element with atomic number 74 is tungsten, and its chemical symbol is W."
+ },
+ {
+  "test": "polish",
+  "tokens": 186,
+  "tps": 11.9,
+  "wall_tps": 10.56,
+  "prefill": 15.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) – zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku nieba, widzimy głównie rozproszone światło niebieskie, które dociera do nas z całego nieba, a nie tylko wprost ze Słońca. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone wcześniej i do nas dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "json",
+  "tokens": 26,
+  "tps": 13.1,
+  "wall_tps": 6.04,
+  "prefill": 9.9,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "{\"primes\": [23, 29, 31, 37, 41, 43, 47]}"
+ },
+ {
+  "test": "prose",
+  "tokens": 510,
+  "tps": 15.7,
+  "wall_tps": 14.85,
+  "prefill": 13.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The gale had tossed the sea into a frenzy, and now it laid its secrets bare along the tide line. Kelp, driftwood, and the skeletal remains of a crab were scattered like offerings. It was during this ritual of cleaning the shore that he found it.\n\nThe bottle was a deep, sea-green glass, its cork sealed with a hardened bead of wax. It lay nestled in a tangle of rope, its surface scuffed but unbroken. Elias picked it up, the weight of it a surprise in his hand. He turned it, watching the pale light catch the curve of the glass. A message. The thought was a jolt of electricity through the monotony of his days.\n\nHe carried it back to the lighthouse, the rhythmic flash of the beacon a silent companion. Inside the lantern room, with the scent of salt and oil thick in the air, he carefully pried out the cork. The wax cracked, and a single, rolled piece of paper slid out. It was yellowed and brittle, the ink faded to a ghostly blue.\n\nUnrolling it, Elias read the spidery handwriting:\n\n*To whoever finds this,*\n*I am writing this on the eve of a great storm. I don’t know if my ship will survive it. I am afraid. But I wanted to leave something behind, a proof that I was here, that I felt the sun and the fear and the hope of tomorrow. If you are reading this, you are a witness. You are part of my story now. Remember me, not as a name, but as a soul who once looked at this same sea and wondered.*\n\n*—A traveler*\n\nElias read it twice, his thumb tracing the worn creases of the paper. He looked out the window at the vast, indifferent ocean. He had always thought of his life as a solitary vigil, a duty performed for ships he would never know. But this message, from a soul long lost to the waves, shattered that solitude. He wasn't just a keeper of light; he was a keeper of stories. He folded the letter carefully and placed it in a small wooden box on his desk. The lighthouse beam swept across the dark water, and for the first time, Elias felt he was not just shining a light, but answering a call."
+ }
+]

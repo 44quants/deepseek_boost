@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 24.6,
+  "wall_tps": 24.23,
+  "prefill": 344.8,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] ="
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.5,
+  "wall_tps": 17.32,
+  "prefill": 370.4,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Alder Point lighthouse, walked the shingle beach, his boots crunching on the wet stones. The sea, so recently a howling monster, now just sighed against the shore, leaving behind its usual debris: kelp, splintered wood, and a single, green glass bottle.\n\nHe picked it up. The cork was sealed with wax, and inside, a rolled piece of paper was visible. Elias had found countless bottles over his forty years on the point—messages from lonely sailors, love notes from distant shores, even a child’s drawing of a whale. He always read them, then placed them in a drawer, a silent archive of human longing.\n\nBack in the lamp room, the great lens gleaming above him, he carefully pried out the cork. The paper was surprisingly dry. He unrolled it, expecting the usual scrawl. But the handwriting was neat, precise, and the message was chillingly simple:\n\n*“The light is a lie. Do not trust the keeper.”*\n\nElias stared at the words. A prank, surely. A cruel joke played by a passing fisherman. But the ink was old, the paper yellowed with age. He turned the note over. On the back, in the same hand, was a date: October 12th, 1883. The date of the great storm. The night the previous keeper, Silas Thorne, had vanished, his boat found capsized a mile offshore.\n\nA cold knot tightened in Elias’s stomach. He had always been told Thorne was lost to the sea. But this message suggested something else. A warning. A secret. He looked at the great lamp, its beam cutting through the dusk. Was it a beacon, or a lure? He had spent his life tending it, believing in its purpose. Now, a ghost from the past was whispering that his"
+ }
+]

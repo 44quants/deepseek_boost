@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 20.3,
+  "wall_tps": 20.14,
+  "prefill": 333.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: float = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._data: OrderedDict[Any, tuple[Any, Optional[float]]] = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            item = self._data.get(key)\n            if item is None:\n                return None\n            value, expires_at = item\n            if self._is_expired(expires_at):\n                del self._data[key]\n                return None\n            self._data.move_to_end(key)\n            return value\n\n    def put(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        if ttl is None:\n            ttl = self._default_ttl\n        if ttl is not None and ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        expires_at = None if ttl is None else time.monotonic() + ttl\n        with self._lock:\n            if key in self._data:\n                del self._data[key]\n            self._data[key] = (value, expires_at)\n            self._data.move_to_end(key)\n            while"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 19.8,
+  "wall_tps": 19.66,
+  "prefill": 400.0,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Light, walked the beach as he did every morning after a squall, his boots sinking into the damp sand. His was a solitary life, measured in the slow sweep of the lamp and the endless sigh of the sea.\n\nToday, the tide had delivered something new. A bottle, green and barnacled, lay tangled in a skein of kelp. Elias picked it up, his calloused fingers brushing off the grit. Inside, a single, rolled piece of paper. He unstopped the cork with a twist of his knife and coaxed the message out. The paper was brittle, the ink faded to a ghostly brown.\n\nBack in his small kitchen, Elias smoothed the note on the table. The handwriting was a neat, feminine script.\n\n*To whoever finds this,*\n*My name is Clara. I am twelve. My father is a fisherman, and he says the sea keeps secrets. I think it keeps promises, too. I am sending this bottle from the *Mary Ann*, just off the coast of Cornwall. I don’t know where it will go, but I hope it finds someone who isn’t lonely. If you are, please know that somewhere, a girl is thinking of you and wishing you a good day. The sea is big, but it connects us all.*\n\nElias read it twice. A child’s hopeful wish, cast into the vast, indifferent ocean. He had lived alone for thirty years, a man tethered to a light that warned others away from his solitary rock. He had never thought of the sea as connecting things, only as a barrier that kept him apart.\n\nHe looked out his window at the grey expanse. Cornwall. A world away. Yet, for a moment, he felt a strange, warm tug. He wasn't just a keeper on a rock; he was a recipient. Someone, decades"
+ }
+]

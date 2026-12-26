@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 19.6,
+  "wall_tps": 19.48,
+  "prefill": 357.1,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive or None\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = (\n                time.monotonic() + effective_ttl if effective_ttl is not None else None\n            )\n            if key in self._store:\n                del self._store[key]\n            self._store"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.8,
+  "wall_tps": 17.69,
+  "prefill": 303.0,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Lighthouse, walked the cobblestone beach, his boots crunching on the wet shingle. The sea, so recently a monster, was now a placid, grey beast, licking the shore with a gentle tongue. He was performing his morning ritual, scanning the tide line for debris, a habit born of decades of solitude.\n\nA glint of green caught his eye, half-buried in a tangle of kelp. He knelt, his old knees protesting, and pulled a bottle from the sand. It was a sturdy, old-fashioned glass bottle, sealed with a cork that had been weathered to the color of bone. A message. Elias smiled. He had found a dozen over the years—mostly notes from children on a lark, or messages of hopeless romance from teenagers. He always read them, then placed them in a small wooden box in his watchroom, a collection of human echoes.\n\nBack in the lamp room, with the great lens polished and the kettle whistling, he pried the cork loose. The paper inside was surprisingly dry, folded into a tight square. He unfolded it, his eyes scanning the neat, cursive script.\n\n*To whoever finds this,*\n\n*I am not lost. I am not in danger. I am simply tired. I have spent my life on this coast, watching the lights, and I am writing this to say goodbye. The sea has been my companion, but my time is done. If you are reading this, you are a keeper of light, as I once was. Know that your solitude is not a burden, but a gift. You are the steady point in a turning world. Keep your lamp lit.*\n\n*Yours in the quiet,*\n*A former keeper of the South Point Light.*\n\nElias read it twice. The words were not a cry for help, but a testament of peace. He"
+ }
+]

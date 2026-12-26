@@ -1,0 +1,61 @@
+# deepseek_boost
+
+DeepSeek-V4.1-Flash-1214 (748B parameters, all 384 experts per layer) running locally on two RTX 3090s and 62 GB of RAM at
+**about 30 tokens per second**. The starting point was 3.8 tok/s with llama.cpp.
+
+It uses [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), an open-source inference engine, with a patch from this
+repository, and a 1.75-bit model from
+[florian862-art](https://huggingface.co/florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt).
+
+## Results (2026-12-26)
+
+| Test | llama.cpp, 3-bit | **1.75-bit (default)** | 1.55-bit (`small`) |
+|---|---|---|---|
+| 12 coding, maths and physics tasks | not run | **42.5 tok/s, 12/12 correct** | 45.8 tok/s, 12/12 correct |
+| The same with thinking on | not run | **37.6 tok/s, 12/12 correct** | not run |
+| 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
+| 5 short questions | 3.8 tok/s | not comparable | not comparable |
+
+By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
+
+## Daily use
+
+```bash
+scripts/deepseek.sh          # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
+scripts/deepseek.sh small    # 1.55-bit model
+systemctl --user stop deepseek-basalt.scope    # stop (or Ctrl+C in its terminal)
+```
+
+- It asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
+  cap. See [docs/power-cuts.md](docs/power-cuts.md).
+- It needs about 51 GB of free RAM and nearly fills both cards, so stop other GPU programs (Ollama models) first.
+- In OpenCode choose `deepseek-local/deepseek-v41-flash`. The first message takes about a minute, because OpenCode sends
+  about 11,000 tokens of instructions; later messages start within 1-5 seconds.
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| [docs/setup.md](docs/setup.md) | From an empty disk to a running model, on this or another computer; OpenCode; problems and fixes |
+| [docs/how-it-works.md](docs/how-it-works.md) | Why it was slow, how Basalt works, what the patch changes, every setting |
+| [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
+| [docs/power-cuts.md](docs/power-cuts.md) | The two power cuts, the evidence, the clock cap, the power supply |
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `scripts/` | `setup.sh` (install), `deepseek.sh` (daily use), `config.sh` (paths and settings), the benchmarks |
+| `patches/` | `basalt-3090-final.patch` is the one in use. `tight-spill.patch` is only our own change, without the upstream commits |
+| `results/` | Every benchmark's answers and speeds as JSON; `results/logs/` has engine logs and power recordings |
+| `tools/cache-sim/` | Recorded expert lookups and a simulator that replays them against cache policies |
+| `archive/` | The start script of the rejected pruned model |
+
+The models (300 GB and 287 GB) and the built engine are not in the repository; `scripts/setup.sh` fetches and builds them.
+
+## Credits
+
+The engine is [Basalt](https://github.com/jesdga95/basalt) (MIT) and its RTX 30-series fork
+[Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere). The patch contains code from both, under their MIT licence,
+including three upstream commits. Two of its ideas were described first in upstream issues
+[#4192](https://github.com/jesdga95/basalt/issues/4192) and [#2978](https://github.com/jesdga95/basalt/issues/2978).

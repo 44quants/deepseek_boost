@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 16.3,
+  "wall_tps": 14.29,
+  "prefill": 9.7,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if expires_at is not None and time.monotonic() >= expires_at:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n   "
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 14.9,
+  "wall_tps": 13.52,
+  "prefill": 8.6,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The brass lamp spun its slow, hypnotic dance, throwing a beam across the churning grey sea. Silas, keeper of the Gull Point Light for forty years, watched the water from his tower window. The storm had passed, leaving a clean, cold world behind. As he descended to the rocky shore to check for debris, a glint of green caught his eye.\n\nIt was a bottle, tumbled smooth by the waves, wedged between two black rocks. Silas pried it loose, his calloused fingers working the cork. Inside, a single, rolled slip of paper. He carefully extracted it, the paper surprisingly dry. The handwriting was neat, careful, and achingly familiar.\n\n*My Dearest Silas,*\n\n*If you are reading this, the sea has finally brought my words to you. I know you will find it, for you have always watched the water. Do you remember the summer we spent painting the old boathouse? You complained the blue was too bright, but I insisted it was the color of a perfect sky. You were right, of course. It was too bright. But I loved it anyway.*\n\n*I am writing this on a Tuesday, the day we used to bake bread. The kitchen smells of yeast and salt. I miss the way you would tap your fingers on the table, counting the seconds until it was done. I miss the sound of your boots on the stairs.*\n\n*I have left the light on for you. Not the one in the tower, but the one in the window of the cottage. It is a small, steady flame. It is not a beacon for ships, but a beacon for you. Come home when you can. The door is unlocked.*\n\n*Yours, always,*\n*Elara*\n\nSilas read the letter twice, his breath catching in his throat. Elara. His wife. She had passed away three winters ago. The cottage, the boathouse, the bread"
+ }
+]

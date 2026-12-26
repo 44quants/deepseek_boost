@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 18.3,
+  "wall_tps": 18.09,
+  "prefill": 370.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None)"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.1,
+  "wall_tps": 17.01,
+  "prefill": 384.6,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Beacon Point lighthouse, walked the shore, his boots crunching on the wet shingle. The sea, so recently a howling monster, was now a sullen, grey beast, breathing slow and heavy. He was performing his usual duty: collecting debris to burn, a ritual to clear the island’s wounds.\n\nA glint of green glass caught his eye, nestled between a bleached log and a tangle of kelp. He picked it up. A bottle, sealed with a stubborn cork. Inside, a single, rolled slip of paper. Elias, a man of few words and fewer expectations, carried it back to the lighthouse. In the lantern room, high above the churning water, he pried the cork loose with a penknife.\n\nThe paper was surprisingly dry. The handwriting was neat, childlike. It read:\n\n*To whoever finds this,*\n*My name is Leo. I am nine. My father says the sea is a monster, but I think it’s just lonely. I am sending this bottle to see if anyone is out there. I live in a town with many lights, but I feel like a lighthouse in a fog. If you are a keeper of a light, please shine it twice at midnight. Just for me. So I know you are there.*\n\nElias read it three times. A lonely child, sending a plea into the vast, indifferent ocean. He felt a strange, unfamiliar tug in his chest. He had spent his life tending a light for ships that never stopped, for sailors who never stayed. He had never thought of it as a beacon for the lonely.\n\nThat night, as the clock struck twelve, Elias stood by the great lens. He extinguished the main beam, plunging the room into darkness. Then, he struck the lamp. One flash. A pause. Two flashes. He repeated the"
+ }
+]

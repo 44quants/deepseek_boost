@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 18.3,
+  "wall_tps": 15.96,
+  "prefill": 10.5,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] ="
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.2,
+  "wall_tps": 15.91,
+  "prefill": 12.5,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised, weary purple. Elias, keeper of the isolated Beacon Point lighthouse, walked the churned shingle beach, his routine a comfort after a night of furious wind and rain. He was searching for debris, for anything the sea had stolen from the world and given back. He expected driftwood, tangled kelp, maybe a shattered lobster pot. He did not expect a bottle.\n\nIt lay nestled in a tangle of sea-wrack, its glass dark green and clouded, but its shape unmistakable. Elias picked it up, the wax seal crumbling at his touch. He uncorked it with a pocketknife, his heart a steady, curious thrum. Inside, a single, rolled piece of paper, yellowed with age.\n\nHe unrolled it carefully. The handwriting was neat, feminine, and surprisingly firm.\n\n*To whoever finds this,*\n\n*I am not lost. I am not in danger. I am simply tired of the noise. The noise of the city, of people, of expectations. So, I have chosen to become a ghost. I have left my life behind and boarded a ship to nowhere in particular. I am writing this to tell you that it is possible to disappear.*\n\n*If you are reading this, you are likely a stranger, perhaps a fellow lover of solitude. I hope you are well. I hope the sea is kind to you. I hope you find peace in the quiet corners of the world, as I hope to do.*\n\n*Consider this a message not of despair, but of permission. Permission to be silent. Permission to be small. Permission to be exactly where you are.*\n\n*A ghost,*\n\n*Clara*\n\nElias read it three times. The words were not a cry for help, but a declaration of freedom. He looked out at the grey expanse of the ocean, the very thing he had always found to be the loudest, most demanding force in his"
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {
+  "test": "code",
+  "tokens": 500,
+  "tps": 23.5,
+  "wall_tps": 20.73,
+  "prefill": 12.1,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = (\n                time.monotonic() + effective_ttl\n                if effective_ttl is not None\n                else None\n            )\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expires_at)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return False\n           "
+ },
+ {
+  "test": "polish",
+  "tokens": 176,
+  "tps": 8.3,
+  "wall_tps": 7.25,
+  "prefill": 16.4,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku na niebo, widzimy światło rozproszone, które jest zdominowane przez barwę niebieską. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone po drodze, a do obserwatora dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "prose",
+  "tokens": 479,
+  "tps": 13.1,
+  "wall_tps": 12.54,
+  "prefill": 15.4,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Beacon Point lighthouse, walked the jagged shoreline as he did every morning after a squall, collecting debris. The sea was a shivering slate-grey, breathing heavy swells against the rocks. He was about to turn back when a glint of green glass caught his eye, tangled in a knot of kelp.\n\nHe freed the bottle, its cork sealed tight with wax. Inside, a single, rolled slip of paper. Back in the lamp room, with the great lens silent and still above him, Elias pried the cork loose. The paper was brittle, the ink faded but legible. It was not a call for help, but a list. A child’s handwriting, careful and deliberate.\n\n*Things I saw today:*\n*A cloud shaped like a whale.*\n*A spider with seven legs.*\n*The way light comes through the kitchen window.*\n*My mother’s laugh.*\n*The sound of the mailboat’s horn.*\n\nElias read it three times. He had spent forty years in this tower, his world defined by the rhythm of the light and the roar of the sea. He catalogued storms, ships, and the slow erosion of the cliffs. But he had never catalogued the small, quiet wonders of a single day. He had seen a thousand clouds, but never a whale. He had heard the mailboat’s horn countless times, but only as a signal, not a sound.\n\nHe placed the list on his desk, beside his logbook. That evening, as the sun bled into the horizon, he took a fresh sheet of paper. He wrote:\n\n*Things I saw today:*\n*A gull with a broken wing, still flying.*\n*A patch of moss that looked like a map of an island.*\n*The lighthouse lens, catching the last light and turning it into a rainbow.*\n*The silence after the storm.*\n\nHe rolled the paper, sealed it in a bottle, and tossed it into the churning surf. He didn't know who would find it, or if anyone ever would. But for the first time, he felt his solitary post was not a prison, but a station. A place to send small, quiet wonders out into the vast, unknowing world."
+ }
+]

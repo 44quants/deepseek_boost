@@ -1,0 +1,79 @@
+[
+ {
+  "test": "code",
+  "tokens": 800,
+  "tps": 59.84,
+  "wall_tps": 58.1,
+  "prefill": 78.3,
+  "ok": false,
+  "finish": "length",
+  "text": "\n```python\nimport threading\nimport time\nfrom collections import OrderedDict\n\nclass LRURCache:\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock)\n\n    def __init__(self, maxsize=128):\n        self.maxsize = maxsize\n        self.l = OrderedDict()\n        self.l = OrderedDict()\n        self_lock = threading.L(lock)\n        self_lock = threading.L(lock",
+  "loops": true
+ },
+ {
+  "test": "math",
+  "tokens": 800,
+  "tps": 59.61,
+  "wall_tps": 58.9,
+  "prefill": 290.0,
+  "ok": false,
+  "finish": "length",
+  "text": "I. Let's calculate the average moving speed.\n\nThe train leaves at 14:35 and arrives at 17:10, but there says \"after a 20 minute stop\" — so the total elapsed time from 14:35 to 17:10 is:\n\n17:10 - 14:35 = 2 hours 35 minutes = 2.58333 hours = 155 minutes.\n\nThen a 20 minute stop, so moving time = 155 - 20 = 135 minutes = 2.25 hours.\n\nDistance covered = 180 km.\n\nAverage moving speed = 180 / 2.25 = 80 km/h.\n\nANSWER: 80\n\nSo the answer is 80 km/h.\n\nI. Let's verify: 180 / (135/60) = 180 / 2.25 = 80. Yes.\n\nThus the answer is 80.\n\nI. The question is \"What is its average moving speed in km/h?\" We should include the answer.\n\nI. The final answer is 80.\n\nI. The answer should be \"ANSWER: <number>\". We should end with \"ANSWER: 80\".\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The answer is 80.\n\nI. The final answer is 80.\n\nI. The",
+  "loops": true
+ },
+ {
+  "test": "logic",
+  "tokens": 131,
+  "tps": 59.7,
+  "wall_tps": 55.91,
+  "prefill": 219.2,
+  "ok": true,
+  "finish": "stop",
+  "text": "To determine who is second oldest, let's analyze the clues:\n\n1. **Anna is older than Ben**: Anna > Ben (age).\n2. **Carl is younger than Ben**: Carl < Ben.\n3. **Dana is older than Anna**: Dana > Anna.\n\nNow, comparing ages:\n- Dana > Anna > Ben > Carl.\n\nOrdering from oldest to youngest:\n- Dana (oldest)\n- Anna (second oldest)\n- Ben (third oldest)\n- Carl (youngest)\n\nThe question asks: \"Who is second oldest?\"  \nFrom the ordered list, the second oldest is **Anna**.\n\nANSWER: Anna\n\nANSWER: Anna",
+  "loops": false
+ },
+ {
+  "test": "fact",
+  "tokens": 21,
+  "tps": 58.4,
+  "wall_tps": 45.33,
+  "prefill": 181.6,
+  "ok": false,
+  "finish": "stop",
+  "text": "Atomic number 74 corresponds to the element \"helium\" (H), whose chemical symbol is H.",
+  "loops": false
+ },
+ {
+  "test": "polish",
+  "tokens": 63,
+  "tps": 59.53,
+  "wall_tps": 53.64,
+  "prefill": 216.1,
+  "ok": false,
+  "finish": "stop",
+  "text": "niebo jest niebieskie po polsku: „niebo” dosaje „niebieskie” dosaje „po polsku” dosaje „w” dosaje „trzech zdaniach” dosaje „dlaczego” dosaje „niebo” dosaje „niebieskie”.",
+  "loops": false
+ },
+ {
+  "test": "json",
+  "tokens": 27,
+  "tps": 58.85,
+  "wall_tps": 48.11,
+  "prefill": 182.7,
+  "ok": true,
+  "finish": "stop",
+  "text": "{\"presrices\": [23, 29, 31, 37, 41, 43, 47]}",
+  "loops": false
+ },
+ {
+  "test": "prose",
+  "tokens": 800,
+  "tps": 59.27,
+  "wall_tps": 58.82,
+  "prefill": 189.4,
+  "ok": false,
+  "finish": "length",
+  "text": "Iurn the 400-word short story.\n\nThe lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the lighthouse. The lighthouse keeper, Lurn, stood at the edge of the sea. The wind, the rain, the, the, the. The lighthouse, the lighthouse, the",
+  "loops": true
+ }
+]

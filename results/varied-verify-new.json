@@ -1,0 +1,130 @@
+[
+ {
+  "kind": "code",
+  "prompt": "Write a TypeScript class EventBus with typed events, on/off/once/emit and unit tests using vitest.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# EventBus with Typed Events\n\nHere's a complete implementation of a typed `EventBus` class with unit tests using Vitest.\n\n## `event-bus.ts`\n\n```typescript\nexport type EventMap = Record<string, unknown>;\n\nexport type Listener<T> = (payload: T) => void;\n\ninterface ListenerEntry<T> {\n  fn: Listener<T>;\n  once: boolean;\n}\n\nexport class EventBus<Events extends EventMap = EventMap> {\n  private listeners: Map<keyof Events, ListenerEntry<unknown>[]> = new Map();\n\n  /**\n   * Subscribe to an event. Returns an unsubscribe function.\n   */\n  on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    return this.addListener(event, listener, false);\n  }\n\n  /**\n   * Subscribe to an event, but only fire once. Returns an unsubscribe function.\n   */\n  once<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    return this.addListener(event, listener, true);\n  }\n\n  /**\n   * Unsubscribe a listener from an event.\n   */\n  off"
+ },
+ {
+  "kind": "code",
+  "prompt": "Napisz w Pythonie skrypt CLI, który porównuje dwa katalogi po sumach SHA-256 i wypisuje różnice. Dodaj argparse.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Skrypt CLI do porównywania katalogów po SHA-256\n\n```python\n#!/usr/bin/env python3\n\"\"\"\nSkrypt CLI porównujący dwa katalogi na podstawie sum SHA-256 plików.\n\nUżycie:\n    python compare_dirs.py katalog_a katalog_b\n    python compare_dirs.py katalog_a katalog_b --recursive --ignore-hidden\n\"\"\"\n\nimport argparse\nimport hashlib\nimport os\nimport sys\nfrom pathlib import Path\n\n\ndef sha256_file(path: Path, chunk_size: int = 65536) -> str:\n    \"\"\"Zwraca sumę SHA-256 pliku jako hex.\"\"\"\n    h = hashlib.sha256()\n    with path.open(\"rb\") as f:\n        for chunk in iter(lambda: f.read(chunk_size), b\"\"):\n            h.update(chunk)\n    return h.hexdigest()\n\n\ndef collect_hashes(root: Path, recursive: bool, ignore_hidden: bool) -> dict:\n    \"\"\"\n    Zwraca słownik {ścieżka_relatywna: sha256} dla wszystkich plików w katalogu.\n    \"\"\"\n    result = {}\n    if recursive"
+ },
+ {
+  "kind": "code",
+  "prompt": "Review this function and fix its bugs:\ndef merge(a,b):\n  i=j=0;r=[]\n  while i<len(a) and j<len(b):\n    if a[i]<b[j]: r.append(a[i])\n    else: r.append(b[j]); j+=1\n  return r+a[i:]",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "Looking at this function, I can identify several bugs:\n\n## Bugs\n\n1. **Missing increment**: When `a[i] < b[j]`, we append `a[i]` but never increment `i`. This causes an infinite loop (or wrong results).\n2. **Missing tail of `b`**: The function only appends `a[i:]` at the end, ignoring any remaining elements in `b`.\n3. **No handling of remaining elements in `b`** after the while loop ends.\n\n## Fixed version\n\n```python\ndef merge(a, b):\n    i = j = 0\n    r = []\n    while i < len(a) and j < len(b):\n        if a[i] < b[j]:\n            r.append(a[i])\n            i += 1          # bug fix: advance i\n        else:\n            r.append(b[j])\n            j += 1\n    # append whatever remains from both lists\n    return r + a[i:] + b[j:]\n```\n\n## Explanation of fixes\n\n| Bug | Fix |\n|-----|-----|\n| `i` never incremented in the `a[i] < b[j]` branch → infinite loop | Added `i += 1"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a Rust function that parses an INI file into nested HashMaps with proper error types. Include tests.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# INI Parser in Rust\n\nHere's a complete implementation with proper error handling and tests.\n\n```rust\n// src/lib.rs\nuse std::collections::HashMap;\nuse std::fmt;\n\n/// Errors that can occur while parsing an INI file.\n#[derive(Debug, Clone, PartialEq, Eq)]\npub enum IniError {\n    /// A line is malformed (e.g. missing `=`, empty key, etc.).\n    MalformedLine { line: usize, content: String },\n    /// A section header is malformed (e.g. missing closing `]`).\n    MalformedSection { line: usize, content: String },\n    /// A key appears twice within the same section.\n    DuplicateKey { line: usize, section: String, key: String },\n    /// A key/value pair appears before any section header.\n    KeyOutsideSection { line: usize, key: String },\n}\n\nimpl fmt::Display for IniError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self {\n            IniError::MalformedLine { line, content } => {\n                write!(f, \"line {}: malformed line: {:?"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a SQL schema for a library lending system and three analytical queries over it, then explain indexes.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Library Lending System: SQL Schema, Analytical Queries, and Indexing\n\n## Schema\n\n```sql\n-- Core entities\nCREATE TABLE authors (\n    author_id     INT PRIMARY KEY,\n    full_name     VARCHAR(200) NOT NULL,\n    birth_year    SMALLINT\n);\n\nCREATE TABLE publishers (\n    publisher_id  INT PRIMARY KEY,\n    name          VARCHAR(200) NOT NULL,\n    country       VARCHAR(100)\n);\n\nCREATE TABLE books (\n    book_id       INT PRIMARY KEY,\n    title         VARCHAR(300) NOT NULL,\n    isbn          VARCHAR(20) UNIQUE,\n    publisher_id  INT REFERENCES publishers(publisher_id),\n    published_year SMALLINT,\n    genre         VARCHAR(80),\n    total_copies  INT NOT NULL DEFAULT 1\n);\n\nCREATE TABLE book_authors (\n    book_id       INT REFERENCES books(book_id),\n    author_id     INT REFERENCES authors(author_id),\n    PRIMARY KEY (book_id, author_id)\n);\n\nCREATE TABLE members (\n    member_id     INT PRIMARY KEY,\n    name          VARCHAR(200) NOT NULL,\n    email         VARCHAR(200) UNIQUE,\n    joined_on     DATE NOT NULL,\n    membership_type VARCHAR(20) DEFAULT 'standard'\n"
+ },
+ {
+  "kind": "code",
+  "prompt": "Create a bash script that rotates log files older than 7 days, compresses them and logs its actions safely.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Log Rotation Script\n\nHere's a safe, production-ready bash script that rotates log files older than 7 days, compresses them, and logs its actions:\n\n```bash\n#!/usr/bin/env bash\n#\n# rotate_logs.sh - Rotate and compress log files older than N days\n#\n# Usage: ./rotate_logs.sh [-d DAYS] [-l LOG_DIR] [-a ARCHIVE_DIR] [-L ACTION_LOG]\n#\n\nset -euo pipefail\n\n# ---------- Defaults ----------\nDAYS_OLD=7\nLOG_DIR=\"/var/log/myapp\"\nARCHIVE_DIR=\"/var/log/myapp/archive\"\nACTION_LOG=\"/var/log/log_rotation.log\"\nDRY_RUN=false\n\n# ---------- Helpers ----------\nusage() {\n    cat <<EOF\nUsage: $(basename \"$0\") [OPTIONS]\n\nOptions:\n  -d DAYS       Rotate files older than DAYS (default: $DAYS_OLD)\n  -l LOG_DIR    Directory containing logs to rotate (default: $LOG_DIR)\n  -a ARCHIVE_DIR Directory for rotated archives (default: $ARCHIVE_DIR)\n  -L ACTION_LOG Log file for actions performed (default: $ACTION_LOG"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Wyjaśnij prostym językiem, jak działa pamięć podręczna procesora i dlaczego jest ważna dla wydajności.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Pamięć podręczna procesora (cache) – proste wyjaśnienie\n\n## Problem, który rozwiązuje\n\nProcesor wykonuje operacje bardzo szybko, ale dane musi skądś pobierać. Główna pamięć RAM jest **znacznie wolniejsza** niż sam procesor – czekanie na dane z RAM to jak czekanie na dostawę towaru z magazynu oddalonego o kilometry, podczas gdy pracujesz przy taśmie produkcyjnej.\n\n## Jak działa cache\n\nCache to **mała, ale bardzo szybka pamięć** wbudowana w procesor (lub blisko niego). Działa jak podręczny stolik roboczy – trzymasz na nim rzeczy, których aktualnie używasz, żeby nie biegać do magazynu przy każdej czynności.\n\nMechanizm:\n\n1. **Procesor chce dane** (np. zmienną z pamięci).\n2. Najpierw sprawdza, czy są już w cache. Jeśli tak – **trafienie (hit)** – dostaje je błyskawicz"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Napisz uprzejmy e-mail do klienta z informacją o opóźnieniu projektu o dwa tygodnie i zaproponuj plan naprawczy.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "Oto propozycja uprzejmego e-maila:\n\n---\n\n**Temat:** Informacja o opóźnieniu w realizacji projektu [Nazwa projektu] oraz plan naprawczy\n\nSzanowni Państwo,\n\npragniemy poinformować, że w realizacji projektu [Nazwa projektu] wystąpiło opóźnienie wynoszące dwa tygodnie w stosunku do pierwotnie ustalonego harmonogramu. Bardzo przepraszamy za tę sytuację i ewentualne niedogodności z nią związane.\n\nOpóźnienie wynika z [krótka przyczyna, np. wydłużony czas dostawy komponentów / dodatkowe wymagania techniczne]. Dokładamy wszelkich starań, aby zminimalizować wpływ tego opóźnienia na dalsze etapy projektu.\n\nW celu zapewnienia terminowej realizacji proponujemy następujący plan naprawczy:\n\n1. **Priorytetowe działania** – natychmiastowe uruchomienie [konkretne działanie] w celu przyspieszenia kluczowych etapów projektu.\n2. **D"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Opisz krótko historię Gdańska w średniowieczu.",
+  "from": 0,
+  "to": 0,
+  "tokens": 220,
+  "answer": "Historia Gdańska w średniowieczu obejmuje okres od X do XV wieku. Gdańsk rozwijał się jako ważny ośrodek handlowy i portowy nad Bałtykiem. W X wieku znajdował się pod kontrolą dynastii Piastów, a w 997 roku miała miejsce misja św. Wojciecha, co miało znaczenie dla chrystianizacji regionu. W XII–XIII wieku Gdańsk uzyskał prawa miejskie (ok. 1260 r.) i stał się członkiem Hanzy, co przyczyniło się do jego gospodarczego rozwoju. W 1308 roku miasto zostało zajęte przez zakon krzyżacki, który rządził nim do 1454 roku, kiedy to Gdańsk powrócił pod władzę Polski. W XV wieku miasto stało się ważnym centrum handlu zbożem i drewnem, a także ośrodkiem rzemiosła i kultury."
+ },
+ {
+  "kind": "polish",
+  "prompt": "Zaproponuj tygodniowy jadłospis wegetariański dla dwóch osób z listą zakupów.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Tygodniowy jadłospis wegetariański dla 2 osób\n\n## Poniedziałek\n- **Śniadanie:** Owsianka z bananem, orzechami i cynamonem\n- **Obiad:** Curry z ciecierzycy z ryżem basmati i szpinakiem\n- **Kolacja:** Kanapki z hummusem, papryką i rukolą\n\n## Wtorek\n- **Śniadanie:** Jajecznica z pomidorami i szczypiorkiem, pieczywo pełnoziarniste\n- **Obiad:** Placki ziemniaczane z sosem czosnkowym i surówką z kapusty\n- **Kolacja:** Zupa krem z dyni z pestkami słonecznika\n\n## Środa\n- **Śniadanie:** Smoothie bowl z jogurtem, owocami i płatkami owsianymi\n- **Obiad:** Makaron penne z sosem pomidorowym, cukinią i mozzarellą\n- **Kolacja:** Sa"
+ },
+ {
+  "kind": "english",
+  "prompt": "Explain how vaccines train the immune system, for a curious teenager.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# How Vaccines Train Your Immune System\n\nThink of your immune system like a security team with memory. Vaccines are basically **practice drills** that teach this team to recognize a specific threat—without ever exposing you to the real danger.\n\n## The basics: your immune system has two key players\n\n- **B cells** make antibodies—Y-shaped proteins that lock onto invaders and mark them for destruction.\n- **T cells** coordinate the attack and kill infected cells.\n\nWhen a real pathogen shows up, these cells need time to figure out the right response. Vaccines give them a head start.\n\n## What's in a vaccine?\n\nA vaccine contains a **harmless version** of the pathogen—or just a piece of it:\n\n- **Inactivated vaccines**: killed germs (e.g., flu shot)\n- **Live attenuated vaccines**: weakened germs that can't cause disease (e.g., MMR)\n- **Subunit vaccines**: just a protein or sugar from the germ (e.g., HPV)\n- **mRNA vaccines**: genetic instructions telling your cells to briefly make one viral protein (e.g., some COVID-19 vaccines)\n\nCrucially, none of these can cause the disease—they just show your immune system what the enemy"
+ },
+ {
+  "kind": "english",
+  "prompt": "Compare PostgreSQL and SQLite for a small desktop application and give a recommendation.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# PostgreSQL vs SQLite for a Small Desktop Application\n\n## Quick Comparison\n\n| Aspect | SQLite | PostgreSQL |\n|--------|--------|------------|\n| **Architecture** | Embedded, serverless (single file) | Client-server, separate daemon |\n| **Setup** | Zero configuration | Install, configure, run service |\n| **Deployment** | Ship the DB file with your app | Must bundle/install server or use a hosted instance |\n| **Concurrency** | Single writer, multiple readers | True MVCC, high concurrency |\n| **Data types** | Dynamic typing, limited types | Rich types (JSONB, arrays, ranges, UUID, etc.) |\n| **Full-text search** | FTS5 extension (good) | Built-in, very powerful |\n| **JSON support** | JSON1 extension | Native JSONB with indexing |\n| **Scalability** | Up to ~terabytes, single machine | Multi-terabyte, distributed |\n| **Backups** | File copy / `.backup` command | `pg_dump`, streaming replication |\n| **License** | Public domain | PostgreSQL License (permissive) |\n| **Footprint** | ~1 MB library | ~50–100"
+ },
+ {
+  "kind": "english",
+  "prompt": "Tell a short mystery story set in a lighthouse during a storm.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "The storm was a living thing, a beast of wind and black rain that clawed at the lighthouse's stone skin. Inside, the keeper, Elias, brewed a pot of coffee, the steady drip a counterpoint to the chaos outside. He was alone, save for the company of the great lens, which he had polished to a blinding sheen just hours before. The light was his charge, his purpose.\n\nAs the clock ticked past midnight, a new sound joined the gale's symphony: the frantic, rhythmic thumping of the door. Elias hurried down the spiraling stairs, unlatched the heavy iron bolt, and pulled it open. A man stumbled in, drenched and gasping, his eyes wide with terror. He was a fisherman, he claimed, his boat lost to the waves. Elias gave him a towel and a hot cup of coffee, and the man, whose name was Finn, huddled by the fire, shivering.\n\nFinn was restless. He paced the small room, his gaze flicking nervously to the windows. \"The light,\" he muttered, \"it's blinding. It's like a false sun.\" Elias assured him it was the beacon that saved lives. But a seed of unease"
+ },
+ {
+  "kind": "reason",
+  "prompt": "A train leaves at 14:10 at 80 km/h, another at 14:40 from the same station at 110 km/h. When does it catch up? Show the steps.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "Let’s go step-by-step.\n\n---\n\n**Step 1: Understand the situation**\n\n- Train A leaves at **14:10** at **80 km/h**.\n- Train B leaves at **14:40** from the same station at **110 km/h**.\n- Train B is faster, so it will catch up eventually.\n- We need to find the time when Train B catches Train A.\n\n---\n\n**Step 2: Find the head start distance of Train A**\n\nTrain A has been traveling from 14:10 to 14:40, which is **30 minutes = 0.5 hours**.\n\nDistance covered by Train A in that time:\n\n\\[\n80 \\times 0.5 = 40 \\ \\text{km}\n\\]\n\nSo when Train B starts, Train A is already **40 km ahead**.\n\n---\n\n**Step 3: Relative speed between the trains**\n\nTrain B’s speed = 110 km/h  \nTrain A’s speed = 80 km/h  \nRelative speed (how fast Train B closes the gap):\n\n\\[\n110 - 80 = 30 \\ \\text{km/h}\n\\]\n\n---\n\n**Step 4: Time needed for Train B to close the 40 km gap**\n\n"
+ },
+ {
+  "kind": "reason",
+  "prompt": "Prove that the sum of the first n odd numbers is n squared, in two different ways.",
+  "from": 0,
+  "to": 0,
+  "tokens": 250,
+  "answer": "# Proof that 1 + 3 + 5 + ... + (2n−1) = n²\n\n## Method 1: Mathematical Induction\n\n**Claim:** For all n ≥ 1, the sum of the first n odd numbers equals n².\n\n**Base case (n = 1):** The first odd number is 1, and 1² = 1. ✓\n\n**Inductive step:** Assume the claim holds for some k, i.e.,\n$$1 + 3 + 5 + \\cdots + (2k-1) = k^2.$$\n\nWe must show it holds for k+1. The (k+1)-th odd number is 2(k+1)−1 = 2k+1. So:\n$$1 + 3 + \\cdots + (2k-1) + (2k+1) = k^2 + (2k+1) = k^2 + 2k + 1 = (k+1)^2.$$\n\nSince the base case holds and the inductive step is valid, the claim holds for all n ≥ 1 by induction. ∎\n\n---\n\n## Method 2: Direct Algebraic / Geometric Argument\n\n"
+ },
+ {
+  "kind": "agent",
+  "prompt": "You are a coding agent. Reply only with a JSON array of tool calls {\"tool\",\"args\"} to find and fix a failing pytest in a Django repo.",
+  "from": 0,
+  "to": 0,
+  "tokens": 24,
+  "answer": "[{\"tool\":\"run_tests\",\"args\":{\"command\":\"pytest -q\",\"cwd\":\".\"}}]"
+ }
+]

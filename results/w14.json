@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 21.0,
+  "wall_tps": 20.9,
+  "prefill": 370.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] ="
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 19.8,
+  "wall_tps": 19.7,
+  "prefill": 357.1,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The air smelled of salt and seaweed, a familiar and comforting scent. He was performing his usual post-storm survey, looking for wreckage or debris washed ashore. That was when he saw it: a bottle, green and barnacled, lying just above the tide line.\n\nHe picked it up, the glass cold and slick. Inside, a single, rolled-up piece of paper, yellowed with age, was sealed with a cork. Elias had found many such bottles over his forty years on the point, but they were usually empty, relics of some long-gone fishing vessel or a child's game. This one felt different. It had weight.\n\nBack in the lamp room, with the great lens silent above him, he carefully pried out the cork. The paper was brittle, and the handwriting was a neat, looping cursive that spoke of another era. It was a letter.\n\n\"My Dearest Clara,\" it began. \"If you are reading this, then the sea has claimed me, as it has claimed so many. I write this not in sorrow, but in gratitude. Gratitude for the years we shared, for the laughter that filled our small house, and for the way you hummed while you worked. Do not mourn me for long. The sea has always been my mistress, and it is a jealous one. But you were my anchor. Remember the song we sang on our wedding day. Remember the way the light caught the dust motes in the kitchen. Remember me not as a lost sailor, but as a man who loved you completely. Live your life, Clara. Find joy again. The light from the point will always be my beacon to you.\"\n\nElias read the letter twice, his heart aching for the long-dead sailor and his Clara. He looked"
+ }
+]

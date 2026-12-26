@@ -1,0 +1,35 @@
+[
+ {
+  "test": "code",
+  "tokens": 500,
+  "tps": 14.9,
+  "wall_tps": 12.4,
+  "prefill": 4.8,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if expires_at is not None and time.monotonic() >= expires_at:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expires_at = entry\n            if expires_at is not None and time.monotonic() >= expires_at:\n                del self._store[key]\n                return False\n            return True\n\n    def __len__(self) -> int:\n        with self._lock:\n            now = time.mon"
+ },
+ {
+  "test": "polish",
+  "tokens": 176,
+  "tps": 9.6,
+  "wall_tps": 7.28,
+  "prefill": 5.2,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku na niebo, widzimy światło rozproszone, które jest zdominowane przez barwę niebieską. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone po drodze, a do obserwatora dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "prose",
+  "tokens": 483,
+  "tps": 13.5,
+  "wall_tps": 11.7,
+  "prefill": 4.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The air smelled of salt and seaweed, a familiar and comforting scent. He was performing his morning ritual, scanning the tide line for debris, a habit born of decades of solitude.\n\nNear the jagged rocks at the point, a glint of green caught his eye. It wasn't sea glass. It was a bottle, tumbling gently in the surf. Elias picked it up. The glass was thick, frosted by the sea, and sealed with a cork that looked ancient. He carried it back to his cottage, the weight of it a curious promise in his hand.\n\nInside, he found a single, rolled-up piece of paper, yellowed and brittle. He carefully extracted it, smoothing the creases on his kitchen table. The handwriting was neat but shaky, the ink faded to a sepia ghost.\n\n*To whoever finds this,*\n\n*My name is Clara. I am twelve years old. My father says the sea is a monster, but I think it’s just lonely. We live on the island of St. Kilda, and I can see your light from my window every night. It’s the only star that never moves. I’m sending this bottle to say thank you for keeping it lit. It makes me feel less alone. I hope you are not lonely too.*\n\n*Clara*\n\nElias read the letter three times. A faint smile touched his lips, a rare and fragile thing. He had kept the light burning for forty years, a solitary sentinel against the dark. He had never thought of it as a star, or as a comfort. It was simply his duty. But this child, from an island he knew was now long abandoned, had seen it as a friend.\n\nHe folded the letter and placed it in a small wooden box with his few other treasures—a smooth stone, a gull’s feather. That evening, as he climbed the spiral stairs to light the lamp, he paused. He looked out at the vast, darkening sea. For the first time, he didn’t feel like the last man on earth. He felt like a star, and somewhere, even if only in a memory, someone was looking back."
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 18.2,
+  "wall_tps": 18.05,
+  "prefill": 333.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            if ttl is None:\n                ttl = self._default_ttl\n            expires_at = time.monotonic() + ttl if ttl is not None else None\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            self._evict()\n\n    def _evict(self) -> None:\n        while len(self._store) > self._capacity:\n            self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.4,
+  "wall_tps": 17.31,
+  "prefill": 384.6,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The brass lamp spun its slow, hypnotic dance, throwing a beam across the churning grey sea. Silas, keeper of the isolated Cormorant Point lighthouse, had grown accustomed to the rhythm of the light and the endless roar of the Atlantic. His only companions were the salt-eaten logs he kept and the ghost of his predecessor, a man who had vanished one stormy night.\n\nOne morning, after a particularly vicious gale, Silas walked the pebble-strewn shore. The air smelled of kelp and ozone. Near the base of the black rocks, something caught his eye: a bottle, green and barnacled, wedged between two stones. He picked it up, the glass cold and slick. Inside, a single, tightly rolled piece of paper.\n\nBack in the lamp room, he uncorked it with a pocketknife. The paper was brittle, the ink faded to a sepia ghost. The handwriting was elegant, looping and precise.\n\n*To whoever finds this,* it began. *My name is Elias Vance. I am the keeper of the North Point light. My lamp has failed. The storm is too great. I am writing this as my final testament. The sea is coming for me. I have hidden the spare lens and the oil reserves in the hollow of the old well, beneath the third stone from the north. Tell my daughter, Clara, that I love her. The light must not go dark.*\n\nSilas’s heart hammered against his ribs. North Point was a ruin, abandoned for fifty years. Elias Vance was a name from the old records, a keeper who had supposedly perished in a wreck. But this message told a different story. It spoke of a hidden cache, of a daughter, of a desperate final act.\n\nHe looked out at the sea, now calm and deceptive under the pale sun. The message was a ghost from the past, a voice from a drowned man. It was a plea,"
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 24.0,
+  "wall_tps": 23.81,
+  "prefill": 370.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and expires_at <= time.monotonic()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self.default_ttl if ttl is None else ttl\n            expires_at = (\n                None if effective_ttl is None else time.monotonic() + effective_ttl\n            )\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self.capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 20.5,
+  "wall_tps": 20.36,
+  "prefill": 384.6,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Lighthouse, walked the cobbled shore, his boots crunching on the wet gravel. The sea, still restless, tossed up its debris: kelp, splintered wood, and the occasional glint of a lost fishing float. It was during this daily ritual of clearing the cove that he found it—a bottle, green and barnacled, wedged between two rocks.\n\nHe pried it loose and held it to the weak light. Inside, a single, rolled slip of paper. Back in the lamp room, with the great lens silent and cold above him, he uncorked it. The paper was surprisingly dry, the ink a faded, spidery brown.\n\n*To whoever finds this,* it began. *My name is Sarah. I am twelve. My father says the sea is a monster, but I think it’s just lonely. We are sailing to a new home, far away from everything I know. I am scared. If you are reading this, please look at the stars tonight. I will be looking too. Maybe we can be scared together.*\n\nElias read it twice. He was a man of routine, of oil and wick, of the steady, sweeping beam that warned ships away from the rocks. He was not a man of whimsy. But the child’s simple plea resonated in the quiet of the tower. He thought of the vast, dark water separating them, and the strange, fragile bridge of a single thought.\n\nThat night, as he lit the lamp, he did not look at the sea. He looked up. The storm clouds had cleared, revealing a sky of impossible depth, studded with cold, sharp stars. He imagined a small girl on a ship, looking at the same constellations, her fear mirrored by his own solitude. He felt a sudden, profound connection to a stranger he would never"
+ }
+]

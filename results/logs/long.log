@@ -1,0 +1,42 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:8091/v1  openai+anthropic  stats http://127.0.0.1:8091/
+[server] DeepSeek-V4.1-Flash-1214-STQ-1.750bpw-v2  kv=fp8 ple-io=direct ctx=32768 ram-reserve=2048MiB resident-budget=45GiB pool=12 peer-reserve=300MiB verify-window=8 temp=1.0 top_p=1.0
+[server] engine log: /home/user/.cache/basalt/74ccb124f701d5a7/engine.log
+[server] planning weight allocation
+[server] auto     ram-experts=48.2GB pool=12
+[server] ram      floor 5.2 GiB of 52.3 GiB free
+[server] warning: 6480 experts on SSD (61.4 GiB) · free 61.4 GiB RAM
+[server] placed   cuda1 10.7GiB 5.5s
+[server] placed   cuda0 21.0GiB 16.0s
+[server] loading model weights [==================>     ]  58.6/75.9 GiB  3397 MB/s
+[server] placed   ram 44.2GiB 23.9s
+[server] loaded   75.9GiB 27.0s  cuda1=10.7GiB cuda0=21.0GiB ram=44.2GiB
+[server] kv       0.0/0.0GiB cuda1 elastic ceiling=32768
+[server] slots    slots 1 × up to 32768 ctx, others queue
+[server] weights  loaded, ctx=32768 images=off
+[server] s1 read  pp=1033/13775 189t/s 5s
+[server] s1 read  pp=2410/13775 226t/s 11s
+[server] s1 read  pp=3787/13775 240t/s 16s
+[server] s1 read  pp=5165/13775 241t/s 21s
+[server] s1 read  pp=6542/13775 246t/s 27s
+[server] s1 read  pp=9297/13775 290t/s 32s
+[server] s1 read  pp=12396/13775 333t/s 37s
+[server] live | s1 tg=1/500 | total --
+[server] live | s1 tg=27/500 13.4t/s | total 13t/s
+[server] live | s1 tg=62/500 16.5t/s | total 17t/s
+[server] live | s1 tg=100/500 19.4t/s | total 19t/s
+[server] live | s1 tg=155/500 26.7t/s | total 27t/s
+[server] live | s1 tg=221/500 29.1t/s | total 29t/s
+[server] live | s1 tg=289/500 32.3t/s | total 32t/s
+[server] live | s1 tg=363/500 30.6t/s | total 31t/s
+[server] s1 done  pp=13775/0c 39.8s 346t/s  tg=364 24.2t/s acc=80% dl=2.0  ttft=40.0s  end=stop  hit=77.3%  pcie=42.9%  ssd=3.1%
+[server] live | s1 tg=23/500 18.3t/s | total 18t/s
+[server] live | s1 tg=89/500 30.0t/s | total 30t/s
+[server] live | s1 tg=168/500 37.6t/s | total 38t/s
+[server] live | s1 tg=266/500 44.0t/s | total 44t/s
+[server] live | s1 tg=340/500 34.4t/s | total 34t/s
+[server] live | s1 tg=391/500 24.0t/s | total 24t/s
+[server] live | s1 tg=451/500 29.5t/s | total 30t/s
+[server] s1 done  pp=14165/14138c 1.0s  tg=500 33.0t/s acc=90% dl=3.5  ttft=1.0s  end=length  hit=70.5%  pcie=48.9%  ssd=2.7%
+[server] stopping (Ctrl+C again to force)
+[server] stopped

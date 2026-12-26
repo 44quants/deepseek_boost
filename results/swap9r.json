@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 24.5,
+  "wall_tps": 24.31,
+  "prefill": 357.1,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None)"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 21.1,
+  "wall_tps": 21.0,
+  "prefill": 370.4,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The air smelled of salt and seaweed, a familiar and comforting scent. He was performing his post-storm ritual, scanning the shoreline for debris, a habit born of decades of solitude.\n\nNear the jagged rocks at the point, a glint of green caught his eye. It wasn't sea glass. It was a bottle, perfectly intact, wedged between two stones. The cork was sealed tight with black wax. Elias picked it up, the glass cool and smooth in his weathered hand. He hadn't found a message in a bottle in over thirty years. The last one had been a child's drawing of a ship, washed ashore from a nearby town.\n\nHe took it back to his small, lamp-lit cottage, the scent of pipe tobacco and old wood filling the air. With a penknife, he carefully pried the wax from the cork. Inside, a single, rolled piece of paper, yellowed with age, waited. He unrolled it, his eyes tracing the faded, spidery handwriting.\n\nIt wasn't a cry for help or a whimsical note. It was a list. A list of constellations: Orion, Cassiopeia, Ursa Major. Below them, a single sentence: *“To whoever finds this, remember that the stars are the same for all of us, no matter how far apart we are.”*\n\nElias read it again. The handwriting was elegant, feminine. He imagined a woman on a distant shore, perhaps a century ago, gazing up at the same sky he watched every night. He felt a sudden, profound connection. The isolation that was his life’s defining feature was, for a moment, bridged by a simple truth. He had always seen the stars as his only companions, his silent, distant friends."
+ }
+]

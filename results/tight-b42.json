@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 18.1,
+  "wall_tps": 17.95,
+  "prefill": 370.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None)"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 18.4,
+  "wall_tps": 18.24,
+  "prefill": 400.0,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The gale had tossed the sea into a frenzy, and now it laid its secrets bare along the tide line. Kelp, driftwood, and the skeletal remains of a crab were scattered like offerings. Then he saw it: a bottle, green and thick, wedged between two rocks.\n\nHe pried it free, the glass cold and slick. Inside, a single, rolled piece of paper, yellowed with age, was sealed with a crumbling cork. Elias had found many things on this beach—lost gloves, a single shoe, a child’s plastic toy—but never a message. He carried it back to the lighthouse, the rhythmic thud of his boots a counterpoint to the distant sigh of the waves.\n\nInside the lantern room, he carefully extracted the cork. It crumbled in his fingers. The paper was brittle, and the ink, faded to a sepia ghost, was still legible. It was a single sentence, written in a neat, looping hand:\n\n*“The light is not for the ships, but for the one who is lost.”*\n\nElias stared at the words. He had tended the great lamp for thirty years, polishing its lens, trimming its wick, ensuring its beam cut a steady, reassuring swath through the darkness for every vessel passing the treacherous point. He had always believed its purpose was clear: to guide sailors safely home. But this message suggested a different truth. It was a personal beacon, a private star for a single, wandering soul.\n\nHe looked out the window. The sea was calm now, a vast, dark mirror. He imagined the writer, perhaps a castaway on a tiny island, or a passenger on a doomed ship, watching the distant, unwavering light and finding not a navigational aid, but a"
+ }
+]

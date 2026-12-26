@@ -1,0 +1,18 @@
+##### w14 mode=peer gpus=1,0 ctx=32768 reserve=3072 --resident-budget-gib 42 --pool-workers 14
+generate: RAM floor 6.2 GiB of 48.1 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 67, RAM 141, file 176; main card copies 37 (12568 MiB free as the tier opened)
+warning: 7040 experts on SSD (66.7 GiB) · free 66.7 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 19 workers
+generate: RAM floor 6.2 GiB of 48.0 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 66, RAM 141, file 177; main card copies 37 (12568 MiB free as the tier opened)
+warning: 7080 experts on SSD (67.0 GiB) · free 67.0 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 14 workers
+w14-warmup: decode 18.58 tok/s over 800 tokens, checks 1/2
+{'test': 'code', 'tokens': 400, 'tps': 21.0, 'wall_tps': 20.9, 'prefill': 370.4, 'ok': False, 'loops': False, 'finish': 
+{'test': 'prose', 'tokens': 400, 'tps': 19.8, 'wall_tps': 19.7, 'prefill': 357.1, 'ok': True, 'loops': False, 'finish': 
+w14: decode 20.38 tok/s over 800 tokens, checks 1/2
+[server] s1 done  pp=23/0c 1.6s  tg=400 17.5t/s acc=63% dl=1.4  ttft=1.6s  end=length  hit=57.2%  pcie=35.9%  ssd=2.6%
+[server] s1 done  pp=31/30c 0.0s  tg=400 21.0t/s acc=91% dl=3.6  ttft=0.1s  end=length  hit=45.0%  pcie=32.3%  ssd=4.3%
+[server] s1 done  pp=23/22c 0.0s  tg=400 19.8t/s acc=65% dl=1.4  ttft=0.1s  end=length  hit=66.2%  pcie=36.0%  ssd=2.5%
+RAM available MiB: 4446
+0, 1152 MiB 1, 376 MiB 

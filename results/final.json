@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 900,
+  "tps": 39.3,
+  "wall_tps": 36.78,
+  "prefill": 20.7,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and expires_at <= time.monotonic()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            if ttl is None:\n                ttl = self.default_ttl\n            expires_at = None if ttl is None else time.monotonic() + ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self.capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return False\n            return True\n\n    def __len__(self) -> int:\n        with self._lock:\n            now = time.monotonic()\n            expired = [k for k, (_, exp) in self._store.items()\n                       if exp is not None and exp <= now]\n            for k in expired:\n                del self._store[k]\n            return len(self._store)\n\n\n# ---------------------------- Unit Tests ----------------------------\n\nimport unittest\n\n\nclass TestLRUCacheTTL(unittest.TestCase):\n    def test_basic_set_get(self):\n        cache = LRUCacheTTL(capacity=3)\n        cache.set(\"a\", 1)\n        cache.set(\"b\", 2)\n        self.assertEqual(cache.get(\"a\"), 1)\n        self.assertEqual(cache.get(\"b\"), 2)\n        self.assertIsNone(cache.get(\"c\"))\n\n    def test_lru_eviction(self):\n        cache = LRUCacheTTL(capacity=2)\n        cache.set(\"a\", 1)\n        cache.set(\"b\", 2)\n        cache.get(\"a\")  # a is now most-recently used\n        cache.set(\"c\", 3)  # b should be evicted\n        self.assertEqual(cache.get(\"a\"), 1)\n        self.assertIsNone(cache.get(\"b\"))\n        self.assertEqual(cache.get(\"c\"), 3)\n\n    def test_update_existing_key(self):\n        cache = LRUCacheTTL(capacity=2)\n        cache.set(\"a\", 1)\n        cache.set(\"a\", 2)\n        self.assertEqual(cache.get(\"a\"), 2)\n        self.assertEqual(len(cache), 1)\n\n    def test_ttl_expiry(self):\n        cache = LRUCacheTTL(capacity=3)\n        cache.set(\"a\", 1, ttl=0.05)\n        self.assertEqual(cache.get(\"a\"), 1)\n        time.sleep(0.1)\n        self.assertIsNone(c"
+ },
+ {
+  "test": "math",
+  "tokens": 146,
+  "tps": 29.1,
+  "wall_tps": 19.1,
+  "prefill": 20.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s go step-by-step.\n\n**Step 1: Total time from departure to arrival**  \nDeparture: 14:35  \nArrival: 17:10  \nTime difference = 2 hours 35 minutes = 155 minutes.\n\n**Step 2: Subtract the stop time**  \nStop time = 20 minutes.  \nActual moving time = 155 − 20 = 135 minutes.\n\n**Step 3: Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4: Calculate average moving speed**  \nDistance = 180 km.  \nSpeed = 180 ÷ 2.25 = 80 km/h.\n\nANSWER: 80"
+ }
+]

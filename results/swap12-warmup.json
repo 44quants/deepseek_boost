@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 25.2,
+  "wall_tps": 21.55,
+  "prefill": 12.8,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if expires_at is not None and time.monotonic() >= expires_at:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n   "
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 19.9,
+  "wall_tps": 18.54,
+  "prefill": 16.0,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Cormorant Point lighthouse, walked the beach, his boots sinking into the damp sand. The gale had tossed the sea into a frenzy, and now it laid its secrets bare along the tide line. Kelp, driftwood, and the skeletal remains of a crab were scattered like offerings. Then he saw it: a bottle, green and barnacled, lying half-buried where the waves had kissed the shore.\n\nHe picked it up, the glass cold and slick in his weathered hand. Inside, a single, rolled piece of paper, yellowed with age, was wedged tight. He worked the cork loose with a pocketknife, the pop of it releasing a faint, salty scent of the deep. He carefully extracted the paper, unrolling it with the reverence of a man handling a sacred text.\n\nThe handwriting was neat but shaky, the ink faded to a sepia ghost. It was a letter from a young woman named Clara, dated fifty years prior. She wrote of a fierce love for a sailor named Thomas, who was lost at sea. She described the ache of waiting, the way the foghorn’s cry seemed to mock her hope. But the letter wasn't a lament. It was a declaration. She wrote that she would not spend her life in mourning, but in remembrance. She would learn to paint the sea he loved, to capture its fury and its calm, and in doing so, keep a piece of him alive.\n\nElias read the words, and the ancient loneliness of his own life seemed to dissolve. He was a keeper of light and stone, a solitary man tending a beacon for ships that rarely came. But Clara’s message was a different kind of light. It was a testament to resilience, a promise that love and purpose could outlive loss.\n\nHe folded the letter and placed it in his coat pocket, next to"
+ }
+]

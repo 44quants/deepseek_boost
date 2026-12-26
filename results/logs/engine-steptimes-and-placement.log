@@ -1,0 +1,378 @@
+12-26 20:05:36 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 52, RAM 88, file 244; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:11:14 basalt deepseek41: expert homes of 384 per layer: main card 24, second card 0, RAM 212, file 148; main card copies 0 (16190 MiB free as the tier opened)
+12-26 20:11:14 basalt deepseek41: expert homes of 384 per layer: main card 35, second card 0, RAM 0, file 349; main card copies 0 (16565 MiB free as the tier opened)
+12-26 20:20:02 basalt deepseek41: expert homes of 384 per layer: main card 10, second card 53, RAM 106, file 215; main card copies 0 (12572 MiB free as the tier opened)
+12-26 20:24:27 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 54, RAM 113, file 217; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:26:42 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 54, RAM 110, file 220; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:34:56 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 52, RAM 105, file 227; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:37:14 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 52, RAM 104, file 228; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:39:51 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 53, RAM 110, file 221; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:42:53 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 67, RAM 136, file 181; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:42:53 basalt deepseek41: tight spill: 67 exact-size second-card homes and 136 RAM places a layer (40.2 GiB)
+12-26 20:45:36 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 67, RAM 136, file 181; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:45:36 basalt deepseek41: tight spill: 67 exact-size second-card homes and 136 RAM places a layer (40.2 GiB)
+12-26 20:46:26 steptimes: wall 214.2 ms/step, window 4.76 | wait-ids 12.1 plan 0.3 launch 3.6 cpu-join 160.8 file 38.1 peer 0.3 | distinct 752: main 210 peer 243 cpu 262 file 37.0
+12-26 20:46:42 steptimes: wall 162.2 ms/step, window 2.41 | wait-ids 10.5 plan 0.2 launch 2.1 cpu-join 72.6 file 31.9 peer 0.4 | distinct 433: main 139 peer 153 cpu 120 file 21.0
+12-26 20:46:53 steptimes: wall 106.5 ms/step, window 2.03 | wait-ids 10.3 plan 0.1 launch 1.8 cpu-join 53.4 file 17.2 peer 0.6 | distinct 390: main 154 peer 136 cpu 89 file 10.1
+12-26 20:47:08 steptimes: wall 152.3 ms/step, window 3.05 | wait-ids 10.9 plan 0.2 launch 2.4 cpu-join 102.1 file 30.9 peer 0.3 | distinct 545: main 170 peer 181 cpu 170 file 24.1
+12-26 20:47:24 steptimes: wall 155.3 ms/step, window 2.59 | wait-ids 10.6 plan 0.2 launch 2.1 cpu-join 66.9 file 25.9 peer 0.5 | distinct 477: main 183 peer 166 cpu 112 file 15.7
+12-26 20:48:24 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 67, RAM 141, file 176; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:48:24 basalt deepseek41: tight spill: 67 exact-size second-card homes and 141 RAM places a layer (41.7 GiB)
+12-26 20:49:20 steptimes: wall 274.2 ms/step, window 5.13 | wait-ids 12.2 plan 7.4 launch 5.7 cpu-join 191.9 file 48.9 peer 0.4 | distinct 795: main 211 peer 254 cpu 288 file 42.5
+12-26 20:49:36 steptimes: wall 162.1 ms/step, window 2.39 | wait-ids 10.4 plan 2.9 launch 3.0 cpu-join 68.5 file 18.1 peer 0.4 | distinct 440: main 154 peer 162 cpu 112 file 12.2
+12-26 20:49:55 steptimes: wall 185.4 ms/step, window 3.52 | wait-ids 11.4 plan 5.8 launch 3.3 cpu-join 104.3 file 28.4 peer 0.4 | distinct 592: main 181 peer 198 cpu 188 file 25.7
+12-26 20:50:10 steptimes: wall 152.0 ms/step, window 2.83 | wait-ids 11.1 plan 3.3 launch 3.1 cpu-join 82.4 file 21.1 peer 0.6 | distinct 512: main 189 peer 178 cpu 130 file 14.3
+12-26 20:50:21 steptimes: wall 105.2 ms/step, window 2.23 | wait-ids 10.5 plan 2.2 launch 2.5 cpu-join 52.6 file 15.5 peer 0.7 | distinct 411: main 168 peer 154 cpu 81 file 8.5
+12-26 20:50:34 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 66, RAM 141, file 177; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:50:34 basalt deepseek41: tight spill: 66 exact-size second-card homes and 141 RAM places a layer (41.7 GiB)
+12-26 20:51:30 steptimes: wall 248.6 ms/step, window 5.29 | wait-ids 12.3 plan 0.9 launch 4.7 cpu-join 176.2 file 46.8 peer 0.4 | distinct 813: main 217 peer 256 cpu 297 file 43.0
+12-26 20:51:43 steptimes: wall 133.6 ms/step, window 2.05 | wait-ids 10.2 plan 0.3 launch 2.7 cpu-join 58.3 file 20.8 peer 0.5 | distinct 389: main 134 peer 140 cpu 103 file 12.7
+12-26 20:51:58 steptimes: wall 146.9 ms/step, window 2.48 | wait-ids 10.5 plan 0.3 launch 2.7 cpu-join 73.1 file 24.2 peer 0.5 | distinct 467: main 160 peer 159 cpu 130 file 17.4
+12-26 20:52:15 steptimes: wall 172.9 ms/step, window 3.72 | wait-ids 11.2 plan 0.4 launch 3.2 cpu-join 103.4 file 25.8 peer 0.4 | distinct 632: main 214 peer 209 cpu 188 file 21.5
+12-26 20:52:26 steptimes: wall 114.5 ms/step, window 2.08 | wait-ids 10.2 plan 0.3 launch 2.4 cpu-join 45.8 file 19.5 peer 0.6 | distinct 395: main 160 peer 145 cpu 80 file 10.0
+12-26 20:52:40 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 65, RAM 137, file 182; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:52:40 basalt deepseek41: tight spill: 65 exact-size second-card homes and 137 RAM places a layer (40.5 GiB)
+12-26 20:53:28 steptimes: wall 200.1 ms/step, window 5.66 | wait-ids 16.6 plan 1.2 launch 5.1 cpu-join 72.2 file 101.3 peer 0.4 | distinct 858: main 403 peer 303 cpu 98 file 54.5
+12-26 20:53:43 steptimes: wall 151.3 ms/step, window 2.47 | wait-ids 14.1 plan 0.6 launch 2.7 cpu-join 22.4 file 44.6 peer 1.1 | distinct 454: main 237 peer 166 cpu 34 file 17.5
+12-26 20:53:59 steptimes: wall 164.1 ms/step, window 4.07 | wait-ids 14.8 plan 1.1 launch 4.4 cpu-join 67.8 file 60.4 peer 0.6 | distinct 666: main 284 peer 252 cpu 94 file 35.0
+12-26 20:54:14 steptimes: wall 150.5 ms/step, window 2.95 | wait-ids 14.6 plan 0.7 launch 3.0 cpu-join 35.7 file 55.8 peer 0.6 | distinct 522: main 251 peer 190 cpu 55 file 25.3
+12-26 20:55:55 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 68, RAM 135, file 181; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:55:55 basalt deepseek41: tight spill: 68 exact-size second-card homes and 135 RAM places a layer (40.3 GiB)
+12-26 20:56:44 steptimes: wall 209.2 ms/step, window 5.62 | wait-ids 15.6 plan 1.5 launch 5.8 cpu-join 109.1 file 71.5 peer 0.5 | distinct 846: main 310 peer 341 cpu 148 file 46.8
+12-26 20:56:56 steptimes: wall 115.7 ms/step, window 2.63 | wait-ids 15.9 plan 0.6 launch 3.0 cpu-join 44.3 file 30.0 peer 0.6 | distinct 459: main 193 peer 183 cpu 68 file 14.7
+12-26 20:57:09 steptimes: wall 131.1 ms/step, window 2.98 | wait-ids 15.8 plan 0.7 launch 3.1 cpu-join 50.3 file 34.4 peer 0.5 | distinct 508: main 219 peer 193 cpu 77 file 19.6
+12-26 20:57:26 steptimes: wall 171.2 ms/step, window 4.34 | wait-ids 15.5 plan 1.0 launch 3.9 cpu-join 76.2 file 38.4 peer 0.5 | distinct 697: main 287 peer 275 cpu 110 file 25.4
+12-26 20:57:36 steptimes: wall 101.2 ms/step, window 2.07 | wait-ids 15.8 plan 0.5 launch 2.3 cpu-join 31.9 file 24.6 peer 0.7 | distinct 397: main 189 peer 146 cpu 52 file 10.5
+12-26 20:57:49 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 68, RAM 140, file 176; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:57:49 basalt deepseek41: tight spill: 68 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 20:58:38 steptimes: wall 208.1 ms/step, window 5.63 | wait-ids 15.4 plan 1.8 launch 7.2 cpu-join 111.5 file 65.7 peer 0.5 | distinct 848: main 308 peer 341 cpu 153 file 45.6
+12-26 20:58:50 steptimes: wall 122.2 ms/step, window 2.59 | wait-ids 16.1 plan 0.7 launch 3.4 cpu-join 42.1 file 25.5 peer 0.5 | distinct 460: main 196 peer 184 cpu 68 file 12.4
+12-26 20:59:01 steptimes: wall 106.3 ms/step, window 2.29 | wait-ids 16.0 plan 0.9 launch 3.6 cpu-join 41.3 file 29.2 peer 0.8 | distinct 428: main 185 peer 166 cpu 63 file 14.0
+12-26 20:59:14 steptimes: wall 138.1 ms/step, window 3.88 | wait-ids 15.2 plan 1.1 launch 4.4 cpu-join 70.3 file 34.0 peer 0.4 | distinct 654: main 269 peer 254 cpu 109 file 21.8
+12-26 20:59:23 steptimes: wall 85.4 ms/step, window 2.05 | wait-ids 15.6 plan 0.6 launch 2.8 cpu-join 26.7 file 22.5 peer 0.9 | distinct 386: main 184 peer 148 cpu 44 file 9.3
+12-26 20:59:41 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 69, RAM 140, file 175; main card copies 37 (12568 MiB free as the tier opened)
+12-26 20:59:41 basalt deepseek41: tight spill: 69 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 21:00:30 steptimes: wall 216.9 ms/step, window 5.57 | wait-ids 15.4 plan 1.8 launch 6.5 cpu-join 115.5 file 68.7 peer 0.9 | distinct 848: main 312 peer 347 cpu 144 file 45.4
+12-26 21:00:46 steptimes: wall 155.0 ms/step, window 2.43 | wait-ids 15.2 plan 0.8 launch 3.7 cpu-join 45.0 file 29.3 peer 0.8 | distinct 443: main 195 peer 171 cpu 63 file 13.3
+12-26 21:01:01 steptimes: wall 150.5 ms/step, window 3.30 | wait-ids 14.9 plan 1.1 launch 4.2 cpu-join 63.4 file 41.2 peer 0.7 | distinct 564: main 232 peer 220 cpu 88 file 23.7
+12-26 21:01:15 steptimes: wall 141.1 ms/step, window 3.18 | wait-ids 15.2 plan 1.0 launch 3.9 cpu-join 53.5 file 33.4 peer 1.2 | distinct 555: main 250 peer 217 cpu 71 file 16.4
+12-26 21:01:26 steptimes: wall 112.2 ms/step, window 2.18 | wait-ids 16.1 plan 0.5 launch 2.4 cpu-join 35.8 file 20.3 peer 0.6 | distinct 409: main 188 peer 155 cpu 57 file 8.9
+12-26 21:02:21 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 69, RAM 137, file 178; main card copies 37 (12568 MiB free as the tier opened)
+12-26 21:02:21 basalt deepseek41: tight spill: 69 exact-size second-card homes and 137 RAM places a layer (40.9 GiB)
+12-26 21:11:12 basalt deepseek41: tight spill: 70 exact-size second-card homes and 135 RAM places a layer (40.3 GiB)
+12-26 21:11:13 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 70, RAM 135, file 179; main card copies 37 (12568 MiB free as the tier opened)
+12-26 21:11:59 steptimes: wall 182.2 ms/step, window 5.66 | wait-ids 15.1 plan 1.2 launch 6.1 cpu-join 72.5 file 79.3 peer 0.8 | distinct 845: main 332 peer 369 cpu 99 file 45.6
+12-26 21:12:09 steptimes: wall 98.9 ms/step, window 2.65 | wait-ids 14.8 plan 0.5 launch 3.1 cpu-join 26.9 file 37.6 peer 1.2 | distinct 462: main 252 peer 153 cpu 41 file 16.0
+12-26 21:12:16 steptimes: wall 76.8 ms/step, window 2.46 | wait-ids 14.1 plan 0.3 launch 2.5 cpu-join 22.6 file 23.0 peer 1.8 | distinct 443: main 215 peer 181 cpu 36 file 10.3
+12-26 21:12:34 steptimes: wall 174.5 ms/step, window 5.01 | wait-ids 15.4 plan 1.3 launch 5.7 cpu-join 84.7 file 48.7 peer 0.8 | distinct 788: main 257 peer 384 cpu 116 file 31.5
+12-26 21:12:44 steptimes: wall 99.6 ms/step, window 2.16 | wait-ids 14.9 plan 0.5 launch 2.7 cpu-join 23.6 file 21.6 peer 1.4 | distinct 405: main 202 peer 156 cpu 38 file 8.7
+12-26 21:12:56 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 70, RAM 140, file 174; main card copies 37 (12568 MiB free as the tier opened)
+12-26 21:12:56 basalt deepseek41: tight spill: 70 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 21:13:39 steptimes: wall 142.0 ms/step, window 3.57 | wait-ids 16.7 plan 0.9 launch 5.2 cpu-join 54.0 file 61.3 peer 0.8 | distinct 561: main 285 peer 167 cpu 77 file 31.6
+12-26 21:13:49 steptimes: wall 101.2 ms/step, window 2.32 | wait-ids 14.5 plan 0.6 launch 3.1 cpu-join 26.0 file 29.8 peer 1.5 | distinct 412: main 233 peer 128 cpu 38 file 13.1
+12-26 21:13:58 steptimes: wall 94.3 ms/step, window 2.38 | wait-ids 14.3 plan 0.5 launch 2.9 cpu-join 19.3 file 23.7 peer 1.8 | distinct 429: main 223 peer 168 cpu 29 file 8.6
+12-26 21:14:09 steptimes: wall 109.0 ms/step, window 2.71 | wait-ids 15.2 plan 0.5 launch 3.3 cpu-join 36.4 file 28.8 peer 1.6 | distinct 471: main 236 peer 166 cpu 54 file 15.4
+12-26 21:14:22 steptimes: wall 132.1 ms/step, window 2.61 | wait-ids 14.7 plan 0.8 launch 3.7 cpu-join 34.0 file 35.1 peer 1.5 | distinct 453: main 250 peer 139 cpu 48 file 16.1
+12-26 21:14:37 steptimes: wall 152.3 ms/step, window 2.09 | wait-ids 15.1 plan 0.4 launch 2.8 cpu-join 21.8 file 21.1 peer 1.8 | distinct 404: main 198 peer 164 cpu 34 file 8.4
+12-26 21:15:39 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 131, file 182; main card copies 37 (12568 MiB free as the tier opened)
+12-26 21:15:39 basalt deepseek41: tight spill: 71 exact-size second-card homes and 131 RAM places a layer (39.2 GiB)
+12-26 21:16:14 basalt deepseek41: tier verify: main 42, peer 79, RAM 129 blobs compared so far, 0 bad, 848 promoted
+12-26 21:16:19 basalt deepseek41: tier verify: main 79, peer 151, RAM 269 blobs compared so far, 0 bad, 1664 promoted
+12-26 21:16:23 basalt deepseek41: tier verify: main 123, peer 239, RAM 397 blobs compared so far, 0 bad, 2250 promoted
+12-26 21:16:28 basalt deepseek41: tier verify: main 157, peer 333, RAM 524 blobs compared so far, 0 bad, 2692 promoted
+12-26 21:16:28 steptimes: wall 211.3 ms/step, window 5.30 | wait-ids 15.4 plan 1.0 launch 5.6 cpu-join 61.1 file 71.3 peer 0.9 | distinct 824: main 324 peer 377 cpu 83 file 39.0
+12-26 21:16:33 basalt deepseek41: tier verify: main 204, peer 403, RAM 663 blobs compared so far, 0 bad, 3089 promoted
+12-26 21:16:39 basalt deepseek41: tier verify: main 238, peer 480, RAM 799 blobs compared so far, 0 bad, 3967 promoted
+12-26 21:16:43 basalt deepseek41: tier verify: main 279, peer 552, RAM 939 blobs compared so far, 0 bad, 4656 promoted
+12-26 21:16:47 basalt deepseek41: tier verify: main 312, peer 618, RAM 1086 blobs compared so far, 0 bad, 5229 promoted
+12-26 21:16:48 steptimes: wall 193.1 ms/step, window 4.84 | wait-ids 15.5 plan 0.8 launch 4.7 cpu-join 55.4 file 54.0 peer 0.9 | distinct 703: main 345 peer 249 cpu 80 file 29.3
+12-26 21:16:50 basalt deepseek41: tier verify: main 354, peer 704, RAM 1217 blobs compared so far, 0 bad, 5504 promoted
+12-26 21:16:53 basalt deepseek41: tier verify: main 384, peer 786, RAM 1351 blobs compared so far, 0 bad, 5721 promoted
+12-26 21:16:58 basalt deepseek41: tier verify: main 424, peer 859, RAM 1485 blobs compared so far, 0 bad, 6293 promoted
+12-26 21:17:03 basalt deepseek41: tier verify: main 452, peer 945, RAM 1618 blobs compared so far, 0 bad, 7108 promoted
+12-26 21:17:04 steptimes: wall 161.3 ms/step, window 4.12 | wait-ids 15.9 plan 0.5 launch 3.4 cpu-join 39.2 file 42.7 peer 1.1 | distinct 623: main 329 peer 212 cpu 60 file 21.2
+12-26 21:17:06 basalt deepseek41: tier verify: main 490, peer 1011, RAM 1761 blobs compared so far, 0 bad, 7747 promoted
+12-26 21:17:09 basalt deepseek41: tier verify: main 528, peer 1079, RAM 1904 blobs compared so far, 0 bad, 8138 promoted
+12-26 21:17:12 basalt deepseek41: tier verify: main 558, peer 1155, RAM 2052 blobs compared so far, 0 bad, 8336 promoted
+12-26 21:17:15 basalt deepseek41: tier verify: main 590, peer 1224, RAM 2184 blobs compared so far, 0 bad, 8500 promoted
+12-26 21:17:17 basalt deepseek41: tier verify: main 627, peer 1292, RAM 2323 blobs compared so far, 0 bad, 8623 promoted
+12-26 21:17:19 basalt deepseek41: tier verify: main 665, peer 1360, RAM 2468 blobs compared so far, 0 bad, 8732 promoted
+12-26 21:17:22 basalt deepseek41: tier verify: main 700, peer 1443, RAM 2618 blobs compared so far, 0 bad, 8808 promoted
+12-26 21:17:24 basalt deepseek41: tier verify: main 737, peer 1519, RAM 2756 blobs compared so far, 0 bad, 8892 promoted
+12-26 21:17:28 basalt deepseek41: tier verify: main 774, peer 1589, RAM 2894 blobs compared so far, 0 bad, 9164 promoted
+12-26 21:17:29 steptimes: wall 254.2 ms/step, window 4.89 | wait-ids 16.7 plan 0.5 launch 2.8 cpu-join 25.8 file 25.0 peer 1.7 | distinct 696: main 353 peer 288 cpu 43 file 10.6
+12-26 21:17:31 basalt deepseek41: tier verify: main 809, peer 1671, RAM 3036 blobs compared so far, 0 bad, 9336 promoted
+12-26 21:17:34 basalt deepseek41: tier verify: main 844, peer 1755, RAM 3160 blobs compared so far, 0 bad, 9610 promoted
+12-26 21:17:42 basalt deepseek41: tier verify: main 893, peer 1830, RAM 3293 blobs compared so far, 0 bad, 10522 promoted
+12-26 22:15:36 basalt deepseek41: tight spill: 70 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 22:15:37 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 70, RAM 140, file 174; main card copies 37 (12568 MiB free as the tier opened)
+12-26 22:43:56 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 140, file 173; main card copies 37 (12568 MiB free as the tier opened)
+12-26 22:43:56 basalt deepseek41: tight spill: 71 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 22:44:39 steptimes: wall 149.6 ms/step, window 5.52 | wait-ids 17.8 plan 0.8 launch 4.7 cpu-join 63.0 file 58.9 peer 1.1 | distinct 835: main 333 peer 371 cpu 95 file 35.7
+12-26 22:45:12 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 140, file 173; main card copies 37 (12568 MiB free as the tier opened)
+12-26 22:45:12 basalt deepseek41: tight spill: 71 exact-size second-card homes and 140 RAM places a layer (41.8 GiB)
+12-26 22:45:53 steptimes: wall 136.7 ms/step, window 4.13 | wait-ids 18.1 plan 0.6 launch 3.8 cpu-join 53.3 file 60.4 peer 0.7 | distinct 683: main 274 peer 290 cpu 86 file 33.3
+12-26 22:46:06 steptimes: wall 130.5 ms/step, window 3.86 | wait-ids 18.7 plan 0.5 launch 3.2 cpu-join 47.7 file 38.1 peer 1.2 | distinct 619: main 265 peer 253 cpu 79 file 21.7
+12-26 22:46:17 steptimes: wall 105.5 ms/step, window 3.27 | wait-ids 17.7 plan 0.5 launch 3.0 cpu-join 40.4 file 33.8 peer 1.7 | distinct 558: main 216 peer 257 cpu 66 file 19.0
+12-26 22:46:28 steptimes: wall 108.0 ms/step, window 4.15 | wait-ids 18.5 plan 0.6 launch 3.2 cpu-join 45.9 file 30.8 peer 1.2 | distinct 683: main 269 peer 320 cpu 77 file 17.1
+12-26 22:46:41 steptimes: wall 127.5 ms/step, window 4.24 | wait-ids 18.8 plan 0.6 launch 3.6 cpu-join 56.1 file 38.4 peer 1.0 | distinct 693: main 275 peer 304 cpu 90 file 23.6
+12-26 22:46:53 steptimes: wall 119.3 ms/step, window 4.14 | wait-ids 18.9 plan 0.5 launch 3.2 cpu-join 45.1 file 38.2 peer 1.1 | distinct 673: main 274 peer 302 cpu 76 file 20.8
+12-26 22:47:04 steptimes: wall 117.2 ms/step, window 4.11 | wait-ids 18.7 plan 0.6 launch 3.2 cpu-join 49.1 file 33.6 peer 1.2 | distinct 652: main 268 peer 282 cpu 81 file 20.0
+12-26 22:47:15 steptimes: wall 108.1 ms/step, window 3.32 | wait-ids 18.0 plan 0.6 launch 3.3 cpu-join 40.7 file 33.7 peer 1.5 | distinct 554: main 212 peer 262 cpu 63 file 17.2
+12-26 22:47:30 steptimes: wall 146.1 ms/step, window 2.47 | wait-ids 18.3 plan 0.4 launch 2.7 cpu-join 27.0 file 34.0 peer 1.2 | distinct 437: main 234 peer 144 cpu 45 file 14.0
+12-26 22:47:46 steptimes: wall 165.5 ms/step, window 2.73 | wait-ids 18.3 plan 0.4 launch 2.5 cpu-join 25.3 file 27.3 peer 1.6 | distinct 465: main 240 peer 169 cpu 43 file 12.6
+12-26 22:48:01 steptimes: wall 141.0 ms/step, window 2.31 | wait-ids 18.0 plan 0.3 launch 2.2 cpu-join 20.9 file 20.6 peer 2.0 | distinct 418: main 223 peer 150 cpu 36 file 8.9
+12-26 22:48:08 steptimes: wall 76.3 ms/step, window 2.28 | wait-ids 16.7 plan 0.3 launch 2.1 cpu-join 20.0 file 19.8 peer 2.0 | distinct 403: main 223 peer 137 cpu 34 file 8.6
+12-26 22:48:21 steptimes: wall 124.2 ms/step, window 2.44 | wait-ids 16.7 plan 0.2 launch 2.0 cpu-join 14.1 file 18.4 peer 2.5 | distinct 414: main 229 peer 153 cpu 25 file 7.0
+12-26 22:48:34 steptimes: wall 128.5 ms/step, window 2.51 | wait-ids 18.1 plan 0.4 launch 2.6 cpu-join 32.3 file 30.0 peer 1.5 | distinct 456: main 233 peer 154 cpu 54 file 15.1
+12-26 22:48:43 steptimes: wall 98.4 ms/step, window 2.36 | wait-ids 17.8 plan 0.3 launch 2.3 cpu-join 26.1 file 22.7 peer 2.1 | distinct 440: main 218 peer 166 cpu 44 file 11.1
+12-26 22:48:53 steptimes: wall 93.0 ms/step, window 2.47 | wait-ids 17.1 plan 0.3 launch 2.2 cpu-join 21.4 file 21.8 peer 2.2 | distinct 462: main 215 peer 200 cpu 38 file 9.2
+12-26 22:49:06 steptimes: wall 132.7 ms/step, window 2.35 | wait-ids 17.2 plan 0.3 launch 2.3 cpu-join 22.7 file 22.0 peer 2.0 | distinct 439: main 233 peer 157 cpu 39 file 10.2
+12-26 22:49:17 steptimes: wall 108.2 ms/step, window 2.90 | wait-ids 17.9 plan 0.4 launch 2.8 cpu-join 35.7 file 29.3 peer 1.7 | distinct 498: main 239 peer 185 cpu 58 file 16.1
+12-26 22:49:25 steptimes: wall 81.1 ms/step, window 3.30 | wait-ids 17.3 plan 0.3 launch 2.4 cpu-join 23.3 file 26.2 peer 2.2 | distinct 539: main 260 peer 226 cpu 41 file 11.4
+12-26 22:49:34 steptimes: wall 97.1 ms/step, window 3.48 | wait-ids 18.8 plan 0.4 launch 2.7 cpu-join 33.4 file 30.6 peer 1.5 | distinct 563: main 265 peer 226 cpu 57 file 15.4
+12-26 22:57:12 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 73, RAM 151, file 160; main card copies 38 (12568 MiB free as the tier opened)
+12-26 22:57:12 basalt deepseek41: tight spill: 73 exact-size second-card homes and 151 RAM places a layer (41.9 GiB)
+12-26 22:57:52 steptimes: wall 127.1 ms/step, window 4.26 | wait-ids 17.9 plan 0.8 launch 4.4 cpu-join 63.1 file 38.3 peer 0.9 | distinct 694: main 291 peer 277 cpu 99 file 28.0
+12-26 22:58:05 steptimes: wall 127.9 ms/step, window 3.73 | wait-ids 18.7 plan 0.6 launch 3.4 cpu-join 51.3 file 28.1 peer 0.9 | distinct 600: main 272 peer 226 cpu 82 file 19.3
+12-26 22:58:17 steptimes: wall 116.9 ms/step, window 3.81 | wait-ids 18.1 plan 0.7 launch 3.6 cpu-join 52.7 file 27.4 peer 1.1 | distinct 632: main 259 peer 270 cpu 83 file 18.9
+12-26 22:58:27 steptimes: wall 103.3 ms/step, window 3.68 | wait-ids 18.7 plan 0.6 launch 3.2 cpu-join 50.0 file 20.2 peer 1.3 | distinct 622: main 254 peer 271 cpu 83 file 14.2
+12-26 22:58:39 steptimes: wall 116.7 ms/step, window 4.03 | wait-ids 18.9 plan 0.7 launch 3.5 cpu-join 59.9 file 20.8 peer 1.2 | distinct 672: main 270 peer 288 cpu 98 file 15.5
+12-26 22:58:51 steptimes: wall 121.0 ms/step, window 4.54 | wait-ids 18.6 plan 0.7 launch 3.5 cpu-join 54.6 file 28.0 peer 1.1 | distinct 726: main 305 peer 312 cpu 90 file 19.6
+12-26 22:59:01 steptimes: wall 104.8 ms/step, window 3.70 | wait-ids 18.8 plan 0.6 launch 3.2 cpu-join 47.1 file 23.3 peer 1.0 | distinct 611: main 262 peer 257 cpu 77 file 15.1
+12-26 22:59:13 steptimes: wall 116.1 ms/step, window 3.07 | wait-ids 18.5 plan 0.5 launch 3.0 cpu-join 42.6 file 26.2 peer 0.9 | distinct 521: main 220 peer 212 cpu 72 file 16.5
+12-26 22:59:25 steptimes: wall 121.9 ms/step, window 2.35 | wait-ids 17.3 plan 0.3 launch 2.4 cpu-join 26.4 file 16.0 peer 1.1 | distinct 428: main 224 peer 150 cpu 47 file 7.8
+12-26 22:59:42 steptimes: wall 172.3 ms/step, window 2.51 | wait-ids 17.6 plan 0.4 launch 2.4 cpu-join 27.4 file 16.3 peer 1.4 | distinct 437: main 222 peer 159 cpu 47 file 9.1
+12-26 22:59:55 steptimes: wall 121.5 ms/step, window 2.32 | wait-ids 17.2 plan 0.3 launch 2.2 cpu-join 23.1 file 15.2 peer 1.6 | distinct 412: main 225 peer 139 cpu 40 file 7.9
+12-26 23:00:07 steptimes: wall 121.0 ms/step, window 2.44 | wait-ids 17.7 plan 0.3 launch 2.2 cpu-join 25.2 file 13.9 peer 1.6 | distinct 414: main 224 peer 139 cpu 44 file 7.4
+12-26 23:00:17 steptimes: wall 99.9 ms/step, window 2.47 | wait-ids 15.7 plan 0.2 launch 1.9 cpu-join 15.2 file 12.6 peer 2.4 | distinct 422: main 231 peer 158 cpu 27 file 5.7
+12-26 23:00:30 steptimes: wall 133.2 ms/step, window 2.60 | wait-ids 16.8 plan 0.4 launch 2.6 cpu-join 33.2 file 20.2 peer 1.4 | distinct 462: main 230 peer 162 cpu 57 file 12.3
+12-26 23:00:44 steptimes: wall 140.8 ms/step, window 2.71 | wait-ids 18.1 plan 0.4 launch 2.6 cpu-join 33.6 file 21.0 peer 1.2 | distinct 491: main 235 peer 186 cpu 58 file 11.7
+12-26 23:00:53 steptimes: wall 91.9 ms/step, window 2.48 | wait-ids 17.2 plan 0.3 launch 2.4 cpu-join 30.8 file 14.3 peer 1.6 | distinct 452: main 215 peer 175 cpu 54 file 8.6
+12-26 23:00:59 steptimes: wall 56.0 ms/step, window 2.08 | wait-ids 15.9 plan 0.2 launch 1.9 cpu-join 16.2 file 9.3 peer 2.0 | distinct 393: main 227 peer 132 cpu 29 file 4.2
+12-26 23:01:09 steptimes: wall 97.3 ms/step, window 3.05 | wait-ids 17.7 plan 0.5 launch 3.0 cpu-join 43.0 file 23.3 peer 1.3 | distinct 513: main 248 peer 179 cpu 69 file 16.0
+12-26 23:01:17 steptimes: wall 85.6 ms/step, window 3.47 | wait-ids 18.2 plan 0.4 launch 2.7 cpu-join 37.2 file 18.1 peer 1.4 | distinct 558: main 270 peer 213 cpu 64 file 11.3
+12-26 23:01:25 steptimes: wall 72.4 ms/step, window 3.02 | wait-ids 17.7 plan 0.4 launch 2.4 cpu-join 28.6 file 15.7 peer 1.5 | distinct 518: main 250 peer 208 cpu 51 file 8.6
+12-26 23:02:19 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:02:19 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:03:04 steptimes: wall 141.2 ms/step, window 5.10 | wait-ids 18.9 plan 0.7 launch 4.4 cpu-join 63.5 file 52.0 peer 1.0 | distinct 796: main 325 peer 340 cpu 100 file 31.6
+12-26 23:03:16 steptimes: wall 123.2 ms/step, window 3.69 | wait-ids 20.1 plan 0.5 launch 3.1 cpu-join 44.6 file 30.4 peer 1.4 | distinct 592: main 262 peer 239 cpu 73 file 17.5
+12-26 23:03:28 steptimes: wall 114.3 ms/step, window 3.66 | wait-ids 19.2 plan 0.5 launch 3.2 cpu-join 47.4 file 30.0 peer 1.5 | distinct 622: main 241 peer 284 cpu 79 file 18.0
+12-26 23:03:38 steptimes: wall 101.3 ms/step, window 3.37 | wait-ids 19.2 plan 0.5 launch 2.9 cpu-join 43.8 file 24.2 peer 1.5 | distinct 582: main 229 peer 266 cpu 74 file 14.0
+12-26 23:03:48 steptimes: wall 99.1 ms/step, window 3.26 | wait-ids 19.6 plan 0.5 launch 3.0 cpu-join 42.9 file 24.4 peer 1.4 | distinct 568: main 231 peer 252 cpu 72 file 13.8
+12-26 23:04:00 steptimes: wall 118.5 ms/step, window 4.53 | wait-ids 19.9 plan 0.6 launch 3.3 cpu-join 50.1 file 33.4 peer 1.3 | distinct 733: main 300 peer 331 cpu 84 file 19.0
+12-26 23:04:11 steptimes: wall 108.8 ms/step, window 3.96 | wait-ids 20.4 plan 0.5 launch 3.1 cpu-join 47.0 file 26.9 peer 1.5 | distinct 651: main 277 peer 279 cpu 79 file 15.7
+12-26 23:04:19 steptimes: wall 79.4 ms/step, window 2.91 | wait-ids 19.1 plan 0.4 launch 2.5 cpu-join 28.9 file 20.5 peer 1.8 | distinct 510: main 213 peer 236 cpu 51 file 9.7
+12-26 23:04:35 steptimes: wall 163.9 ms/step, window 2.72 | wait-ids 19.4 plan 0.4 launch 2.7 cpu-join 32.3 file 34.8 peer 1.4 | distinct 461: main 232 peer 158 cpu 53 file 17.1
+12-26 23:04:50 steptimes: wall 152.7 ms/step, window 2.56 | wait-ids 17.7 plan 0.3 launch 2.4 cpu-join 25.0 file 23.6 peer 1.9 | distinct 446: main 234 peer 160 cpu 42 file 11.0
+12-26 23:05:01 steptimes: wall 112.5 ms/step, window 2.32 | wait-ids 18.0 plan 0.3 launch 2.2 cpu-join 19.9 file 17.0 peer 2.4 | distinct 417: main 227 peer 148 cpu 34 file 7.6
+12-26 23:05:08 steptimes: wall 65.0 ms/step, window 2.04 | wait-ids 16.2 plan 0.2 launch 2.0 cpu-join 14.1 file 16.6 peer 2.4 | distinct 382: main 220 peer 132 cpu 25 file 6.1
+12-26 23:05:21 steptimes: wall 129.2 ms/step, window 2.50 | wait-ids 17.6 plan 0.3 launch 2.2 cpu-join 19.0 file 17.9 peer 2.6 | distinct 421: main 226 peer 155 cpu 32 file 7.7
+12-26 23:05:36 steptimes: wall 147.1 ms/step, window 2.54 | wait-ids 17.9 plan 0.3 launch 2.5 cpu-join 28.9 file 21.6 peer 2.2 | distinct 458: main 221 peer 177 cpu 48 file 11.1
+12-26 23:05:47 steptimes: wall 112.7 ms/step, window 2.39 | wait-ids 18.3 plan 0.3 launch 2.4 cpu-join 27.3 file 23.0 peer 2.0 | distinct 444: main 214 peer 173 cpu 47 file 10.9
+12-26 23:05:59 steptimes: wall 119.3 ms/step, window 2.57 | wait-ids 17.9 plan 0.3 launch 2.4 cpu-join 25.3 file 19.5 peer 2.5 | distinct 475: main 209 peer 213 cpu 44 file 9.3
+12-26 23:06:10 steptimes: wall 113.3 ms/step, window 2.18 | wait-ids 16.7 plan 0.2 launch 2.1 cpu-join 15.6 file 18.3 peer 2.4 | distinct 412: main 223 peer 154 cpu 27 file 7.2
+12-26 23:06:21 steptimes: wall 107.9 ms/step, window 3.09 | wait-ids 18.8 plan 0.4 launch 2.8 cpu-join 37.6 file 28.3 peer 1.7 | distinct 519: main 252 peer 191 cpu 61 file 15.8
+12-26 23:06:30 steptimes: wall 94.0 ms/step, window 3.83 | wait-ids 19.5 plan 0.4 launch 2.6 cpu-join 31.1 file 26.2 peer 2.4 | distinct 601: main 282 peer 253 cpu 53 file 13.2
+12-26 23:06:38 steptimes: wall 81.0 ms/step, window 3.57 | wait-ids 18.8 plan 0.4 launch 2.5 cpu-join 28.6 file 21.6 peer 2.2 | distinct 573: main 259 peer 254 cpu 50 file 10.2
+12-26 23:06:47 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 74, RAM 163, file 147; main card copies 38 (12568 MiB free as the tier opened)
+12-26 23:06:47 basalt deepseek41: tight spill: 74 exact-size second-card homes and 163 RAM places a layer (44.8 GiB)
+12-26 23:07:27 steptimes: wall 121.2 ms/step, window 4.38 | wait-ids 19.9 plan 0.7 launch 4.0 cpu-join 60.0 file 33.5 peer 0.8 | distinct 703: main 300 peer 282 cpu 96 file 24.8
+12-26 23:07:38 steptimes: wall 109.2 ms/step, window 3.44 | wait-ids 20.0 plan 0.5 launch 3.1 cpu-join 45.0 file 21.2 peer 1.0 | distinct 566: main 267 peer 210 cpu 74 file 13.6
+12-26 23:07:50 steptimes: wall 118.0 ms/step, window 4.22 | wait-ids 19.9 plan 0.7 launch 3.6 cpu-join 60.1 file 22.2 peer 1.0 | distinct 685: main 275 peer 297 cpu 96 file 16.4
+12-26 23:07:59 steptimes: wall 87.7 ms/step, window 3.33 | wait-ids 19.0 plan 0.5 launch 2.9 cpu-join 42.9 file 13.0 peer 1.4 | distinct 581: main 245 peer 253 cpu 74 file 8.9
+12-26 23:08:09 steptimes: wall 104.4 ms/step, window 3.93 | wait-ids 19.8 plan 0.6 launch 3.4 cpu-join 56.3 file 15.3 peer 1.2 | distinct 646: main 267 peer 274 cpu 92 file 11.9
+12-26 23:08:20 steptimes: wall 107.9 ms/step, window 4.20 | wait-ids 19.2 plan 0.6 launch 3.4 cpu-join 53.3 file 21.9 peer 1.0 | distinct 696: main 297 peer 295 cpu 88 file 15.5
+12-26 23:08:30 steptimes: wall 106.6 ms/step, window 4.34 | wait-ids 20.4 plan 0.6 launch 3.3 cpu-join 53.1 file 19.7 peer 0.9 | distinct 695: main 305 peer 288 cpu 88 file 13.6
+12-26 23:08:38 steptimes: wall 77.0 ms/step, window 3.05 | wait-ids 18.6 plan 0.4 launch 2.7 cpu-join 34.2 file 13.8 peer 1.2 | distinct 533: main 230 peer 235 cpu 60 file 7.6
+12-26 23:08:50 steptimes: wall 120.0 ms/step, window 2.67 | wait-ids 19.0 plan 0.4 launch 2.7 cpu-join 37.6 file 22.1 peer 1.0 | distinct 458: main 231 peer 151 cpu 63 file 13.5
+12-26 23:09:00 steptimes: wall 101.5 ms/step, window 2.57 | wait-ids 17.8 plan 0.3 launch 2.3 cpu-join 26.8 file 11.6 peer 1.8 | distinct 449: main 224 peer 172 cpu 47 file 6.4
+12-26 23:09:11 steptimes: wall 105.4 ms/step, window 2.21 | wait-ids 17.8 plan 0.3 launch 2.2 cpu-join 21.8 file 11.6 peer 1.7 | distinct 410: main 219 peer 147 cpu 38 file 5.8
+12-26 23:09:26 steptimes: wall 147.5 ms/step, window 2.30 | wait-ids 17.4 plan 0.3 launch 2.2 cpu-join 21.7 file 12.3 peer 1.9 | distinct 409: main 221 peer 144 cpu 38 file 6.1
+12-26 23:09:37 steptimes: wall 109.0 ms/step, window 2.58 | wait-ids 17.5 plan 0.3 launch 2.2 cpu-join 22.8 file 12.8 peer 2.0 | distinct 430: main 239 peer 145 cpu 40 file 6.7
+12-26 23:09:49 steptimes: wall 122.5 ms/step, window 2.68 | wait-ids 16.8 plan 0.3 launch 2.3 cpu-join 25.5 file 14.0 peer 2.2 | distinct 454: main 243 peer 160 cpu 44 file 8.1
+12-26 23:10:01 steptimes: wall 125.2 ms/step, window 2.60 | wait-ids 18.2 plan 0.4 launch 2.6 cpu-join 33.3 file 15.6 peer 1.5 | distinct 476: main 230 peer 180 cpu 57 file 8.9
+12-26 23:10:10 steptimes: wall 85.3 ms/step, window 2.50 | wait-ids 17.6 plan 0.3 launch 2.2 cpu-join 22.8 file 12.7 peer 2.1 | distinct 465: main 226 peer 193 cpu 40 file 5.9
+12-26 23:10:20 steptimes: wall 100.4 ms/step, window 2.28 | wait-ids 16.9 plan 0.3 launch 2.3 cpu-join 26.7 file 10.5 peer 1.8 | distinct 421: main 222 peer 146 cpu 47 file 6.1
+12-26 23:10:29 steptimes: wall 94.3 ms/step, window 2.73 | wait-ids 17.1 plan 0.4 launch 2.7 cpu-join 34.9 file 15.6 peer 1.9 | distinct 474: main 238 peer 168 cpu 57 file 10.9
+12-26 23:10:37 steptimes: wall 77.6 ms/step, window 3.42 | wait-ids 18.7 plan 0.4 launch 2.6 cpu-join 32.4 file 14.1 peer 1.6 | distinct 554: main 288 peer 203 cpu 56 file 7.6
+12-26 23:10:46 steptimes: wall 85.8 ms/step, window 3.46 | wait-ids 19.1 plan 0.4 launch 2.6 cpu-join 33.2 file 17.1 peer 1.6 | distinct 557: main 274 peer 215 cpu 57 file 9.9
+12-26 23:11:20 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:11:20 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:12:05 steptimes: wall 137.9 ms/step, window 6.02 | wait-ids 19.7 plan 0.7 launch 4.1 cpu-join 61.2 file 49.4 peer 1.3 | distinct 883: main 369 peer 387 cpu 97 file 30.0
+12-26 23:12:17 steptimes: wall 117.3 ms/step, window 4.71 | wait-ids 21.2 plan 0.6 launch 3.2 cpu-join 51.5 file 29.8 peer 1.5 | distinct 737: main 313 peer 319 cpu 86 file 18.7
+12-26 23:12:30 steptimes: wall 131.9 ms/step, window 5.22 | wait-ids 22.4 plan 0.7 launch 3.6 cpu-join 62.7 file 29.9 peer 1.2 | distinct 812: main 310 peer 379 cpu 103 file 19.7
+12-26 23:12:40 steptimes: wall 98.3 ms/step, window 5.24 | wait-ids 21.1 plan 0.5 launch 2.9 cpu-join 40.9 file 24.5 peer 1.9 | distinct 744: main 357 peer 303 cpu 71 file 12.9
+12-26 23:12:50 steptimes: wall 104.9 ms/step, window 4.90 | wait-ids 22.5 plan 0.5 launch 3.0 cpu-join 50.4 file 19.2 peer 1.4 | distinct 728: main 330 peer 300 cpu 87 file 11.9
+12-26 23:13:00 steptimes: wall 93.3 ms/step, window 4.70 | wait-ids 21.9 plan 0.4 launch 2.7 cpu-join 38.6 file 18.4 peer 1.9 | distinct 665: main 286 peer 302 cpu 67 file 10.4
+12-26 23:13:07 steptimes: wall 69.7 ms/step, window 4.32 | wait-ids 20.8 plan 0.3 launch 2.2 cpu-join 23.3 file 13.2 peer 3.1 | distinct 606: main 249 peer 310 cpu 42 file 5.8
+12-26 23:13:16 steptimes: wall 89.4 ms/step, window 4.52 | wait-ids 23.0 plan 0.4 launch 2.6 cpu-join 36.3 file 16.2 peer 2.4 | distinct 645: main 275 peer 297 cpu 63 file 8.9
+12-26 23:13:21 steptimes: wall 57.5 ms/step, window 3.53 | wait-ids 18.3 plan 0.3 launch 2.1 cpu-join 17.7 file 9.2 peer 4.1 | distinct 559: main 240 peer 283 cpu 32 file 4.0
+12-26 23:13:30 steptimes: wall 82.6 ms/step, window 3.68 | wait-ids 19.5 plan 0.4 launch 2.5 cpu-join 33.0 file 15.8 peer 3.0 | distinct 584: main 250 peer 269 cpu 56 file 9.7
+12-26 23:13:37 steptimes: wall 77.6 ms/step, window 4.02 | wait-ids 20.0 plan 0.4 launch 2.5 cpu-join 29.2 file 14.5 peer 3.1 | distinct 593: main 259 peer 276 cpu 50 file 8.0
+12-26 23:13:45 steptimes: wall 80.5 ms/step, window 4.46 | wait-ids 21.2 plan 0.4 launch 2.5 cpu-join 31.3 file 13.6 peer 3.2 | distinct 631: main 272 peer 298 cpu 53 file 7.5
+12-26 23:13:51 steptimes: wall 56.2 ms/step, window 3.89 | wait-ids 18.8 plan 0.3 launch 2.0 cpu-join 16.1 file 8.1 peer 4.6 | distinct 572: main 231 peer 309 cpu 29 file 3.4
+12-26 23:13:57 steptimes: wall 61.3 ms/step, window 3.35 | wait-ids 18.2 plan 0.3 launch 2.1 cpu-join 18.8 file 11.4 peer 4.2 | distinct 538: main 235 peer 264 cpu 34 file 5.2
+12-26 23:14:02 steptimes: wall 52.0 ms/step, window 3.38 | wait-ids 17.2 plan 0.2 launch 1.9 cpu-join 14.9 file 7.1 peer 4.7 | distinct 520: main 210 peer 280 cpu 27 file 3.2
+12-26 23:14:12 steptimes: wall 100.5 ms/step, window 4.70 | wait-ids 21.7 plan 0.5 launch 2.9 cpu-join 45.2 file 19.0 peer 2.2 | distinct 689: main 294 peer 307 cpu 76 file 11.8
+12-26 23:14:20 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 74, RAM 163, file 147; main card copies 38 (12568 MiB free as the tier opened)
+12-26 23:14:20 basalt deepseek41: tight spill: 74 exact-size second-card homes and 163 RAM places a layer (44.8 GiB)
+12-26 23:15:01 steptimes: wall 128.0 ms/step, window 5.82 | wait-ids 19.4 plan 0.8 launch 4.2 cpu-join 66.7 file 32.9 peer 1.2 | distinct 855: main 373 peer 351 cpu 104 file 26.7
+12-26 23:15:12 steptimes: wall 109.2 ms/step, window 5.38 | wait-ids 21.2 plan 0.6 launch 3.3 cpu-join 54.3 file 19.9 peer 1.3 | distinct 821: main 353 peer 364 cpu 89 file 15.5
+12-26 23:15:23 steptimes: wall 109.5 ms/step, window 4.67 | wait-ids 21.1 plan 0.6 launch 3.5 cpu-join 55.6 file 18.7 peer 1.4 | distinct 729: main 301 peer 324 cpu 90 file 14.6
+12-26 23:15:32 steptimes: wall 94.2 ms/step, window 4.59 | wait-ids 20.4 plan 0.6 launch 3.0 cpu-join 49.0 file 13.8 peer 1.3 | distinct 679: main 326 peer 260 cpu 83 file 9.7
+12-26 23:15:42 steptimes: wall 98.7 ms/step, window 4.34 | wait-ids 20.4 plan 0.6 launch 3.1 cpu-join 51.5 file 14.4 peer 1.0 | distinct 673: main 320 peer 256 cpu 87 file 10.4
+12-26 23:15:51 steptimes: wall 85.5 ms/step, window 4.58 | wait-ids 20.2 plan 0.5 launch 2.7 cpu-join 41.8 file 10.8 peer 1.4 | distinct 671: main 311 peer 280 cpu 73 file 7.1
+12-26 23:15:57 steptimes: wall 67.4 ms/step, window 4.49 | wait-ids 19.5 plan 0.4 launch 2.3 cpu-join 27.7 file 9.0 peer 2.2 | distinct 623: main 291 peer 277 cpu 50 file 4.6
+12-26 23:16:05 steptimes: wall 78.4 ms/step, window 4.32 | wait-ids 20.7 plan 0.4 launch 2.5 cpu-join 36.2 file 8.5 peer 1.9 | distinct 630: main 291 peer 269 cpu 64 file 5.4
+12-26 23:16:13 steptimes: wall 76.5 ms/step, window 3.75 | wait-ids 19.7 plan 0.4 launch 2.5 cpu-join 35.7 file 8.7 peer 2.1 | distinct 570: main 268 peer 234 cpu 62 file 6.7
+12-26 23:16:21 steptimes: wall 78.9 ms/step, window 4.70 | wait-ids 21.7 plan 0.4 launch 2.5 cpu-join 35.8 file 9.0 peer 2.1 | distinct 660: main 304 peer 287 cpu 63 file 6.2
+12-26 23:16:28 steptimes: wall 74.5 ms/step, window 4.33 | wait-ids 20.4 plan 0.4 launch 2.5 cpu-join 35.3 file 6.5 peer 2.3 | distinct 624: main 293 peer 265 cpu 61 file 4.7
+12-26 23:16:34 steptimes: wall 60.8 ms/step, window 3.72 | wait-ids 19.7 plan 0.3 launch 2.2 cpu-join 24.4 file 5.2 peer 2.5 | distinct 554: main 262 peer 244 cpu 44 file 2.7
+12-26 23:16:40 steptimes: wall 59.1 ms/step, window 4.51 | wait-ids 19.4 plan 0.3 launch 2.1 cpu-join 21.7 file 5.8 peer 3.5 | distinct 631: main 294 peer 294 cpu 40 file 3.0
+12-26 23:16:47 steptimes: wall 73.2 ms/step, window 4.39 | wait-ids 19.3 plan 0.4 launch 2.4 cpu-join 33.1 file 7.0 peer 3.4 | distinct 626: main 282 peer 282 cpu 57 file 5.7
+12-26 23:17:29 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:17:29 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:18:14 steptimes: wall 140.1 ms/step, window 5.00 | wait-ids 18.8 plan 0.7 launch 4.2 cpu-join 60.8 file 53.9 peer 0.9 | distinct 784: main 320 peer 336 cpu 96 file 32.1
+12-26 23:18:26 steptimes: wall 119.1 ms/step, window 3.51 | wait-ids 19.3 plan 0.5 launch 3.0 cpu-join 43.7 file 30.5 peer 1.5 | distinct 572: main 246 peer 238 cpu 71 file 17.5
+12-26 23:18:38 steptimes: wall 121.1 ms/step, window 4.02 | wait-ids 19.0 plan 0.5 launch 3.3 cpu-join 47.7 file 32.9 peer 1.4 | distinct 660: main 255 peer 308 cpu 78 file 19.0
+12-26 23:18:50 steptimes: wall 119.7 ms/step, window 4.22 | wait-ids 19.8 plan 0.6 launch 3.4 cpu-join 56.3 file 26.8 peer 1.2 | distinct 684: main 276 peer 299 cpu 92 file 17.1
+12-26 23:19:03 steptimes: wall 125.7 ms/step, window 4.91 | wait-ids 20.1 plan 0.6 launch 3.5 cpu-join 57.6 file 31.9 peer 1.1 | distinct 777: main 309 peer 355 cpu 94 file 19.8
+12-26 23:19:13 steptimes: wall 104.5 ms/step, window 3.80 | wait-ids 19.4 plan 0.5 launch 2.8 cpu-join 41.0 file 28.1 peer 1.6 | distinct 637: main 264 peer 288 cpu 69 file 15.5
+12-26 23:19:23 steptimes: wall 98.0 ms/step, window 3.46 | wait-ids 20.2 plan 0.4 launch 2.8 cpu-join 41.9 file 23.0 peer 1.3 | distinct 577: main 251 peer 242 cpu 72 file 12.7
+12-26 23:19:34 steptimes: wall 113.5 ms/step, window 2.94 | wait-ids 19.6 plan 0.4 launch 2.7 cpu-join 35.8 file 29.5 peer 1.4 | distinct 503: main 233 peer 195 cpu 60 file 15.2
+12-26 23:19:46 steptimes: wall 111.8 ms/step, window 2.33 | wait-ids 17.2 plan 0.3 launch 2.1 cpu-join 17.4 file 20.4 peer 2.2 | distinct 422: main 223 peer 160 cpu 31 file 7.9
+12-26 23:19:59 steptimes: wall 133.9 ms/step, window 2.72 | wait-ids 17.9 plan 0.3 launch 2.5 cpu-join 27.0 file 21.6 peer 1.9 | distinct 466: main 235 peer 175 cpu 45 file 10.6
+12-26 23:20:15 steptimes: wall 161.1 ms/step, window 2.32 | wait-ids 17.3 plan 0.3 launch 2.2 cpu-join 20.5 file 17.5 peer 2.4 | distinct 415: main 221 peer 151 cpu 35 file 7.7
+12-26 23:20:27 steptimes: wall 115.4 ms/step, window 2.54 | wait-ids 17.4 plan 0.3 launch 2.1 cpu-join 18.7 file 18.1 peer 2.5 | distinct 419: main 230 peer 150 cpu 32 file 7.8
+12-26 23:20:43 steptimes: wall 162.3 ms/step, window 2.61 | wait-ids 17.2 plan 0.3 launch 2.4 cpu-join 27.0 file 22.5 peer 2.4 | distinct 459: main 226 peer 177 cpu 45 file 11.4
+12-26 23:20:56 steptimes: wall 127.9 ms/step, window 2.50 | wait-ids 17.9 plan 0.3 launch 2.4 cpu-join 26.3 file 23.8 peer 2.2 | distinct 461: main 221 peer 184 cpu 45 file 11.2
+12-26 23:21:06 steptimes: wall 105.6 ms/step, window 2.62 | wait-ids 17.9 plan 0.3 launch 2.3 cpu-join 27.6 file 21.3 peer 2.4 | distinct 477: main 228 peer 192 cpu 47 file 10.4
+12-26 23:21:16 steptimes: wall 96.2 ms/step, window 2.13 | wait-ids 16.2 plan 0.2 launch 2.0 cpu-join 13.8 file 18.2 peer 2.5 | distinct 405: main 225 peer 148 cpu 24 file 6.9
+12-26 23:21:27 steptimes: wall 109.8 ms/step, window 3.27 | wait-ids 18.5 plan 0.4 launch 2.9 cpu-join 41.6 file 28.4 peer 1.6 | distinct 541: main 260 peer 198 cpu 67 file 16.6
+12-26 23:21:36 steptimes: wall 90.2 ms/step, window 3.83 | wait-ids 19.2 plan 0.4 launch 2.6 cpu-join 31.1 file 26.2 peer 2.2 | distinct 594: main 285 peer 243 cpu 52 file 13.0
+12-26 23:21:46 steptimes: wall 96.4 ms/step, window 3.75 | wait-ids 18.5 plan 0.4 launch 2.8 cpu-join 34.5 file 29.6 peer 2.2 | distinct 598: main 265 peer 260 cpu 56 file 16.1
+12-26 23:21:57 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:21:57 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:23:14 steptimes: wall 101.2 ms/step, window 2.30 | wait-ids 18.2 plan 0.4 launch 2.7 cpu-join 32.0 file 35.6 peer 1.5 | distinct 449: main 216 peer 161 cpu 54 file 17.7
+12-26 23:23:28 steptimes: wall 131.9 ms/step, window 4.41 | wait-ids 19.8 plan 0.6 launch 3.4 cpu-join 53.5 file 37.4 peer 1.5 | distinct 740: main 322 peer 310 cpu 85 file 23.9
+12-26 23:23:39 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:23:39 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:24:18 basalt deepseek41: tier verify: main 40, peer 79, RAM 156 blobs compared so far, 0 bad, 1455 promoted
+12-26 23:24:25 basalt deepseek41: tier verify: main 78, peer 160, RAM 308 blobs compared so far, 0 bad, 2904 promoted
+12-26 23:24:28 steptimes: wall 180.6 ms/step, window 4.61 | wait-ids 19.1 plan 0.7 launch 4.3 cpu-join 64.4 file 54.8 peer 0.8 | distinct 711: main 306 peer 271 cpu 101 file 33.5
+12-26 23:24:30 basalt deepseek41: tier verify: main 118, peer 239, RAM 460 blobs compared so far, 0 bad, 4025 promoted
+12-26 23:24:35 basalt deepseek41: tier verify: main 152, peer 311, RAM 620 blobs compared so far, 0 bad, 5087 promoted
+12-26 23:24:39 basalt deepseek41: tier verify: main 199, peer 385, RAM 782 blobs compared so far, 0 bad, 6106 promoted
+12-26 23:24:45 basalt deepseek41: tier verify: main 237, peer 458, RAM 951 blobs compared so far, 0 bad, 7110 promoted
+12-26 23:24:49 steptimes: wall 205.8 ms/step, window 3.71 | wait-ids 18.6 plan 0.5 launch 3.3 cpu-join 49.4 file 35.7 peer 1.0 | distinct 622: main 258 peer 262 cpu 81 file 20.7
+12-26 23:24:51 basalt deepseek41: tier verify: main 280, peer 549, RAM 1087 blobs compared so far, 0 bad, 8500 promoted
+12-26 23:24:58 basalt deepseek41: tier verify: main 327, peer 619, RAM 1249 blobs compared so far, 0 bad, 9863 promoted
+12-26 23:25:04 basalt deepseek41: tier verify: main 365, peer 700, RAM 1419 blobs compared so far, 0 bad, 11307 promoted
+12-26 23:25:05 steptimes: wall 165.9 ms/step, window 4.54 | wait-ids 21.4 plan 0.6 launch 3.4 cpu-join 58.4 file 27.5 peer 1.0 | distinct 727: main 295 peer 316 cpu 98 file 17.3
+12-26 23:25:11 basalt deepseek41: tier verify: main 405, peer 780, RAM 1573 blobs compared so far, 0 bad, 12757 promoted
+12-26 23:25:18 basalt deepseek41: tier verify: main 443, peer 851, RAM 1722 blobs compared so far, 0 bad, 14273 promoted
+12-26 23:25:23 steptimes: wall 177.4 ms/step, window 5.90 | wait-ids 20.3 plan 0.8 launch 4.2 cpu-join 73.4 file 39.0 peer 0.7 | distinct 879: main 357 peer 380 cpu 117 file 25.9
+12-26 23:25:25 basalt deepseek41: tier verify: main 483, peer 928, RAM 1897 blobs compared so far, 0 bad, 15729 promoted
+12-26 23:25:31 basalt deepseek41: tier verify: main 520, peer 998, RAM 2073 blobs compared so far, 0 bad, 17199 promoted
+12-26 23:25:37 basalt deepseek41: tier verify: main 566, peer 1083, RAM 2225 blobs compared so far, 0 bad, 18461 promoted
+12-26 23:25:41 steptimes: wall 176.3 ms/step, window 4.46 | wait-ids 20.9 plan 0.6 launch 3.4 cpu-join 55.7 file 30.6 peer 0.9 | distinct 683: main 296 peer 276 cpu 93 file 18.5
+12-26 23:25:42 basalt deepseek41: tier verify: main 605, peer 1135, RAM 2384 blobs compared so far, 0 bad, 19628 promoted
+12-26 23:25:47 basalt deepseek41: tier verify: main 637, peer 1203, RAM 2537 blobs compared so far, 0 bad, 20848 promoted
+12-26 23:25:53 basalt deepseek41: tier verify: main 680, peer 1280, RAM 2688 blobs compared so far, 0 bad, 22092 promoted
+12-26 23:25:55 steptimes: wall 141.7 ms/step, window 4.75 | wait-ids 20.4 plan 0.5 launch 2.8 cpu-join 35.7 file 32.0 peer 1.4 | distinct 670: main 325 peer 269 cpu 61 file 15.3
+12-26 23:25:57 basalt deepseek41: tier verify: main 729, peer 1358, RAM 2837 blobs compared so far, 0 bad, 23089 promoted
+12-26 23:26:01 basalt deepseek41: tier verify: main 764, peer 1421, RAM 3005 blobs compared so far, 0 bad, 23871 promoted
+12-26 23:26:07 basalt deepseek41: tier verify: main 794, peer 1513, RAM 3165 blobs compared so far, 0 bad, 25218 promoted
+12-26 23:26:08 steptimes: wall 138.3 ms/step, window 3.59 | wait-ids 20.7 plan 0.4 launch 2.7 cpu-join 32.5 file 24.9 peer 1.7 | distinct 559: main 281 peer 211 cpu 55 file 12.4
+12-26 23:26:12 basalt deepseek41: tier verify: main 837, peer 1588, RAM 3317 blobs compared so far, 0 bad, 26493 promoted
+12-26 23:26:16 basalt deepseek41: tier verify: main 872, peer 1674, RAM 3468 blobs compared so far, 0 bad, 27342 promoted
+12-26 23:26:20 basalt deepseek41: tier verify: main 916, peer 1746, RAM 3619 blobs compared so far, 0 bad, 27909 promoted
+12-26 23:26:20 steptimes: wall 118.5 ms/step, window 3.17 | wait-ids 19.0 plan 0.3 launch 2.3 cpu-join 22.7 file 19.2 peer 2.2 | distinct 528: main 261 peer 219 cpu 40 file 8.0
+12-26 23:26:23 basalt deepseek41: tier verify: main 953, peer 1827, RAM 3765 blobs compared so far, 0 bad, 28412 promoted
+12-26 23:26:28 basalt deepseek41: tier verify: main 989, peer 1911, RAM 3906 blobs compared so far, 0 bad, 29370 promoted
+12-26 23:26:30 steptimes: wall 102.2 ms/step, window 2.19 | wait-ids 18.5 plan 0.3 launch 2.3 cpu-join 21.0 file 18.0 peer 2.1 | distinct 401: main 221 peer 137 cpu 36 file 7.9
+12-26 23:26:32 basalt deepseek41: tier verify: main 1025, peer 1987, RAM 4062 blobs compared so far, 0 bad, 30254 promoted
+12-26 23:26:37 basalt deepseek41: tier verify: main 1064, peer 2055, RAM 4209 blobs compared so far, 0 bad, 31493 promoted
+12-26 23:26:41 basalt deepseek41: tier verify: main 1101, peer 2136, RAM 4365 blobs compared so far, 0 bad, 32391 promoted
+12-26 23:26:43 steptimes: wall 124.1 ms/step, window 4.63 | wait-ids 20.9 plan 0.4 launch 2.5 cpu-join 28.2 file 17.1 peer 2.1 | distinct 646: main 337 peer 252 cpu 49 file 7.9
+12-26 23:26:46 basalt deepseek41: tier verify: main 1141, peer 2210, RAM 4520 blobs compared so far, 0 bad, 33126 promoted
+12-26 23:26:50 basalt deepseek41: tier verify: main 1176, peer 2285, RAM 4676 blobs compared so far, 0 bad, 34271 promoted
+12-26 23:26:54 basalt deepseek41: tier verify: main 1210, peer 2361, RAM 4830 blobs compared so far, 0 bad, 35172 promoted
+12-26 23:26:55 steptimes: wall 120.3 ms/step, window 2.81 | wait-ids 18.8 plan 0.3 launch 2.3 cpu-join 21.9 file 23.6 peer 2.3 | distinct 449: main 235 peer 166 cpu 37 file 10.2
+12-26 23:26:58 basalt deepseek41: tier verify: main 1246, peer 2429, RAM 4998 blobs compared so far, 0 bad, 35781 promoted
+12-26 23:27:01 basalt deepseek41: tier verify: main 1277, peer 2509, RAM 5164 blobs compared so far, 0 bad, 36221 promoted
+12-26 23:27:06 basalt deepseek41: tier verify: main 1313, peer 2581, RAM 5326 blobs compared so far, 0 bad, 37030 promoted
+12-26 23:27:07 steptimes: wall 122.4 ms/step, window 2.31 | wait-ids 16.8 plan 0.3 launch 2.1 cpu-join 22.3 file 19.0 peer 2.8 | distinct 405: main 211 peer 148 cpu 37 file 9.4
+12-26 23:27:11 basalt deepseek41: tier verify: main 1356, peer 2658, RAM 5477 blobs compared so far, 0 bad, 38348 promoted
+12-26 23:27:15 basalt deepseek41: tier verify: main 1398, peer 2737, RAM 5643 blobs compared so far, 0 bad, 39217 promoted
+12-26 23:27:17 steptimes: wall 103.6 ms/step, window 2.22 | wait-ids 18.2 plan 0.3 launch 2.3 cpu-join 22.1 file 20.6 peer 1.8 | distinct 418: main 215 peer 157 cpu 38 file 8.4
+12-26 23:27:19 basalt deepseek41: tier verify: main 1440, peer 2808, RAM 5793 blobs compared so far, 0 bad, 40043 promoted
+12-26 23:27:25 basalt deepseek41: tier verify: main 1488, peer 2883, RAM 5932 blobs compared so far, 0 bad, 41341 promoted
+12-26 23:27:30 basalt deepseek41: tier verify: main 1520, peer 2960, RAM 6081 blobs compared so far, 0 bad, 42648 promoted
+12-26 23:27:32 steptimes: wall 146.2 ms/step, window 3.89 | wait-ids 19.8 plan 0.5 launch 2.9 cpu-join 41.1 file 27.6 peer 1.6 | distinct 630: main 292 peer 254 cpu 69 file 14.9
+12-26 23:27:34 basalt deepseek41: tier verify: main 1557, peer 3031, RAM 6218 blobs compared so far, 0 bad, 43297 promoted
+12-26 23:27:39 basalt deepseek41: tier verify: main 1585, peer 3110, RAM 6377 blobs compared so far, 0 bad, 44170 promoted
+12-26 23:27:42 basalt deepseek41: tier verify: main 1628, peer 3182, RAM 6525 blobs compared so far, 0 bad, 45137 promoted
+12-26 23:27:48 basalt deepseek41: tier verify: main 1688, peer 3256, RAM 6665 blobs compared so far, 0 bad, 46458 promoted
+12-26 23:27:50 steptimes: wall 187.8 ms/step, window 4.46 | wait-ids 19.2 plan 0.4 launch 2.6 cpu-join 28.9 file 26.6 peer 2.1 | distinct 651: main 345 peer 244 cpu 49 file 12.7
+12-26 23:27:52 basalt deepseek41: tier verify: main 1729, peer 3334, RAM 6815 blobs compared so far, 0 bad, 47323 promoted
+12-26 23:27:55 basalt deepseek41: tier verify: main 1767, peer 3403, RAM 6975 blobs compared so far, 0 bad, 47659 promoted
+12-26 23:28:01 basalt deepseek41: tier verify: main 1805, peer 3473, RAM 7134 blobs compared so far, 0 bad, 48840 promoted
+12-26 23:28:07 basalt deepseek41: tier verify: main 1845, peer 3545, RAM 7279 blobs compared so far, 0 bad, 50288 promoted
+12-26 23:28:13 basalt deepseek41: tier verify: main 1874, peer 3625, RAM 7436 blobs compared so far, 0 bad, 51691 promoted
+12-26 23:28:14 steptimes: wall 224.2 ms/step, window 5.35 | wait-ids 20.7 plan 0.7 launch 3.8 cpu-join 60.5 file 38.6 peer 0.9 | distinct 772: main 367 peer 284 cpu 97 file 24.1
+12-26 23:28:19 basalt deepseek41: tier verify: main 1915, peer 3723, RAM 7581 blobs compared so far, 0 bad, 53035 promoted
+12-26 23:28:52 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12566 MiB free as the tier opened)
+12-26 23:28:52 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:31:56 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 151, file 162; main card copies 37 (12568 MiB free as the tier opened)
+12-26 23:31:56 basalt deepseek41: tight spill: 71 exact-size second-card homes and 151 RAM places a layer (44.9 GiB)
+12-26 23:32:40 steptimes: wall 123.2 ms/step, window 3.17 | wait-ids 18.8 plan 0.5 launch 3.5 cpu-join 49.0 file 53.0 peer 1.2 | distinct 542: main 229 peer 205 cpu 77 file 30.5
+12-26 23:32:46 steptimes: wall 63.7 ms/step, window 3.07 | wait-ids 17.0 plan 0.3 launch 2.1 cpu-join 17.0 file 17.8 peer 3.3 | distinct 522: main 228 peer 256 cpu 31 file 7.2
+12-26 23:32:54 steptimes: wall 73.1 ms/step, window 3.13 | wait-ids 19.3 plan 0.3 launch 2.3 cpu-join 25.2 file 17.1 peer 2.4 | distinct 542: main 244 peer 246 cpu 45 file 7.9
+12-26 23:33:00 steptimes: wall 62.3 ms/step, window 2.79 | wait-ids 18.1 plan 0.3 launch 2.1 cpu-join 20.8 file 12.2 peer 3.0 | distinct 501: main 226 peer 232 cpu 38 file 5.5
+12-26 23:33:07 steptimes: wall 73.3 ms/step, window 3.14 | wait-ids 19.7 plan 0.3 launch 2.2 cpu-join 24.6 file 14.0 peer 2.5 | distinct 534: main 234 peer 250 cpu 44 file 6.6
+12-26 23:33:14 steptimes: wall 64.2 ms/step, window 3.12 | wait-ids 19.2 plan 0.3 launch 2.1 cpu-join 22.4 file 11.1 peer 2.8 | distinct 537: main 236 peer 256 cpu 41 file 5.1
+12-26 23:33:22 steptimes: wall 81.2 ms/step, window 4.17 | wait-ids 20.5 plan 0.4 launch 2.4 cpu-join 31.5 file 17.5 peer 2.6 | distinct 688: main 290 peer 333 cpu 56 file 8.7
+12-26 23:33:29 steptimes: wall 76.9 ms/step, window 3.46 | wait-ids 20.4 plan 0.3 launch 2.4 cpu-join 31.9 file 12.4 peer 2.3 | distinct 583: main 246 peer 273 cpu 57 file 6.6
+12-26 23:33:35 steptimes: wall 58.2 ms/step, window 2.85 | wait-ids 18.8 plan 0.3 launch 2.0 cpu-join 20.5 file 7.5 peer 3.1 | distinct 506: main 219 peer 246 cpu 38 file 3.5
+12-26 23:33:41 steptimes: wall 52.7 ms/step, window 3.04 | wait-ids 16.7 plan 0.2 launch 1.9 cpu-join 14.9 file 8.5 peer 4.4 | distinct 533: main 232 peer 270 cpu 27 file 3.5
+12-26 23:33:46 steptimes: wall 52.4 ms/step, window 2.82 | wait-ids 17.7 plan 0.2 launch 1.9 cpu-join 15.9 file 6.6 peer 4.0 | distinct 496: main 215 peer 249 cpu 29 file 2.8
+12-26 23:33:53 steptimes: wall 74.2 ms/step, window 3.29 | wait-ids 19.5 plan 0.3 launch 2.3 cpu-join 30.7 file 12.3 peer 2.4 | distinct 574: main 237 peer 275 cpu 55 file 6.5
+12-26 23:33:59 steptimes: wall 61.9 ms/step, window 2.24 | wait-ids 17.8 plan 0.3 launch 2.1 cpu-join 20.8 file 12.2 peer 2.6 | distinct 427: main 185 peer 199 cpu 38 file 5.5
+12-26 23:34:05 steptimes: wall 59.6 ms/step, window 3.03 | wait-ids 18.8 plan 0.3 launch 2.1 cpu-join 21.7 file 7.3 peer 3.1 | distinct 521: main 221 peer 257 cpu 40 file 3.5
+12-26 23:34:11 steptimes: wall 58.6 ms/step, window 3.52 | wait-ids 19.2 plan 0.3 launch 2.1 cpu-join 19.1 file 7.4 peer 4.2 | distinct 584: main 247 peer 299 cpu 35 file 3.2
+12-26 23:34:19 steptimes: wall 80.2 ms/step, window 3.69 | wait-ids 20.2 plan 0.4 launch 2.5 cpu-join 34.6 file 13.4 peer 2.5 | distinct 608: main 249 peer 292 cpu 60 file 7.9
+12-26 23:34:25 steptimes: wall 61.6 ms/step, window 2.72 | wait-ids 18.7 plan 0.3 launch 2.1 cpu-join 21.4 file 10.0 peer 3.0 | distinct 493: main 199 peer 250 cpu 39 file 4.6
+12-26 23:34:32 steptimes: wall 62.3 ms/step, window 2.69 | wait-ids 18.5 plan 0.3 launch 2.1 cpu-join 20.6 file 11.7 peer 2.9 | distinct 484: main 205 peer 237 cpu 37 file 5.1
+12-26 23:34:43 steptimes: wall 111.6 ms/step, window 5.15 | wait-ids 20.3 plan 0.6 launch 3.2 cpu-join 52.3 file 24.2 peer 1.7 | distinct 816: main 377 peer 338 cpu 87 file 15.2
+12-26 23:34:56 steptimes: wall 129.3 ms/step, window 4.35 | wait-ids 20.2 plan 0.6 launch 3.4 cpu-join 54.6 file 39.7 peer 1.5 | distinct 702: main 308 peer 282 cpu 87 file 25.4
+12-26 23:35:01 steptimes: wall 59.2 ms/step, window 2.07 | wait-ids 15.8 plan 0.2 launch 2.0 cpu-join 14.3 file 18.0 peer 2.9 | distinct 401: main 181 peer 188 cpu 26 file 7.0
+12-26 23:35:08 steptimes: wall 67.6 ms/step, window 2.22 | wait-ids 17.3 plan 0.3 launch 2.2 cpu-join 23.9 file 15.2 peer 2.5 | distinct 423: main 181 peer 192 cpu 42 file 7.3
+12-26 23:35:18 steptimes: wall 103.2 ms/step, window 2.96 | wait-ids 18.9 plan 0.4 launch 2.8 cpu-join 42.2 file 28.4 peer 1.8 | distinct 525: main 206 peer 232 cpu 70 file 16.7
+12-26 23:35:26 steptimes: wall 77.3 ms/step, window 3.06 | wait-ids 18.7 plan 0.3 launch 2.3 cpu-join 29.0 file 18.0 peer 2.5 | distinct 540: main 197 peer 283 cpu 52 file 8.8
+12-26 23:35:44 steptimes: wall 181.4 ms/step, window 3.77 | wait-ids 21.2 plan 0.6 launch 3.2 cpu-join 51.0 file 35.7 peer 1.2 | distinct 624: main 258 peer 261 cpu 84 file 20.3
+12-26 23:35:54 steptimes: wall 97.5 ms/step, window 3.73 | wait-ids 19.0 plan 0.4 launch 2.8 cpu-join 38.7 file 26.6 peer 2.2 | distinct 605: main 261 peer 265 cpu 65 file 14.5
+12-26 23:36:04 steptimes: wall 100.5 ms/step, window 3.87 | wait-ids 20.9 plan 0.5 launch 2.8 cpu-join 44.3 file 23.1 peer 1.4 | distinct 607: main 255 peer 264 cpu 76 file 12.3
+12-26 23:36:10 steptimes: wall 63.2 ms/step, window 3.15 | wait-ids 17.7 plan 0.3 launch 2.0 cpu-join 15.7 file 17.5 peer 3.7 | distinct 494: main 181 peer 278 cpu 28 file 6.8
+12-26 23:36:21 steptimes: wall 102.4 ms/step, window 4.42 | wait-ids 21.2 plan 0.5 launch 2.9 cpu-join 44.5 file 22.7 peer 2.3 | distinct 656: main 242 peer 325 cpu 76 file 12.6
+12-26 23:36:30 steptimes: wall 97.1 ms/step, window 3.93 | wait-ids 21.2 plan 0.5 launch 2.8 cpu-join 41.2 file 21.6 peer 2.1 | distinct 617: main 261 peer 274 cpu 70 file 12.4
+12-26 23:36:37 steptimes: wall 70.7 ms/step, window 3.87 | wait-ids 19.8 plan 0.3 launch 2.2 cpu-join 22.8 file 15.5 peer 3.5 | distinct 594: main 236 peer 310 cpu 40 file 6.8
+12-26 23:36:46 steptimes: wall 85.2 ms/step, window 3.75 | wait-ids 18.9 plan 0.4 launch 2.6 cpu-join 34.8 file 17.9 peer 3.0 | distinct 573: main 227 peer 277 cpu 59 file 10.2
+12-26 23:36:54 steptimes: wall 81.0 ms/step, window 3.50 | wait-ids 19.2 plan 0.4 launch 2.5 cpu-join 32.1 file 16.5 peer 3.2 | distinct 565: main 213 peer 287 cpu 56 file 8.9
+12-26 23:37:00 steptimes: wall 60.4 ms/step, window 3.05 | wait-ids 17.1 plan 0.3 launch 2.1 cpu-join 18.3 file 13.1 peer 4.2 | distinct 491: main 195 peer 260 cpu 31 file 6.1
+12-26 23:37:05 steptimes: wall 49.5 ms/step, window 2.93 | wait-ids 15.6 plan 0.2 launch 1.8 cpu-join 9.7 file 10.5 peer 5.5 | distinct 471: main 176 peer 274 cpu 18 file 4.0
+12-26 23:37:10 steptimes: wall 46.0 ms/step, window 2.54 | wait-ids 15.7 plan 0.2 launch 1.8 cpu-join 9.6 file 7.5 peer 5.2 | distinct 441: main 178 peer 242 cpu 17 file 3.0
+12-26 23:37:15 steptimes: wall 51.3 ms/step, window 2.77 | wait-ids 16.4 plan 0.2 launch 1.9 cpu-join 11.8 file 10.1 peer 4.8 | distinct 472: main 189 peer 257 cpu 21 file 3.9
+12-26 23:37:20 steptimes: wall 54.5 ms/step, window 2.84 | wait-ids 16.8 plan 0.2 launch 1.9 cpu-join 14.1 file 8.0 peer 4.6 | distinct 470: main 175 peer 266 cpu 26 file 3.3
+12-26 23:37:26 steptimes: wall 55.0 ms/step, window 3.23 | wait-ids 16.9 plan 0.2 launch 1.9 cpu-join 11.9 file 8.5 peer 5.5 | distinct 507: main 177 peer 304 cpu 22 file 3.3
+12-26 23:37:31 steptimes: wall 51.2 ms/step, window 3.20 | wait-ids 17.2 plan 0.2 launch 1.9 cpu-join 13.0 file 6.2 peer 5.4 | distinct 505: main 191 peer 288 cpu 24 file 2.5
+12-26 23:37:36 steptimes: wall 47.7 ms/step, window 3.25 | wait-ids 16.8 plan 0.2 launch 1.8 cpu-join 10.6 file 5.9 peer 5.9 | distinct 513: main 189 peer 302 cpu 19 file 2.4
+12-26 23:37:40 steptimes: wall 43.0 ms/step, window 2.71 | wait-ids 15.4 plan 0.2 launch 1.7 cpu-join 9.6 file 4.7 peer 5.8 | distinct 456: main 171 peer 265 cpu 18 file 1.9
+12-26 23:37:44 steptimes: wall 46.0 ms/step, window 3.13 | wait-ids 16.8 plan 0.2 launch 1.8 cpu-join 10.9 file 4.4 peer 5.9 | distinct 505: main 187 peer 297 cpu 20 file 1.7
+12-26 23:37:53 steptimes: wall 82.9 ms/step, window 3.28 | wait-ids 19.7 plan 0.4 launch 2.4 cpu-join 29.6 file 21.0 peer 2.8 | distinct 539: main 200 peer 276 cpu 52 file 10.8
+12-26 23:38:02 steptimes: wall 92.9 ms/step, window 3.47 | wait-ids 18.3 plan 0.4 launch 2.8 cpu-join 36.1 file 28.6 peer 2.3 | distinct 551: main 236 peer 241 cpu 58 file 16.1
+12-26 23:38:08 steptimes: wall 59.2 ms/step, window 2.95 | wait-ids 17.1 plan 0.2 launch 2.0 cpu-join 16.4 file 12.0 peer 3.7 | distinct 509: main 209 peer 266 cpu 30 file 5.0
+12-26 23:38:15 steptimes: wall 69.6 ms/step, window 2.99 | wait-ids 18.3 plan 0.3 launch 2.2 cpu-join 24.1 file 13.9 peer 3.0 | distinct 517: main 221 peer 246 cpu 43 file 6.2
+12-26 23:56:30 basalt deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 148, file 165; main card copies 37 (12566 MiB free as the tier opened)
+12-26 23:56:30 basalt deepseek41: tight spill: 71 exact-size second-card homes and 148 RAM places a layer (44.1 GiB)

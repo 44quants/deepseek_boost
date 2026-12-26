@@ -1,0 +1,16 @@
+##### lgc1 mode=peer gpus=1,0 ctx=32768 reserve=3072 --resident-budget-gib 42 --pool-workers 12 --peer-reserve-mib 300
+generate: RAM floor 6.2 GiB of 52.0 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 70, RAM 140, file 174; main card copies 37 (12568 MiB free as the tier opened)
+warning: 6960 experts on SSD (65.9 GiB) · free 65.9 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 12 workers
+generate: RAM floor 6.2 GiB of 53.2 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 140, file 173; main card copies 37 (12568 MiB free as the tier opened)
+warning: 6920 experts on SSD (65.5 GiB) · free 65.5 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 12 workers
+lgc1-warmup: decode 31.70 tok/s over 400 tokens, checks 0/1
+{'test': 'code', 'tokens': 400, 'tps': 49.8, 'wall_tps': 49.33, 'prefill': 1111.1, 'ok': False, 'loops': False, 'finish'
+lgc1: decode 49.80 tok/s over 400 tokens, checks 0/1
+[server] s1 done  pp=31/0c 2.3s  tg=400 31.7t/s acc=79% dl=4.7  ttft=2.4s  end=length  hit=69.6%  pcie=50.7%  ssd=3.7%
+[server] s1 done  pp=31/30c 0.0s  tg=400 49.8t/s acc=81% dl=4.0  ttft=0.1s  end=length  hit=80.3%  pcie=51.4%  ssd=1.0%
+RAM available MiB: 10362
+0, 942 MiB 1, 396 MiB 

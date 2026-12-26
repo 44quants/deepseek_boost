@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 15.0,
+  "wall_tps": 13.25,
+  "prefill": 9.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                self._store.pop(key, None)\n                return\n            expires_at = (\n                None if effective_ttl is None else time.monotonic() + effective_ttl\n            )\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expires_at)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 14.3,
+  "wall_tps": 12.99,
+  "prefill": 8.5,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Alderbrook Point lighthouse, walked the cobblestone beach, his lantern casting a lonely circle on the wet sand. He did this after every squall, collecting debris to keep the shore clean. A tangle of kelp, a splintered piece of driftwood, and then, half-buried in the wrack line, a bottle.\n\nIt was a sturdy, green-glass thing, corked tight and sealed with wax. Elias’s heart gave a familiar, weary thump. He had found messages before—mostly pleas for help from vessels long since claimed by the sea. He tucked it under his arm and climbed the spiral stairs to the lamp room, the great lens above him silent and still.\n\nInside, he pried out the cork with a pocketknife. The paper within was surprisingly dry, though the ink was faded. He unrolled it, expecting a frantic scrawl. Instead, the handwriting was neat, deliberate.\n\n*To whoever finds this,* it began. *My name is Clara. I am twelve years old. My father is a fisherman, and he says the sea is a cruel master. But I think it is also a great keeper of secrets. I am sending this bottle to see if the world is as big as my atlas says it is. I don’t need help. I just want to know if someone is out there. If you are reading this, please write back. Tell me one thing you see from your window. I will tell you one thing I see from mine.*\n\nElias read it twice. He looked out his own window, past the beam of his lantern, to the dark, churning expanse. He saw the whitecaps, the distant, lonely light of a ship, and the black silhouette of the cliffs. He saw the edge of the world.\n\nHe found a piece of sailcloth and a stub of"
+ }
+]

@@ -1,0 +1,57 @@
+[
+ {
+  "test": "math",
+  "tokens": 192,
+  "tps": 3.93,
+  "wall_tps": 2.94,
+  "prefill": 3.1,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s work through it step-by-step.  \n\n**Step 1 – Total elapsed time**  \nFrom 14:35 to 17:10 is:  \n- 14:35 → 15:00 = 25 minutes  \n- 15:00 → 17:00 = 2 hours = 120 minutes  \n- 17:00 → 17:10 = 10 minutes  \nTotal = 25 + 120 + 10 = 155 minutes.\n\n**Step 2 – Subtract the stop time**  \nThe train had a 20-minute stop, so moving time = 155 − 20 = 135 minutes.\n\n**Step 3 – Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4 – Average moving speed**  \nSpeed = distance ÷ time = 180 km ÷ 2.25 h = 80 km/h.\n\nANSWER: 80"
+ },
+ {
+  "test": "logic",
+  "tokens": 86,
+  "tps": 3.31,
+  "wall_tps": 2.28,
+  "prefill": 2.9,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s reason through it step by step:\n\n1. Anna is older than Ben → Anna > Ben.\n2. Carl is younger than Ben → Ben > Carl.\n3. Dana is older than Anna → Dana > Anna.\n\nOrdering from oldest to youngest:\n- Dana (oldest)\n- Anna (second oldest)\n- Ben (third)\n- Carl (youngest)\n\nThe second oldest is Anna.\n\nANSWER: Anna"
+ },
+ {
+  "test": "fact",
+  "tokens": 18,
+  "tps": 2.77,
+  "wall_tps": 1.38,
+  "prefill": 3.0,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The element with atomic number 74 is tungsten, and its chemical symbol is W."
+ },
+ {
+  "test": "polish",
+  "tokens": 177,
+  "tps": 4.22,
+  "wall_tps": 3.56,
+  "prefill": 3.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a rozpraszanie to jest znacznie silniejsze dla krótszych fal (barwy niebieskiej) niż dla dłuższych (barwy czerwonej) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dzięki temu niebieskie światło jest rozpraszane we wszystkich kierunkach i dociera do naszych oczu z całego nieba, a nie tylko prosto ze Słońca. Fiolet jest rozpraszany jeszcze silniej, ale nasze oczy są na niego mniej wrażliwe, a dodatkowo część fioletu jest pochłaniana w atmosferze, dlatego niebo postrzegamy jako niebieskie."
+ },
+ {
+  "test": "json",
+  "tokens": 19,
+  "tps": 3.26,
+  "wall_tps": 1.3,
+  "prefill": 2.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "{\"primes\":[23,29,31,37,41,43,47]}"
+ }
+]

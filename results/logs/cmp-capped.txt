@@ -1,0 +1,9 @@
+##### capped mode=peer gpus=1,0 ctx=32768 reserve=3072 --resident-budget-gib 42 --pool-workers 12 --peer-reserve-mib 300
+generate: RAM floor 6.1 GiB of 45.3 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 71, RAM 131, file 182; main card copies 37 (12568 MiB free as the tier opened)
+warning: 7280 experts on SSD (68.9 GiB) · free 68.9 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 12 workers
+generate: RAM floor 6.2 GiB of 52.0 GiB free
+deepseek41: expert homes of 384 per layer: main card 0, second card 70, RAM 140, file 174; main card copies 37 (12568 MiB free as the tier opened)
+warning: 6960 experts on SSD (65.9 GiB) · free 65.9 GiB RAM
+deepseek41: VRAM expert tier 11.44 GiB, 37 of 384 experts per layer (10%); CPU pool 12 workers

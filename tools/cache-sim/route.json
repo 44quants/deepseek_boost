@@ -1,0 +1,130 @@
+[
+ {
+  "kind": "code",
+  "prompt": "Write a TypeScript class EventBus with typed events, on/off/once/emit and unit tests using vitest.",
+  "from": 0,
+  "to": 161716,
+  "tokens": 350,
+  "answer": "# EventBus with Typed Events\n\nHere's a complete implementation of a typed `EventBus` class with unit tests using Vitest.\n\n## `event-bus.ts`\n\n```typescript\ntype Handler<T> = (payload: T) => void;\n\ntype EventMap = Record<string, any>;\n\nexport class EventBus<Events extends EventMap = EventMap> {\n  private listeners: {\n    [K in keyof Events]?: Set<Handler<Events[K]>>;\n  } = {};\n\n  /**\n   * Register a listener for an event.\n   * Returns an unsubscribe function for convenience.\n   */\n  on<K extends keyof Events>(event: K, handler: Handler<Events[K]>): () => void {\n    if (!this.listeners[event]) {\n      this.listeners[event] = new Set();\n    }\n    this.listeners[event]!.add(handler);\n\n    return () => this.off(event, handler);\n  }\n\n  /**\n   * Remove a listener for an event.\n   * If no handler is provided, remove all listeners for that event.\n   */\n  off<K extends keyof Events>(event: K, handler?: Handler<Events[K]>): void {\n    const set = this.listeners[event];\n    if (!set) return;\n\n    if (handler) {\n      set.delete(handler);\n    } else {\n      set.clear();\n    }\n  }\n\n  /**\n   * Register a listener that will be called at most once.\n   * Returns an unsubscribe function.\n   */\n  once<K extends keyof Events>(event: K, handler: Handler<Events[K]>): () => void {\n    const wrapper: Handler<Events[K]>"
+ },
+ {
+  "kind": "code",
+  "prompt": "Napisz w Pythonie skrypt CLI, który porównuje dwa katalogi po sumach SHA-256 i wypisuje różnice. Dodaj argparse.",
+  "from": 161716,
+  "to": 346332,
+  "tokens": 350,
+  "answer": "# Skrypt CLI do porównywania katalogów po sumach SHA-256\n\n```python\n#!/usr/bin/env python3\n\"\"\"\ncompare_dirs.py - Porównuje dwa katalogi na podstawie sum SHA-256 plików.\n\nUżycie:\n    python compare_dirs.py dir_a dir_b\n    python compare_dirs.py dir_a dir_b --recursive --ignore-ext .tmp,.log\n\"\"\"\n\nimport argparse\nimport hashlib\nimport os\nimport sys\nfrom pathlib import Path\n\n\ndef sha256_file(path: Path, chunk_size: int = 65536) -> str:\n    \"\"\"Zwraca sumę SHA-256 pliku jako hex.\"\"\"\n    h = hashlib.sha256()\n    with path.open(\"rb\") as f:\n        for chunk in iter(lambda: f.read(chunk_size), b\"\"):\n            h.update(chunk)\n    return h.hexdigest()\n\n\ndef collect_files(root: Path, recursive: bool, ignore_ext: set[str]) -> dict[str, Path]:\n    \"\"\"Zwraca mapę relatywna ścieżka (str) -> Path dla plików w katalogu.\"\"\"\n    files: dict[str, Path] = {}\n    if recursive:\n        iterator = root.rglob(\"*\")\n    else:\n        iterator = root.iterdir()\n\n    for p in iterator:\n        if not p.is_file():\n            continue\n        if ignore_ext and p.suffix.lower() in ignore_ext:\n            continue\n        rel = p.relative_to(root).as_posix()\n        files[rel] = p\n    return files\n\n\ndef hash_all(files: dict[str, Path]) -> dict[str,"
+ },
+ {
+  "kind": "code",
+  "prompt": "Review this function and fix its bugs:\ndef merge(a,b):\n  i=j=0;r=[]\n  while i<len(a) and j<len(b):\n    if a[i]<b[j]: r.append(a[i])\n    else: r.append(b[j]); j+=1\n  return r+a[i:]",
+  "from": 346332,
+  "to": 533442,
+  "tokens": 350,
+  "answer": "# Bug Analysis\n\nThe function has **two bugs**:\n\n## Bug 1: Missing `i += 1` in the `if` branch\n\nWhen `a[i] < b[j]`, the element is appended but `i` is never incremented. This causes:\n- The same element from `a` to be appended repeatedly (infinite loop if `a[i]` stays `< b[j]`)\n- Incorrect results\n\n## Bug 2: Missing the remaining elements from `b`\n\nThe `return r+a[i:]` only appends the leftover elements from `a`. If the loop exits because `a` was exhausted (`i == len(a)`), the remaining elements of `b` (`b[j:]`) are silently dropped.\n\n## Fixed Version\n\n```python\ndef merge(a, b):\n    i = j = 0\n    r = []\n    while i < len(a) and j < len(b):\n        if a[i] < b[j]:\n            r.append(a[i])\n            i += 1          # Bug 1 fix: advance i\n        else:\n            r.append(b[j])\n            j += 1\n    return r + a[i:] + b[j:]  # Bug 2 fix: include leftovers from both\n```\n\n## Verification\n\n```python\nmerge([1, 3, 5], [2, 4, 6])   # → [1, 2, 3, 4, 5, 6]\nmerge([1, 2, 3], [])          # → [1, 2, 3]\nmerge([], [4, 5])             # → [4, 5]\nmerge"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a Rust function that parses an INI file into nested HashMaps with proper error types. Include tests.",
+  "from": 533442,
+  "to": 691878,
+  "tokens": 350,
+  "answer": "# INI Parser in Rust\n\nHere's a complete implementation with proper error handling and tests.\n\n```rust\n// src/lib.rs\nuse std::collections::HashMap;\nuse std::fmt;\n\n/// Errors that can occur while parsing an INI file.\n#[derive(Debug, Clone, PartialEq, Eq)]\npub enum IniError {\n    /// A line is malformed (e.g. missing `=`, invalid section header).\n    ParseError {\n        line: usize,\n        message: String,\n    },\n    /// A key appears more than once in the same section.\n    DuplicateKey {\n        section: String,\n        key: String,\n        line: usize,\n    },\n    /// A section header is missing its closing bracket.\n    UnterminatedSection {\n        line: usize,\n    },\n    /// A section name is empty.\n    EmptySectionName {\n        line: usize,\n    },\n    /// A key name is empty.\n    EmptyKeyName {\n        line: usize,\n    },\n}\n\nimpl fmt::Display for IniError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self {\n            IniError::ParseError { line, message } => {\n                write!(f, \"parse error on line {}: {}\", line, message)\n            }\n            IniError::DuplicateKey { section, key, line } => {\n                write!(f, \"duplicate key '{}' in section '{}' on line {}\", key, section, line)\n            }\n            IniError::UnterminatedSection { line } => {\n                write!(f, \"unterminated section header on line {}\", line)\n            }\n            IniError::EmptySection"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a SQL schema for a library lending system and three analytical queries over it, then explain indexes.",
+  "from": 691878,
+  "to": 860724,
+  "tokens": 350,
+  "answer": "# Library Lending System: SQL Schema, Queries, and Indexes\n\n## Schema\n\n```sql\n-- Patrons who borrow books\nCREATE TABLE patrons (\n    patron_id      INTEGER PRIMARY KEY,\n    name           VARCHAR(120) NOT NULL,\n    email          VARCHAR(200) UNIQUE NOT NULL,\n    joined_at      DATE NOT NULL,\n    membership_tier VARCHAR(20) NOT NULL DEFAULT 'standard'\n);\n\n-- Books (one row per physical copy)\nCREATE TABLE books (\n    book_id        INTEGER PRIMARY KEY,\n    isbn           VARCHAR(20) NOT NULL,\n    title          VARCHAR(300) NOT NULL,\n    author         VARCHAR(200) NOT NULL,\n    published_year SMALLINT,\n    genre          VARCHAR(60)\n);\n\n-- Physical copies (a title may have many copies)\nCREATE TABLE copies (\n    copy_id        INTEGER PRIMARY KEY,\n    book_id        INTEGER NOT NULL REFERENCES books(book_id),\n    acquired_at    DATE NOT NULL,\n    condition      VARCHAR(20) NOT NULL DEFAULT 'good'\n);\n\n-- Loans: one row per checkout event\nCREATE TABLE loans (\n    loan_id        INTEGER PRIMARY KEY,\n    copy_id        INTEGER NOT NULL REFERENCES copies(copy_id),\n    patron_id      INTEGER NOT NULL REFERENCES patrons(patron_id),\n    checked_out_at TIMESTAMP NOT NULL,\n    due_at         TIMESTAMP NOT NULL,\n    returned_at    TIMESTAMP,          -- NULL while still out\n    fine_cents     INTEGER NOT NULL DEFAULT 0\n);\n\n-- Optional: fines/payments ledger for richer analytics\nCREATE TABLE payments (\n    payment_id     INTEGER PRIMARY KEY,\n    loan_id        INTEGER NOT NULL REFERENCES loans(loan_id),\n    paid_at        TIMESTAMP NOT NULL,\n   "
+ },
+ {
+  "kind": "code",
+  "prompt": "Create a bash script that rotates log files older than 7 days, compresses them and logs its actions safely.",
+  "from": 860724,
+  "to": 1040878,
+  "tokens": 350,
+  "answer": "# Log Rotation Script\n\nHere's a safe, production-ready bash script that rotates log files older than 7 days, compresses them, and logs its actions:\n\n```bash\n#!/usr/bin/env bash\n#\n# rotate_logs.sh - Rotate log files older than N days, compress them, and log actions.\n#\n# Usage: ./rotate_logs.sh [LOG_DIR] [DAYS] [ARCHIVE_DIR]\n#   LOG_DIR     - Directory containing log files (default: /var/log/myapp)\n#   DAYS        - Age threshold in days (default: 7)\n#   ARCHIVE_DIR - Where to store compressed logs (default: LOG_DIR/archive)\n#\n# Exit codes: 0 = success, 1 = error\n\nset -euo pipefail\nIFS=$'\\n\\t'\n\n# ---------- Configuration ----------\nLOG_DIR=\"${1:-/var/log/myapp}\"\nDAYS=\"${2:-7}\"\nARCHIVE_DIR=\"${3:-${LOG_DIR}/archive}\"\nSCRIPT_LOG=\"${LOG_DIR}/rotate_logs.log\"\n\n# Lock file to prevent concurrent runs\nLOCK_FILE=\"/tmp/rotate_logs.lock\"\n\n# ---------- Helpers ----------\nlog() {\n    local level=\"$1\"; shift\n    local msg=\"$*\"\n    local ts\n    ts=$(date '+%Y-%m-%d %H:%M:%S')\n    printf '%s [%s] %s\\n' \"$ts\" \"$level\" \"$msg\" >> \"$SCRIPT_LOG\"\n}\n\ndie() {\n    log \"ERROR\" \"$*\"\n    echo \"ERROR: $*\" >&2\n    exit 1\n}\n\n# ---------- Pre-flight checks ----------\n[[ -d \"$"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Wyjaśnij prostym językiem, jak działa pamięć podręczna procesora i dlaczego jest ważna dla wydajności.",
+  "from": 1040878,
+  "to": 1275704,
+  "tokens": 350,
+  "answer": "# Pamięć podręczna procesora (cache) – proste wyjaśnienie\n\n## Problem, który rozwiązuje\n\nProcesor wykonuje operacje bardzo szybko, ale dane musi skądś pobierać. Główna pamięć RAM jest **znacznie wolniejsza** niż sam procesor – czekanie na dane z RAM to jak czekanie na dostawę towaru z magazynu oddalonego o kilometry, podczas gdy pracownik (procesor) stoi bezczynnie.\n\n## Jak działa cache\n\nCache to **mała, ale bardzo szybka pamięć** wbudowana w procesor (lub blisko niego). Działa jak „podręczna półka\" z najczęściej używanymi rzeczami.\n\nMechanizm:\n\n1. **Procesor chce danej** (np. zmiennej z pamięci).\n2. **Najpierw sprawdza cache** – jeśli dana tam jest, dostaje ją od razu (tzw. *cache hit*).\n3. **Jeśli nie ma** (*cache miss*) – pobiera z RAM, a przy okazji **kopiuje ją do cache** wraz z sąsiednimi danymi (bo programy zwykle korzystają z danych leżących blisko siebie – zasada lokalności).\n4. Przy kolejnym użyciu tej samej danej – jest już w cache i dostęp jest błyskawiczny.\n\n## Dlaczego to działa – lokalność\n\nProgramy mają charakterystyczne zachowania:\n- **Lokalność czasowa** – ta sama dana jest u"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Napisz uprzejmy e-mail do klienta z informacją o opóźnieniu projektu o dwa tygodnie i zaproponuj plan naprawczy.",
+  "from": 1275704,
+  "to": 1517446,
+  "tokens": 350,
+  "answer": "Oto propozycja uprzejmego e-maila:\n\n---\n\n**Temat:** Aktualizacja statusu projektu [Nazwa projektu] – nowy harmonogram\n\nSzanowny Panie / Szanowna Pani [Imię i nazwisko],\n\nmam nadzieję, że u Pana/Pani wszystko w porządku.\n\nPiszę, aby poinformować Pana/Panią o zmianie w harmonogramie realizacji projektu [Nazwa projektu]. Niestety, z uwagi na [krótka przyczyna, np. opóźnienia w dostawach / dodatkowy zakres prac / nieprzewidziane okoliczności], termin realizacji ulegnie przesunięciu o około dwa tygodnie. Nowy planowany termin zakończenia to [data].\n\nZdajemy sobie sprawę, że może to mieć wpływ na Pana/Pani plany, i pragniemy zapewnić, że dokładamy wszelkich starań, aby zminimalizować skutki tego opóźnienia. W związku z tym proponujemy następujący plan naprawczy:\n\n1. **Priorytetyzacja kluczowych zadań** – skupimy się na elementach o największym znaczeniu dla Pana/Pani działalności, aby jak najszybciej dostarczyć wartość.\n2. **Wzmocnienie zespołu** – przydzielimy dodatkowe zasoby do realizacji projektu, co pozwoli przyspieszyć prace w kluczowych etapach.\n3. **Cotygodniowe ra"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Opisz krótko historię Gdańska w średniowieczu.",
+  "from": 1517446,
+  "to": 1674848,
+  "tokens": 235,
+  "answer": "Historia Gdańska w średniowieczu obejmuje okres od X do XV wieku. Gdańsk rozwijał się jako ważny ośrodek handlowy i portowy nad Bałtykiem. W X wieku znajdował się pod kontrolą dynastii Piastów, a w 997 roku św. Wojciech odprawił tu msze, co jest związane z początkami chrystianizacji Polski. W XII–XIII wieku Gdańsk uzyskał prawa miejskie (ok. 1260 r. na prawie lubeckim) i stał się członkiem Hanzy, co przyczyniło się do jego gospodarczego rozwoju. W 1308 roku miasto zostało zajęte przez zakon krzyżacki, który rządził nim do 1457 roku (pokój toruński 1466 przywrócił Gdańsk Polsce). W XV wieku Gdańsk był jednym z największych i najbogatszych miast Polski, ważnym centrum handlu zbożem i drewnem."
+ },
+ {
+  "kind": "polish",
+  "prompt": "Zaproponuj tygodniowy jadłospis wegetariański dla dwóch osób z listą zakupów.",
+  "from": 1674848,
+  "to": 1886222,
+  "tokens": 350,
+  "answer": "# Tygodniowy jadłospis wegetariański dla 2 osób + lista zakupów\n\n## Poniedziałek\n- **Śniadanie:** Owsianka z bananem, orzechami i cynamonem\n- **Obiad:** Kremowa zupa pomidorowa z soczewicą + grzanki\n- **Kolacja:** Kanapki z hummusem, papryką i rukolą\n\n## Wtorek\n- **Śniadanie:** Jajecznica z pieczarkami i szczypiorkiem + chleb pełnoziarnisty\n- **Obiad:** Risotto z dynią i szpinakiem\n- **Kolacja:** Sałatka z ciecierzycy, ogórka, pomidora i fety\n\n## Środa\n- **Śniadanie:** Smoothie bowl z jogurtem, owocami i płatkami owsianymi\n- **Obiad:** Curry z ciecierzycy i ziemniaków z ryżem\n- **Kolacja:** Wrap z tofu, warzywami i sosem jogurtowym\n\n## Czwartek\n- **Śniadanie:** Tosty z awokado i jajkiem\n- **Obiad:** Placki ziemniaczane z sosem czosnkowym + surówka\n- **Kolacja:** Zupa krem z brokułów z grzankami\n\n## Piątek\n- **Śniadanie:** Kasza jaglana z jabłkiem i orzechami\n- **"
+ },
+ {
+  "kind": "english",
+  "prompt": "Explain how vaccines train the immune system, for a curious teenager.",
+  "from": 1886222,
+  "to": 2082060,
+  "tokens": 350,
+  "answer": "Great question! Vaccines are basically a **training manual for your immune system** — they teach your body how to fight a germ *before* you ever meet the real one. Here's how it works:\n\n## The setup: your immune system has \"security guards\"\n\nYour body is full of immune cells. Some of them (like B cells) make **antibodies** — tiny proteins shaped like locks that fit specific \"keys\" on germs. The problem is, your body doesn't know which keys to prepare for until it has seen a germ. And meeting a real germ can be dangerous — that's why we get sick.\n\n## What a vaccine does\n\nA vaccine gives your immune system a **safe preview** of the germ. It contains one of these:\n\n- **A weakened or killed germ** — harmless enough that it won't make you sick\n- **Just a piece of the germ** (like a protein on its surface)\n- **Instructions to make that piece** (some newer vaccines, like mRNA ones, work this way)\n\n## The training process\n\n1. **Detection** — Immune cells spot the vaccine's germ-piece and recognize it as \"foreign.\"\n2. **Practice** — B cells that happen to fit the germ's shape start making antibodies. This takes a few days.\n3. **Memory** — The immune system keeps a record: **memory B cells and memory T cells** that \"remember\" this germ for years (sometimes decades).\n4. **Cleanup** — The vaccine material gets cleared away. You feel fine.\n\n## The real test\n\nLater, if the *actual* germ shows up, your memory cells recognize it instantly and launch a fast, strong response — often stopping the infection before"
+ },
+ {
+  "kind": "english",
+  "prompt": "Compare PostgreSQL and SQLite for a small desktop application and give a recommendation.",
+  "from": 2082060,
+  "to": 2270032,
+  "tokens": 350,
+  "answer": "# PostgreSQL vs SQLite for a Small Desktop Application\n\n## Quick Comparison\n\n| Aspect | SQLite | PostgreSQL |\n|--------|--------|------------|\n| **Architecture** | Embedded, serverless (single file) | Client-server, separate daemon |\n| **Setup** | Zero configuration | Install, configure, run service |\n| **Deployment** | Ship with app (1 file) | Requires installer + service management |\n| **Concurrency** | Single writer, multiple readers | Full MVCC, many concurrent writers |\n| **Data types** | Dynamic typing (type affinity) | Strict, rich type system (JSONB, arrays, etc.) |\n| **Full-text search** | FTS5 extension | Built-in, more powerful |\n| **JSON support** | JSON1 extension | Native JSONB with indexing |\n| **Network access** | None (local only) | Full TCP/IP, remote clients |\n| **Backups** | Copy the file | pg_dump, streaming replication |\n| **Footprint** | ~1 MB | ~50–100+ MB |\n| **Licensing** | Public domain | PostgreSQL License (permissive) |\n\n## When SQLite Wins\n\n- **Single-user desktop apps** — the typical case. No daemon to manage.\n- **Simple deployment** — one file, no installer, no service, no port conflicts.\n- **Local-only data** — settings, caches, personal notes, small datasets.\n- **Cross-platform simplicity** — works identically on Windows/macOS/Linux with no admin rights.\n- **Fast reads on small data** — often faster than PostgreSQL for simple queries due to no IPC overhead.\n- **Crash-safe** — AC"
+ },
+ {
+  "kind": "english",
+  "prompt": "Tell a short mystery story set in a lighthouse during a storm.",
+  "from": 2270032,
+  "to": 2474008,
+  "tokens": 350,
+  "answer": "The storm was a living thing, a beast of wind and black water that clawed at the lighthouse. Inside, Silas, the keeper, brewed a pot of coffee, the steady *hiss* of the old stove a comfort against the shrieking gale. He’d been alone for three days, the relief boat long delayed. The only other sign of life was the rhythmic, ghostly pulse of the light sweeping across the churning sea.\n\nThen, a new sound cut through the din. A frantic, desperate knocking at the heavy oak door.\n\nSilas unbarred it to find a man, soaked and shivering, clutching a small, brass-bound chest to his chest. \"Name's Finn,\" he gasped, stumbling inside. \"My trawler, the *Sea Lily*, she broke apart on the rocks. I managed to get to the shore and saw your light.\"\n\nSilas gave him dry clothes and coffee. Finn was jumpy, his eyes darting to the windows, his hands never leaving the chest. \"It's all I have,\" he muttered. \"Everything I own.\"\n\nAs the night wore on, the storm's fury only increased. Finn, exhausted, eventually fell into a restless sleep on a cot in the watch room, the chest tucked beneath his arm. Silas, unable to sleep, went to check the great lens. As he polished the glass, he noticed something odd. The brass plate on the lighthouse's original lantern, a relic from the 1800s, was missing its maker's mark. A small, rectangular indentation remained where the plate had been.\n\nA cold dread settled in his stomach. He remembered the old stories, the ones his grandfather told him—"
+ },
+ {
+  "kind": "reason",
+  "prompt": "A train leaves at 14:10 at 80 km/h, another at 14:40 from the same station at 110 km/h. When does it catch up? Show the steps.",
+  "from": 2474008,
+  "to": 2638996,
+  "tokens": 350,
+  "answer": "Let’s go step-by-step.\n\n---\n\n**Step 1: Understand the situation**\n\n- Train A leaves at **14:10** at **80 km/h**.\n- Train B leaves at **14:40** from the same station at **110 km/h**.\n- Train B is faster, so it will catch up eventually.\n- We need to find the time when Train B catches Train A.\n\n---\n\n**Step 2: Find the head start distance of Train A**\n\nTrain A has been traveling from 14:10 to 14:40, which is **30 minutes = 0.5 hours**.\n\nDistance covered by Train A in that time:\n\n\\[\n80 \\times 0.5 = 40 \\ \\text{km}\n\\]\n\nSo when Train B starts, Train A is already **40 km ahead**.\n\n---\n\n**Step 3: Relative speed between the trains**\n\nTrain B’s speed: 110 km/h  \nTrain A’s speed: 80 km/h  \nRelative speed (how fast Train B closes the gap):\n\n\\[\n110 - 80 = 30 \\ \\text{km/h}\n\\]\n\n---\n\n**Step 4: Time needed to close the 40 km gap**\n\nTime = Distance / Relative speed:\n\n\\[\nt = \\frac{40}{30} = \\frac{4}{3} \\ \\text{hours} = 1\\ \\text{hour} \\ 20\\ \\text{minutes}\n\\]\n\n---\n\n**Step 5: Add that time to Train B’s departure time**\n\nTrain B leaves at 14:40.  \nAdd 1 hour 20 minutes:\n\n14:40 + 1:20 = **16:00**\n\n---\n\n**Step"
+ },
+ {
+  "kind": "reason",
+  "prompt": "Prove that the sum of the first n odd numbers is n squared, in two different ways.",
+  "from": 2638996,
+  "to": 2797968,
+  "tokens": 350,
+  "answer": "# Proof that the sum of the first n odd numbers is n²\n\n## Method 1: Mathematical Induction\n\n**Claim:** For all n ≥ 1, 1 + 3 + 5 + ... + (2n−1) = n².\n\n**Base case (n = 1):** The first odd number is 1, and 1² = 1. ✓\n\n**Inductive step:** Assume the claim holds for some k, i.e.,\n$$1 + 3 + \\cdots + (2k-1) = k^2.$$\n\nWe must show it holds for k+1. The next odd number is $2(k+1) - 1 = 2k+1$, so:\n$$1 + 3 + \\cdots + (2k-1) + (2k+1) = k^2 + (2k+1) = k^2 + 2k + 1 = (k+1)^2.$$\n\nBy induction, the claim holds for all n ≥ 1. ∎\n\n## Method 2: Direct Algebraic / Geometric Argument\n\n**Algebraic approach:** Write the sum as\n$$S = \\sum_{i=1}^{n} (2i - 1) = 2\\sum_{i=1}^{n} i - \\sum_{i=1}^{n} 1 = 2\\cdot\\frac{n(n+1)}{2} - n = n(n+1) - n = n^2.$$\n\n**Geometric intuition (the \"gnomon\" picture):** Imagine growing a square one layer at a time. Starting from a 1×1 square (area 1), adding"
+ },
+ {
+  "kind": "agent",
+  "prompt": "You are a coding agent. Reply only with a JSON array of tool calls {\"tool\",\"args\"} to find and fix a failing pytest in a Django repo.",
+  "from": 2797968,
+  "to": 2841844,
+  "tokens": 64,
+  "answer": "[\n  {\"tool\": \"run_command\", \"args\": {\"command\": \"pytest -q --tb=short 2>&1 | tail -n 80\"}},\n  {\"tool\": \"run_command\", \"args\": {\"command\": \"git status --short && git diff --stat\"}}\n]"
+ }
+]

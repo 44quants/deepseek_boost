@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 24.6,
+  "wall_tps": 24.43,
+  "prefill": 333.3,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: float) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expires_at = (\n                time.monotonic() + effective_ttl\n                if effective_ttl is not None\n                else None\n            )\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expires_at)\n            self._evict()\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self)"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 20.4,
+  "wall_tps": 20.3,
+  "prefill": 370.4,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point lighthouse, walked the cobbled shore, his boots crunching on the wet gravel. The sea, so recently a howling monster, was now a sullen, grey beast, licking the stones with a gentle, foaming tongue. It was on these walks he found the flotsam of the world: splintered wood, tangled rope, and once, a doll’s head with one painted eye staring blankly at the sky.\n\nToday, a glint of green glass caught his eye, nestled between two rocks. He picked it up. A bottle, sealed with a crumbling cork. Inside, a single, rolled slip of paper, yellowed with age. He carefully pried the cork loose, the smell of salt and old paper filling the air. He unrolled the note, his calloused fingers gentle on the fragile page.\n\nThe handwriting was neat, feminine, and shaky.\n\n*To whoever finds this,*\n\n*My name is Clara. I am twelve years old. My father says the sea is a liar, but I think it just keeps secrets. We are sailing to a new home, far away from everything I know. I am scared. I don’t know if I will have a friend there. I don’t know if the trees will be the same. I am writing this to send a piece of my fear out into the world, so it is not all trapped inside me.*\n\n*If you are reading this, please look at the stars tonight. I will be looking at them too. Maybe, if we look at the same one, we won’t be so alone. I will pick the brightest one in the west.*\n\n*Yours, in hope,*\n*Clara*\n\nElias read the note twice. He was a man of silence and solitude, his life measured in the slow turn of the light and the rhythm"
+ }
+]

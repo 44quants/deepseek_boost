@@ -1,0 +1,79 @@
+[
+ {
+  "test": "code",
+  "tokens": 800,
+  "tps": 16.4,
+  "wall_tps": 15.18,
+  "prefill": 8.5,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expiry = entry\n            if expiry is not None and time.monotonic() >= expiry:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        if ttl is not None and ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        effective_ttl = ttl if ttl is not None else self._default_ttl\n        expiry = None if effective_ttl is None else time.monotonic() + effective_ttl\n        with self._lock:\n            if key in self._store:\n                self._store.move_to_end(key)\n            self._store[key] = (value, expiry)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expiry = entry\n            if expiry is not None and time.monotonic() >= expiry:\n                del self._store[key]\n                return False\n            return True\n\n    def __len__(self) -> int:\n        with self._lock:\n            self._purge_expired()\n            return len(self._store)\n\n    def _purge_expired(self) -> None:\n        now = time.monotonic()\n        expired = [k for k, (_, exp) in self._store.items() if exp is not None and now >= exp]\n        for k in expired:\n            del self._store[k]\n\n\nimport unittest\n\n\nclass TestLRUCache(unittest.TestCase):\n    def test_basic_get_set(self):\n        c = LRUCache(2)\n        c.set(\"a\", 1)\n        c.set(\"b\", 2)\n        self.assertEqual(c.get(\"a\"), 1)\n        self.assertEqual(c.get(\"b\"), 2)\n        self.assertIsNone(c.get(\"c\"))\n\n    def test_lru_eviction(self):\n        c = LRUCache(2)\n        c.set(\"a\", 1)\n        c.set(\"b\", 2)\n        c.get(\"a\")\n        c.set(\"c\", 3)\n        self.assertIsNone(c.get(\"b\"))\n        self.assertEqual(c.get(\"a\"), 1)\n        self.assertEqual(c.get(\"c\"), 3)\n\n    def test_update_existing(self):\n        c = LRUCache(2)\n        c.set(\"a\","
+ },
+ {
+  "test": "math",
+  "tokens": 159,
+  "tps": 14.1,
+  "wall_tps": 9.77,
+  "prefill": 10.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s go step-by-step.\n\n**Step 1: Total time from departure to arrival**  \nDeparture: 14:35  \nArrival: 17:10  \nTime difference: 17:10 − 14:35 = 2 hours 35 minutes = 155 minutes.\n\n**Step 2: Remove the stop time to get moving time**  \nStop time = 20 minutes.  \nMoving time = 155 − 20 = 135 minutes.\n\n**Step 3: Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4: Calculate average moving speed**  \nDistance = 180 km.  \nSpeed = 180 ÷ 2.25 = 80 km/h.\n\nANSWER: 80"
+ },
+ {
+  "test": "logic",
+  "tokens": 65,
+  "tps": 14.4,
+  "wall_tps": 8.71,
+  "prefill": 12.6,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let's reason through it:\n\n- Anna is older than Ben → Anna > Ben.\n- Carl is younger than Ben → Ben > Carl.\n- Dana is older than Anna → Dana > Anna.\n\nSo the order from oldest to youngest is: Dana > Anna > Ben > Carl.\n\nSecond oldest is Anna.\n\nANSWER: Anna"
+ },
+ {
+  "test": "fact",
+  "tokens": 18,
+  "tps": 12.5,
+  "wall_tps": 5.85,
+  "prefill": 14.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The element with atomic number 74 is tungsten, and its chemical symbol is W."
+ },
+ {
+  "test": "polish",
+  "tokens": 187,
+  "tps": 11.0,
+  "wall_tps": 9.79,
+  "prefill": 14.5,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego właśnie patrząc w dowolnym kierunku nieba, widzimy rozproszone światło niebieskie, które dociera do nas z całego nieba, a nie tylko bezpośrednio ze Słońca. Przy zachodzie słońca światło musi przebyć dłuższą drogę przez atmosferę, więc niebieskie światło zostaje rozproszone wcześniej i do nas dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "json",
+  "tokens": 26,
+  "tps": 14.3,
+  "wall_tps": 6.07,
+  "prefill": 9.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "{\"primes\": [23, 29, 31, 37, 41, 43, 47]}"
+ },
+ {
+  "test": "prose",
+  "tokens": 578,
+  "tps": 15.1,
+  "wall_tps": 14.38,
+  "prefill": 12.2,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Light, walked the beach as he did every morning after a squall, his boots crunching on the wet shingle. The air tasted of salt and old iron. He was searching for debris, for anything the sea had decided to return.\n\nNear the base of the cliffs, half-buried in kelp, he found it. A bottle, green and thick, its cork sealed with a crust of salt and tar. It was heavy, and inside, a rolled piece of paper. Elias’s heart, long accustomed to the solitary rhythm of the lighthouse, gave a strange, unfamiliar thump. He carried it back to the keeper’s cottage, his hands trembling slightly as he pried the cork loose.\n\nThe paper was yellowed but surprisingly intact. The handwriting was neat, deliberate. It was not a plea for help. It was a letter.\n\n*To whoever finds this,*\n\n*My name is Clara. I am twelve years old. My father is a fisherman, and he says the sea is a cruel master, but I think it is just lonely. I live on the island of Morwen, and from my window, I can see a light on a far-off rock. I don’t know its name, but I call it the Star of the Sea. Every night, I watch it blink. I imagine it’s winking at me.*\n\n*I am sending this bottle because I want to know if the light is real. If you are the keeper of that light, please write back. Tell me what you see from your window. Tell me if you are lonely too.*\n\n*Your friend, Clara.*\n\nElias read it three times. He had kept the light for thirty years, a solitary sentinel against the dark. He had never thought of it as a wink. He had never considered that a child on a distant shore might be watching, imagining a friendship across the waves.\n\nThat evening, as he lit the lamp, he looked out. The beam swept across the dark water, and for the first time, he didn't see a warning. He saw a greeting. He found a piece of paper and a pen. He wrote:\n\n*Dear Clara,*\n\n*The light is real. I am its keeper. From my window, I see the sea, and tonight, I see your island. I am lonely sometimes, but I am not alone. I am winking back.*\n\nHe sealed his letter in a new bottle and, at low tide, cast it into the current that flowed toward Morwen. He didn't know if it would ever arrive. But as he climbed the tower stairs, he felt the old loneliness lift, replaced by a new and quiet hope. The light blinked, and he smiled."
+ }
+]

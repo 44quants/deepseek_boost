@@ -1,0 +1,130 @@
+[
+ {
+  "kind": "code",
+  "prompt": "Write a TypeScript class EventBus with typed events, on/off/once/emit and unit tests using vitest.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# EventBus with Typed Events\n\nHere's a complete implementation with unit tests.\n\n## `event-bus.ts`\n\n```typescript\ntype Listener<T> = (payload: T) => void;\n\ninterface Subscription {\n  unsubscribe(): void;\n}\n\nexport class EventBus<Events extends Record<string, unknown>> {\n  private listeners = new Map<keyof Events, Set<Listener<any>>>();\n\n  /**\n   * Subscribe to an event. Returns an unsubscribe function.\n   */\n  on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): Subscription {\n    let set = this.listeners.get(event);\n    if (!set) {\n      set = new Set();\n      this.listeners.set(event, set);\n    }\n    set.add(listener);\n    return {\n      unsubscribe: () => this.off(event, listener),\n    };\n  }\n\n  /**\n   * Subscribe to an event for a single emission.\n   */\n  once<K extends keyof Events>(event: K, listener: Listener<Events[K]>): Subscription {\n    const wrapper: Listener<Events[K]> = (payload) => {\n      this.off(event, wrapper);\n      listener(payload);\n    };\n    return this.on(event, wrapper);\n  }\n\n  /**\n   * Remove a listener for an event.\n   */\n  off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): void {\n    const set = this.listeners.get(event);\n    if (!set) return;\n    set.delete(listener);\n    if (set.size === 0) this.listeners.delete(event);\n  }\n\n  /**\n   * Emit an event to all registered listeners.\n   */\n  emit<K extends keyof Events>(event: K, payload: Events[K]): void {\n    const set = this.listeners.get(event);\n    if (!set) return;\n    // Copy to avoid mutation issues if listeners unsubscribe"
+ },
+ {
+  "kind": "code",
+  "prompt": "Napisz w Pythonie skrypt CLI, który porównuje dwa katalogi po sumach SHA-256 i wypisuje różnice. Dodaj argparse.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Skrypt CLI do porównywania katalogów po sumach SHA-256\n\n```python\n#!/usr/bin/env python3\n\"\"\"\nSkrypt CLI porównujący dwa katalogi na podstawie sum SHA-256 plików.\n\nUżycie:\n    python compare_dirs.py dir_a dir_b\n    python compare_dirs.py dir_a dir_b --recursive --ignore-hidden\n\"\"\"\n\nimport argparse\nimport hashlib\nimport os\nimport sys\nfrom pathlib import Path\n\n\ndef sha256_file(path: Path, chunk_size: int = 65536) -> str:\n    \"\"\"Zwraca sumę SHA-256 pliku jako hex.\"\"\"\n    h = hashlib.sha256()\n    with path.open(\"rb\") as f:\n        for chunk in iter(lambda: f.read(chunk_size), b\"\"):\n            h.update(chunk)\n    return h.hexdigest()\n\n\ndef collect_files(root: Path, recursive: bool, ignore_hidden: bool) -> dict[str, Path]:\n    \"\"\"\n    Zwraca słownik: ścieżka względna (str) -> absolutna ścieżka (Path).\n    \"\"\"\n    files: dict[str, Path] = {}\n    if recursive:\n        iterator = root.rglob(\"*\")\n    else:\n        iterator = root.iterdir()\n\n    for p in iterator:\n        if not p.is_file():\n            continue\n        rel = p.relative_to(root)\n        if ignore_hidden and any(part.startswith(\".\") for part in rel.parts):\n            continue\n        files[str(rel)] = p\n    return files\n\n\ndef compare_dirs(\n    dir_a: Path,\n    dir_b: Path,\n    recursive: bool,\n    ignore_hidden: bool,\n) -> dict:\n    \"\"\"Porównuje dwa katalogi i zwraca słownik różnic.\"\"\"\n    files_a = collect_files(dir_a, recursive, ignore_hidden)\n"
+ },
+ {
+  "kind": "code",
+  "prompt": "Review this function and fix its bugs:\ndef merge(a,b):\n  i=j=0;r=[]\n  while i<len(a) and j<len(b):\n    if a[i]<b[j]: r.append(a[i])\n    else: r.append(b[j]); j+=1\n  return r+a[i:]",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Bug Review of `merge`\n\nHere's the function with bugs identified:\n\n```python\ndef merge(a,b):\n  i=j=0;r=[]\n  while i<len(a) and j<len(b):\n    if a[i]<b[j]: r.append(a[i])      # BUG 1: missing i+=1\n    else: r.append(b[j]); j+=1\n  return r+a[i:]                       # BUG 2: missing b[j:] tail\n```\n\n## Bugs\n\n**Bug 1 — Infinite loop / wrong output when `a[i] < b[j]`**\nWhen the `if` branch is taken, `i` is never incremented. The loop keeps appending `a[i]` forever (or until `b` is exhausted, producing duplicates of `a[i]`). Fix: add `i += 1`.\n\n**Bug 2 — Missing tail of `b`**\nThe return statement only appends the remaining slice of `a` (`a[i:]`). If `b` still has elements when the loop ends (i.e., `a` was exhausted first), those elements are dropped. Fix: append `b[j:]` too.\n\n## Fixed version\n\n```python\ndef merge(a, b):\n    i = j = 0\n    r = []\n    while i < len(a) and j < len(b):\n        if a[i] < b[j]:\n            r.append(a[i])\n            i += 1\n        else:\n            r.append(b[j])\n            j += 1\n    return r + a[i:] + b[j:]\n```\n\n## Verification\n\n```python\nmerge([1, 3, 5], [2, 4, 6])   # -> [1, 2, 3, 4, 5, 6]\nmerge([1, 2, 3], [])          # -> [1, 2"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a Rust function that parses an INI file into nested HashMaps with proper error types. Include tests.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# INI Parser in Rust\n\nHere's a complete implementation with proper error handling and tests:\n\n```rust\nuse std::collections::HashMap;\nuse std::fmt;\nuse std::fs;\nuse std::path::Path;\n\n/// Errors that can occur while parsing an INI file.\n#[derive(Debug, Clone, PartialEq, Eq)]\npub enum IniError {\n    /// A line was malformed (e.g., missing `=` in a key/value pair).\n    MalformedLine { line: usize, content: String },\n    /// A section header was malformed (e.g., missing closing `]`).\n    MalformedSection { line: usize, content: String },\n    /// A key/value pair appeared before any section header.\n    KeyOutsideSection { line: usize, content: String },\n    /// A key was duplicated within the same section.\n    DuplicateKey { section: String, key: String, line: usize },\n    /// A section was duplicated.\n    DuplicateSection { section: String, line: usize },\n    /// An I/O error occurred while reading the file.\n    Io(String),\n}\n\nimpl fmt::Display for IniError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self {\n            IniError::MalformedLine { line, content } => {\n                write!(f, \"malformed line {}: {:?}\", line, content)\n            }\n            IniError::MalformedSection { line, content } => {\n                write!(f, \"malformed section header on line {}: {:?}\", line, content)\n            }\n            IniError::KeyOutsideSection { line, content } => {\n                write!(f, \"key/value pair outside any section on line {}: {:?}\", line, content)\n            }\n            IniError::DuplicateKey { section, key, line } => {\n                write!(f, \"duplicate key {:?"
+ },
+ {
+  "kind": "code",
+  "prompt": "Write a SQL schema for a library lending system and three analytical queries over it, then explain indexes.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Library Lending System: SQL Schema, Analytical Queries, and Indexing\n\n## Schema\n\n```sql\n-- Core entities\nCREATE TABLE authors (\n    author_id     SERIAL PRIMARY KEY,\n    name          TEXT NOT NULL,\n    birth_year    INT\n);\n\nCREATE TABLE publishers (\n    publisher_id  SERIAL PRIMARY KEY,\n    name          TEXT NOT NULL,\n    country       TEXT\n);\n\nCREATE TABLE books (\n    book_id       SERIAL PRIMARY KEY,\n    title         TEXT NOT NULL,\n    isbn          TEXT UNIQUE,\n    publisher_id  INT REFERENCES publishers(publisher_id),\n    published_year INT,\n    genre         TEXT\n);\n\n-- Many-to-many: a book can have multiple authors\nCREATE TABLE book_authors (\n    book_id       INT REFERENCES books(book_id),\n    author_id     INT REFERENCES authors(author_id),\n    PRIMARY KEY (book_id, author_id)\n);\n\n-- Physical copies (a book may have several copies)\nCREATE TABLE copies (\n    copy_id       SERIAL PRIMARY KEY,\n    book_id       INT NOT NULL REFERENCES books(book_id),\n    acquired_date DATE NOT NULL,\n    condition     TEXT CHECK (condition IN ('new','good','fair','poor','lost'))\n);\n\nCREATE TABLE members (\n    member_id     SERIAL PRIMARY KEY,\n    name          TEXT NOT NULL,\n    email         TEXT UNIQUE NOT NULL,\n    joined_date   DATE NOT NULL,\n    membership    TEXT CHECK (membership IN ('standard','premium','student'))\n);\n\n-- Loans: one row per checkout\nCREATE TABLE loans (\n    loan_id       SERIAL PRIMARY KEY,\n    copy_id       INT NOT NULL REFERENCES copies(copy_id),\n    member_id     INT NOT NULL REFERENCES members(member_id),\n    loan_date     DATE NOT NULL,\n    due_date      DATE NOT NULL,\n    return_date   DATE,          -- NULL while still out\n    fine_amount   NUMERIC(8,2) DEFAULT 0\n);\n\n-- Optional: reservations\nCREATE TABLE"
+ },
+ {
+  "kind": "code",
+  "prompt": "Create a bash script that rotates log files older than 7 days, compresses them and logs its actions safely.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Log Rotation Script\n\nHere's a safe, production-ready bash script that rotates log files older than 7 days, compresses them, and logs its actions:\n\n```bash\n#!/usr/bin/env bash\n#\n# rotate_logs.sh - Rotate and compress log files older than 7 days\n#\n# Usage: ./rotate_logs.sh [LOG_DIR] [ARCHIVE_DIR]\n#   LOG_DIR     - Directory containing logs to rotate (default: /var/log/myapp)\n#   ARCHIVE_DIR - Directory to store compressed archives (default: LOG_DIR/archive)\n#\n# Exit codes:\n#   0 - Success\n#   1 - Invalid arguments or missing directories\n#   2 - One or more files failed to process\n#\n\nset -euo pipefail\nIFS=$'\\n\\t'\n\n# ---------- Configuration ----------\nLOG_DIR=\"${1:-/var/log/myapp}\"\nARCHIVE_DIR=\"${2:-${LOG_DIR}/archive}\"\nDAYS_OLD=7\nSCRIPT_LOG=\"${LOG_DIR}/rotate_logs.log\"\nLOCK_FILE=\"/tmp/rotate_logs.lock\"\n\n# ---------- Helpers ----------\nlog() {\n    local level=\"$1\"; shift\n    local msg=\"$*\"\n    local ts\n    ts=$(date '+%Y-%m-%d %H:%M:%S')\n    printf '%s [%s] %s\\n' \"$ts\" \"$level\" \"$msg\" >> \"$SCRIPT_LOG\"\n}\n\ndie() {\n    log \"ERROR\" \"$*\"\n    echo \"ERROR: $*\" >&2\n    exit 1\n}\n\n# ---------- Pre-flight checks ----------\n[[ -d \"$LOG_DIR\" ]] || die \"Log directory does not exist: $LOG_DIR\"\n[[ -w \"$LOG_DIR\" ]] || die \"Log directory is not writable: $LOG_DIR\"\n\n# Create archive dir if missing\nif [[ ! -d \"$ARCHIVE_DIR\" ]]; then\n    mkdir"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Wyjaśnij prostym językiem, jak działa pamięć podręczna procesora i dlaczego jest ważna dla wydajności.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Pamięć podręczna procesora – proste wyjaśnienie\n\n## Co to jest?\n\nPamięć podręczna (cache) to mała, ale **bardzo szybka** pamięć znajdująca się wewnątrz procesora. Działa jak \"podręczna notatka\" – procesor zapisuje tam dane, których często używa, żeby nie musiał za każdym razem sięgać do wolniejszej pamięci RAM.\n\n## Dlaczego jest potrzebna?\n\nWyobraź sobie, że procesor to kucharz, a pamięć RAM to magazyn oddalony o kilometry. Za każdy składnik trzeba jechać daleko – to zajmuje dużo czasu. Cache to mała lodówka tuż przy kucharzu – najczęściej używane składniki są pod ręką.\n\n**Kluczowa różnica w szybkości:**\n- Pamięć podręczna (L1): dostęp w ~1 nanosekundę\n- Pamięć RAM: dostęp w ~50–100 nanosekund\n- Dysk SSD: dostęp w ~50 000–100 000 nanosekund\n\nCzyli RAM jest **kilkadziesiąt razy wolniejszy** niż cache L1.\n\n## Jak działa?\n\nProcesor nie pobiera z RAM pojedynczych bajtów, ale **całe bloki danych** (tzw. linie cache, zwykle 64 bajty). Działa to według zasady **lokalności**:\n\n1. **Lokalność czasowa** – jeśli dane były użyte niedawno, prawdopodobnie będą użyte ponownie wkrótce.\n2. **Lokalność przestrzenna** – jeśli użyto danych z adresu X, prawdopodobnie"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Napisz uprzejmy e-mail do klienta z informacją o opóźnieniu projektu o dwa tygodnie i zaproponuj plan naprawczy.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "**Temat:** Informacja o opóźnieniu w realizacji projektu [nazwa projektu] oraz plan naprawczy\n\nSzanowni Państwo,\n\nmam nadzieję, że wszystko u Państwa w porządku. Piszę do Państwa w sprawie realizacji projektu [nazwa projektu], aby poinformować o zmianie w harmonogramie.\n\nNiestety, w wyniku [krótka przyczyna, np. nieprzewidzianych opóźnień w dostawach / dodatkowego zakresu prac / problemów technicznych] jesteśmy zmuszeni przesunąć termin realizacji projektu o dwa tygodnie. Nowy planowany termin zakończenia to [nowa data]. Bardzo przepraszamy za tę zmianę i wszelkie niedogodności, jakie mogą z niej wynikać.\n\nAby zminimalizować wpływ opóźnienia, proponujemy następujący plan naprawczy:\n\n1. **Priorytetyzacja zadań** – skupimy się na kluczowych elementach projektu, aby jak najszybciej dostarczyć najważniejsze rezultaty.\n2. **Wzmocnienie zespołu** – przydzielimy dodatkowe zasoby [liczba osób / konkretne role] do prac nad projektem.\n3. **Cotygodniowe raporty postępu** – będziemy regularnie informować Państwa o statusie realizacji, aby zapewnić pełną przejrzystość.\n4. **Dodatkowe spotkanie** – proponujemy spotkanie w [proponowana data], podczas którego omówimy szczegóły nowego harmonogramu i odpowiedzą na Państwa pytania.\n\nJesteśmy otwarci na Państwa sugestie i chętnie dostosujemy plan do Państwa potrzeb. W"
+ },
+ {
+  "kind": "polish",
+  "prompt": "Opisz krótko historię Gdańska w średniowieczu.",
+  "from": 0,
+  "to": 0,
+  "tokens": 217,
+  "answer": "Historia Gdańska w średniowieczu obejmuje okres od X do XV wieku. Gdańsk rozwijał się jako ważny ośrodek handlowy i portowy nad Bałtykiem. W X wieku znajdował się pod kontrolą dynastii Piastów, a w 997 roku św. Wojciech odprawił tu misję chrystianizacyjną. W XII–XIII wieku Gdańsk był grodem książąt pomorskich, a w 1263 roku otrzymał prawa miejskie. W 1308 roku został zajmowany przez zakon krzyżacki, który panował tu do 1457 roku (pokój toruński 1466 przywrócił miasto Polsce). Gdańsk należał do Hanzy i był kluczowym portem handlu zbożem i drewnem. W XV wieku miasto stało się ważnym ośrodkiem miejskim i handlowym Rzeczypospolitej."
+ },
+ {
+  "kind": "polish",
+  "prompt": "Zaproponuj tygodniowy jadłospis wegetariański dla dwóch osób z listą zakupów.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Tygodniowy jadłospis wegetariański dla 2 osób\n\n## Poniedziałek\n- **Śniadanie:** Owsianka z bananem, orzechami i cynamonem\n- **Obiad:** Kremowa zupa pomidorowa z soczewicą + grzanki\n- **Kolacja:** Wrap z hummusem, pieczoną papryką i rukolą\n\n## Wtorek\n- **Śniadanie:** Jajecznica z pomidorami i szczypiorkiem + chleb pełnoziarnisty\n- **Obiad:** Risotto z dynią i szpinakiem\n- **Kolacja:** Sałatka z ciecierzycy, ogórka, fety i oliwek\n\n## Środa\n- **Śniadanie:** Smoothie bowl z jogurtem, owocami i płatkami owsianymi\n- **Obiad:** Curry z ciecierzycy i ziemniaków z ryżem basmati\n- **Kolacja:** Tosty z pastą z awokado i jajkiem\n\n## Czwartek\n- **Śniadanie:** Kanapki z twarogiem, rzodkiewką i szczypiorkiem\n- **Obiad:** Placki z cukinii z sosem czosnkowym + surówka\n- **Kolacja:** Kremowa zupa z brokułów z grzankami\n\n## Piątek\n- **Śniadanie:** Jaglanka z jabłkiem, cynamonem i migdałami\n- **Obiad:** Makaron pełnoziarnisty z pesto i pieczonymi warzywami\n- **Kolacja:** Quesadillas z fasolą, kukur"
+ },
+ {
+  "kind": "english",
+  "prompt": "Explain how vaccines train the immune system, for a curious teenager.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# How Vaccines Train Your Immune System\n\nThink of your immune system as a security team with a really important quirk: **it learns by practice**. Vaccines are essentially a safe \"practice drill\" that teaches your body to recognize and fight a specific germ before you ever encounter the real thing.\n\n## The basics: your immune system's memory\n\nYour body has two main weapons against invaders:\n\n- **Innate immunity** – fast, general defenses (like skin and inflammation) that react to anything foreign\n- **Adaptive immunity** – slower but *specific* defenses that target one particular germ and **remember it**\n\nThe adaptive system is the star here. It uses **B cells** (which make antibodies) and **T cells** (which kill infected cells). The key feature: after fighting a germ once, some cells become **memory cells** that stick around for years—sometimes decades. That's why you rarely get chickenpox twice.\n\n## What a vaccine actually contains\n\nA vaccine gives your immune system a **harmless preview** of the germ. It might contain:\n\n- **Inactivated (killed) germs** – the pathogen is dead but still recognizable\n- **Live weakened germs** – alive but crippled so they can't cause disease\n- **Just a piece of the germ** – like a protein on its surface (e.g., the spike protein in some COVID vaccines)\n- **Instructions to make that piece** – mRNA vaccines tell your cells to briefly produce a viral protein, which your immune system then learns to recognize\n\nCrucially, none of these can cause the actual disease—but they look enough like the real germ to trigger a response.\n\n## The training drill, step by step\n\n1. **Detection** – Immune cells spot the vaccine's germ-like material and sound the alarm.\n2. **Activation** – B cells and T cells that happen to match the germ get activated and multiply.\n3. **Antibody production** –"
+ },
+ {
+  "kind": "english",
+  "prompt": "Compare PostgreSQL and SQLite for a small desktop application and give a recommendation.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# PostgreSQL vs SQLite for a Small Desktop Application\n\n## Quick Comparison\n\n| Aspect | SQLite | PostgreSQL |\n|---|---|---|\n| **Architecture** | Embedded, serverless, single file | Client-server, separate process |\n| **Setup** | Zero configuration | Install, configure, run a service |\n| **Deployment** | Ship a `.db` file with your app | Bundle/install a server, manage lifecycle |\n| **Concurrency** | Single writer at a time (WAL helps) | True multi-writer MVCC |\n| **Data types** | Dynamic typing (type affinity) | Strict, rich type system (JSONB, arrays, ranges) |\n| **Full-text search** | FTS5 extension (good) | Built-in, more powerful |\n| **JSON support** | JSON1 extension | Native JSONB with indexing |\n| **Network access** | None (local file only) | Full client/server over TCP |\n| **Backups** | Copy the file (or `.backup` API) | `pg_dump`, streaming replication |\n| **Footprint** | ~1 MB library | ~50–100 MB installed |\n| **License** | Public domain | PostgreSQL License (permissive) |\n| **Best fit** | Single-user, local apps | Multi-user, networked, complex data |\n\n## When SQLite wins for desktop apps\n\n- **Single-user, local data** — notes apps, personal finance, media libraries, config stores.\n- **Zero deployment friction** — no installer, no daemon, no port conflicts, no admin rights needed.\n- **Simple backup/portability** — the whole database is one file users can copy or sync.\n- **Fast reads** — often faster than PostgreSQL for small local workloads due to no IPC overhead.\n- **Cross-platform consistency** — same file works on Windows/macOS/Linux.\n- **Crash safety** — ACID-compliant with WAL"
+ },
+ {
+  "kind": "english",
+  "prompt": "Tell a short mystery story set in a lighthouse during a storm.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "The storm was a living thing, a beast of wind and black water that clawed at the lighthouse. Inside, Elias Thorne, the keeper, brewed a pot of coffee, the steady *hiss* of the kettle a small rebellion against the chaos outside. He’d been alone for three days, the supply boat delayed by the gale. The only other sound was the rhythmic, hypnotic sweep of the great lens above him.\n\nThen, a new sound cut through the din. A sharp, frantic knocking at the main door.\n\nElias froze. The lighthouse was on a rocky islet, inaccessible in this weather. No boat could have made it. He grabbed his storm lantern, its beam cutting a nervous path through the gloom. The knocking came again, more insistent.\n\nHe unbarred the heavy door. A man stood there, drenched and shivering, his face pale with terror. He stumbled inside, collapsing against the wall.\n\n“Thank God,” the man gasped. “I’m Arthur Pendelton. My trawler, the *Sea Witch*, went down. I managed to get to the rocks.”\n\nElias helped him to a chair by the fire, his mind racing. A survivor. Impossible, but there he was. He poured the man a cup of coffee. As Arthur warmed himself, Elias noticed something odd. The man’s oilskins were soaked, but his boots were strangely clean, almost dry.\n\n“You must have been lucky to find the rocks,” Elias said, his voice calm.\n\n“Lucky? It was a miracle,” Arthur replied, his eyes darting around the room. “The waves just threw me there.”\n\nElias nodded, but his gaze fell to the man’s hands. They were trembling, but not from the cold. They were clean, with no trace of salt or brine. A man who had been in a shipwreck would have salt-crusted skin, his hands raw from"
+ },
+ {
+  "kind": "reason",
+  "prompt": "A train leaves at 14:10 at 80 km/h, another at 14:40 from the same station at 110 km/h. When does it catch up? Show the steps.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "Let's go step-by-step.\n\n---\n\n**Step 1: Understand the situation**\n\n- Train A leaves at **14:10** at **80 km/h**.\n- Train B leaves at **14:40** from the same station at **110 km/h**.\n- Train B is faster, so it will catch up to Train A eventually.\n- We need to find the time when Train B catches Train A.\n\n---\n\n**Step 2: Find the head start distance of Train A**\n\nTrain A leaves 30 minutes before Train B.\n\n30 minutes = 0.5 hours.\n\nDistance Train A covers in that time:\n\n\\[\n80 \\times 0.5 = 40 \\text{ km}\n\\]\n\nSo when Train B starts at 14:40, Train A is already 40 km ahead.\n\n---\n\n**Step 3: Relative speed**\n\nTrain B is faster by:\n\n\\[\n110 - 80 = 30 \\text{ km/h}\n\\]\n\nThis means Train B closes the gap at 30 km/h.\n\n---\n\n**Step 4: Time to close the 40 km gap**\n\n\\[\nt = \\frac{40}{30} = \\frac{4}{3} \\text{ hours} = 1 \\text{ hour } 20 \\text{ minutes}\n\\]\n\n---\n\n**Step 5: Find the catch-up time**\n\nTrain B starts at 14:40. Add 1 hour 20 minutes:\n\n14:40 + 1:20 = **16:00**\n\n---\n\n**Step 6: Check**\n\nAt 16:00:\n\n- Train A has traveled from 14:10 to 16:00 = 1 hour 50 minutes = \\(1 + \\frac{50}{60} = 1.8333\\) hours.\n\nDistance = \\(80 \\times 1.8333 \\approx 146.67\\) km.\n\n- Train B has traveled from 14:40 to 16:00 = "
+ },
+ {
+  "kind": "reason",
+  "prompt": "Prove that the sum of the first n odd numbers is n squared, in two different ways.",
+  "from": 0,
+  "to": 0,
+  "tokens": 400,
+  "answer": "# Proof that the sum of the first n odd numbers is n²\n\n## Method 1: Mathematical Induction\n\n**Claim:** For all n ≥ 1, 1 + 3 + 5 + ... + (2n−1) = n².\n\n**Base case (n = 1):** The first odd number is 1, and 1² = 1. ✓\n\n**Inductive step:** Assume the claim holds for some k, i.e.,\n$$1 + 3 + \\cdots + (2k-1) = k^2.$$\n\nThen for k+1:\n$$1 + 3 + \\cdots + (2k-1) + (2(k+1)-1) = k^2 + (2k+1) = k^2 + 2k + 1 = (k+1)^2.$$\n\nSo the claim holds for k+1. By induction, it holds for all n ≥ 1. ∎\n\n## Method 2: Direct Algebraic / Geometric Argument\n\n**Algebraic approach:** Write the sum as\n$$S = \\sum_{i=1}^{n} (2i - 1) = 2\\sum_{i=1}^{n} i - \\sum_{i=1}^{n} 1 = 2\\cdot\\frac{n(n+1)}{2} - n = n(n+1) - n = n^2.$$\n\n**Geometric interpretation:** Arrange unit squares in \"gnomon\" (L-shaped) layers: the 1st odd number adds 1 square, the 2nd adds 3 squares forming a 2×2 square, the 3rd adds 5 squares forming a 3×3 square, and so on. Each new odd number 2k−1 adds exactly the L-shaped border needed to grow a (k−1)×(k−1) square into a k×k square. After"
+ },
+ {
+  "kind": "agent",
+  "prompt": "You are a coding agent. Reply only with a JSON array of tool calls {\"tool\",\"args\"} to find and fix a failing pytest in a Django repo.",
+  "from": 0,
+  "to": 0,
+  "tokens": 25,
+  "answer": "[{\"tool\":\"run_tests\",\"args\":{\"command\":\"pytest -q --maxfail=1\"}}]"
+ }
+]

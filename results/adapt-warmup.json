@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 29.7,
+  "wall_tps": 24.84,
+  "prefill": 12.9,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, float]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expires_at = entry\n            if expires_at is not None and time.monotonic() >= expires_at:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = self._default_ttl if ttl is None else ttl\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expires_at)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n   "
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 22.5,
+  "wall_tps": 20.62,
+  "prefill": 15.2,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised purple and the sea a restless, churning grey. Elias, keeper of the Alder Point lighthouse, walked the rocky shore as he did every morning after a squall, collecting debris. Seaweed, a shattered lobster trap, and then, nestled in a tangle of kelp, a bottle. It was old, the glass thick and green, with a cork sealed tight.\n\nHe carried it back to his cottage, the lantern in his hand casting a warm glow on the worn label. Inside, a single, rolled piece of paper. Elias carefully pried out the cork, the scent of salt and something faintly sweet escaping. He unrolled the note. The handwriting was neat, but the paper was brittle and stained.\n\n*“To whoever finds this,*\n*My name is Clara. I am twelve. My father is a fisherman, but he says the sea is too dangerous now. We are leaving our island. I am sad. I will miss the sound of the waves and the way the lighthouse light sweeps across the water at night. I think it is the most beautiful thing in the world. If you are a lighthouse keeper, please keep the light shining. It is a promise to all of us who are lost. A promise that someone is watching.”*\n\nElias read it twice. He had kept the light shining for forty years, a solitary duty he had always seen as a simple, mechanical task. But Clara’s words reframed it. It wasn’t just a job; it was a promise. A promise to a twelve-year-old girl, and to everyone else who looked out at the dark.\n\nHe pinned the note to the wall beside his logbook. That night, as he climbed the spiral stairs to light the lamp, he paused. He looked out at the vast, dark expanse of the ocean. He imagined Clara, somewhere beyond the horizon, perhaps looking back. He lit the"
+ }
+]

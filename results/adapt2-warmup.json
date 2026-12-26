@@ -1,0 +1,35 @@
+[
+ {
+  "test": "math",
+  "tokens": 155,
+  "tps": 26.9,
+  "wall_tps": 16.13,
+  "prefill": 14.3,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Let’s go step-by-step.\n\n**Step 1: Total time from departure to arrival**  \nDeparture: 14:35  \nArrival: 17:10  \nTime difference: 17:10 − 14:35 = 2 hours 35 minutes = 155 minutes.\n\n**Step 2: Remove the stop time**  \nThe train stopped for 20 minutes, so moving time = 155 − 20 = 135 minutes.\n\n**Step 3: Convert moving time to hours**  \n135 minutes ÷ 60 = 2.25 hours.\n\n**Step 4: Calculate average moving speed**  \nDistance = 180 km  \nSpeed = 180 ÷ 2.25 = 80 km/h.\n\nANSWER: 80"
+ },
+ {
+  "test": "polish",
+  "tokens": 173,
+  "tps": 15.9,
+  "wall_tps": 13.98,
+  "prefill": 20.7,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) – zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku na niebo, widzimy światło rozproszone, które jest zdominowane przez barwę niebieską. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone zanim dotrą do obserwatora, a pozostaje czerwony i pomarańczowy kolor."
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 25.2,
+  "wall_tps": 23.52,
+  "prefill": 21.4,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Alder Point lighthouse, walked the rocky shore, his boots crunching on kelp and shattered shells. The sea, so recently a monster, now sighed like a sleeping giant. He was collecting driftwood when he saw it: a bottle, green and barnacled, wedged between two black rocks.\n\nHe freed it, the glass cold and slick. Inside, a single, rolled-up piece of paper. Back in his cottage, he uncorked it with a pop that seemed too loud for the quiet room. The paper was brittle, the ink faded to a sepia ghost. The handwriting was a neat, feminine script.\n\n“To whoever finds this,” it began. “My name is Clara. I am sixteen. My father says the sea is a graveyard, but I think it’s a library. Each wave is a page. I am sending this message to prove that a story can travel farther than a ship. I hope you are a kind person. I hope you are not lonely. I am not, but I dream of places I have never seen. If you find this, please look at the stars tonight. Know that I am looking at them too. We are, for a moment, not so far apart.”\n\nElias read it three times. He was a man of routine, of oiling the great lamp and listening to the wind. He had no family, and his conversations were with the gulls. Clara’s words, so full of hope and defiance, pierced the quiet of his life. He looked at the stars that night, as instructed. For the first time in years, he didn’t feel alone. He felt connected.\n\nThe next morning, he found a new bottle on the shore, a simple, clear one. He wrote a reply. He told Clara about the lighthouse, about the storms he had seen, and about the"
+ }
+]

@@ -1,0 +1,1753 @@
+# base: dunkman/Basalt-Ampere 3c7a824a8379f064be0337824e4f35287141f5be
+# contains jesdga95/basalt 0606a2949, 567fcf8e0 and 468552bf6 (sources; 0606a2949 also its tests), MIT licence
+diff --git c/include/basalt/artifact/gguf_reader.hpp w/include/basalt/artifact/gguf_reader.hpp
+index 21c72200d..3e4dc80c6 100644
+--- c/include/basalt/artifact/gguf_reader.hpp
++++ w/include/basalt/artifact/gguf_reader.hpp
+@@ -148,7 +148,12 @@ inline const char* ggml_type_name(uint32_t t) {
+         return "EXL3R_7";
+     case 188:
+         return "EXL3R_8";
+-    // STQ-Trellis PAIR1 experts (kernels/cpu/exl3_cpu.hpp): 192 + (n - 24) / 2
++    // STQ-Trellis PAIR1 experts (kernels/cpu/exl3_cpu.hpp): 192 + (n - 24) / 2 for n >= 24,
++    // 213 + (n - 16) / 2 for n < 24 (appended; 192 .. 212 unchanged)
++    case 213: return "STQ_P1_N16";
++    case 214: return "STQ_P1_N18";
++    case 215: return "STQ_P1_N20";
++    case 216: return "STQ_P1_N22";
+     case 192: return "STQ_P1_N24";
+     case 193: return "STQ_P1_N26";
+     case 194: return "STQ_P1_N28";
+diff --git c/include/basalt/core/expert_tier.hpp w/include/basalt/core/expert_tier.hpp
+index 472c4fee3..532f392d0 100644
+--- c/include/basalt/core/expert_tier.hpp
++++ w/include/basalt/core/expert_tier.hpp
+@@ -567,6 +567,8 @@ private:
+     uint64_t blob_off_at(int layer, int e) const;
+     /// Pointer to expert `e`'s pinned RAM bytes in `layer` (compact offset or slot-strided place).
+     uint8_t* ram_ptr(int layer, int e) const;
++    static constexpr int kTightWide = 6;   ///< RAM places per layer sized for the layer's widest expert (tight_)
++    uint64_t tight_place_bytes(int layer, int peer, int n) const;
+     /// v8: the CPU share of a per-expert layer, in jobs grouped by their format (the uniform path above stays untouched).
+     /// `start` null: one entry per expert, token 0, output row i; else entries [start[i], start[i + 1)).
+     void cpu_start_grouped(int layer, const float* x, const Lookup& lk, const int* start, const int* tok, const int* row,
+@@ -581,7 +583,10 @@ private:
+     /// that slot may be a home's, when the layer has a free RAM place for it. `whole`: one copy, for a layer that waits
+     /// on it; else pieces, which let a waited copy pass. With `later` the pieces wait in the queue for pump.
+     int32_t claim(int layer, int e, const uint8_t* src, cudaStream_t stream, bool homes_too = false, bool whole = false,
+-                  bool later = false);
++                  bool later = false, int32_t into = -1);
++    void verify_tier();
++    void promote_tight(int layer, const Lookup& lk);
++    std::vector<uint64_t> peer_cap_;        ///< [layer * homes_.peer + n] bytes of the second card's slot when tight_
+     /// The free slot of the layer's main card share that gives way first (the least recently used; with victim_half_life the
+     /// least looked up, skipping experts this very lookup uses), or -1; `best` gets its last use (the current tick when
+     /// every slot is in use by this lookup). When `need_bytes > 0`, only slots with capacity >= `need_bytes` qualify.
+@@ -717,6 +722,12 @@ private:
+     std::vector<uint8_t*> ram_;             ///< [layer] cover_ + 1 pinned expert slots (or exact compact bytes when ram_compact_[layer])
+     std::vector<uint8_t> ram_compact_;      ///< [layer] 1 when v8 compact packing is active for this layer (homes_.file == 0)
+     std::vector<uint64_t> ram_compact_span_;///< [layer] exact byte span of compact-packed RAM experts in this layer
++    bool tight_ = false;                    ///< BASALT_TIGHT_SPILL: static exact-size card homes, RAM places of their own sizes, file spill
++    std::vector<std::vector<uint64_t>> ram_place_off_, ram_place_cap_;   ///< [layer][RAM place] offset and capacity when tight_
++    uint64_t ram_place_off(int layer, int32_t place) const {
++        return tight_ ? ram_place_off_[(size_t) layer][(size_t) place]
++                      : (uint64_t) place * s_.layers[(size_t) layer].blob_bytes;
++    }
+     std::vector<uint64_t> ram_compact_off_; ///< [layer * n_expert + e] byte offset in ram_[layer] when ram_compact_[layer]
+     core::policy::Homes homes_;
+     std::vector<int32_t> rank_;             ///< [layer * n_expert + rank] expert; empty: the file's order
+diff --git c/include/basalt/kernels/cpu/exl3_cpu.hpp w/include/basalt/kernels/cpu/exl3_cpu.hpp
+index 18b263bfa..38b730298 100644
+--- c/include/basalt/kernels/cpu/exl3_cpu.hpp
++++ w/include/basalt/kernels/cpu/exl3_cpu.hpp
+@@ -97,22 +97,37 @@ void exl3_finish(Exl3Isa isa, float* v, const uint8_t* svh_f16, int r0, int r1);
+ //
+ // PAIR1 is the same trellis architecture with two differences: one codeword decodes to a PAIR of weights (the odd
+ // weight's 16-bit window), and the tiles are stored pair-major, [OT/2][IT][2][n], so an output pair's whole K range
+-// is one run.  The rate is the halfword count n (even, 24 .. 64) and a type id is kStqPairTypeBase + (n - 24) / 2.
++// is one run.  The rate is the halfword count n (even, 16 .. 64) and a type id is kStqPairTypeBase + (n - 24) / 2 for
++// n >= 24, or kStqPairExtTypeBase + (n - 16) / 2 for n < 24 (appended, so 192 .. 212 keep their meaning).
+ //
+ // decodePair(cw, row): product = cw * mult (uint32 wrap); w0 = halfSum(product & mask0); w1 = halfSum(rotl(product,
+ // rot) & mask1); halfSum(h) = f16(f16(h & 0xffff) + f16(h >> 16)), then * 4096 and one more f16 rounding.  The
+ // constants are Sushi's PAIR1_ROWS (expert_exl3.zig) verbatim; every ISA produces the same fp16 bits.
+ inline constexpr int kStqPairTypeBase = 192;
+-inline constexpr int kStqPairMinN = 24;
++inline constexpr int kStqPairMinN = 16;
+ inline constexpr int kStqPairMaxN = 64;
++inline constexpr int kStqPairExtTypeBase = 213;
++inline constexpr int kStqPairExtCount = 4;
+ 
+-/// Types kStqPairTypeBase + (n - 24) / 2, n even in 24 .. 64.
++/// Types kStqPairTypeBase + (n - 24) / 2 for even n in 24 .. 64, and kStqPairExtTypeBase + (n - 16) / 2 for
++/// even n in 16 .. 22.
+ inline bool stq_pair_supported(int type) noexcept {
+-    if (type < kStqPairTypeBase || type > kStqPairTypeBase + (kStqPairMaxN - kStqPairMinN) / 2) return false;
+-    return true;
++    if (type >= kStqPairTypeBase && type <= kStqPairTypeBase + (kStqPairMaxN - 24) / 2) return true;
++    return type >= kStqPairExtTypeBase && type < kStqPairExtTypeBase + kStqPairExtCount;
+ }
+ /// The halfword count n of a PAIR1 type; 0 for any other type.
+-inline int stq_pair_n(int type) noexcept { return stq_pair_supported(type) ? kStqPairMinN + 2 * (type - kStqPairTypeBase) : 0; }
++inline int stq_pair_n(int type) noexcept {
++    if (type >= kStqPairTypeBase && type <= kStqPairTypeBase + (kStqPairMaxN - 24) / 2)
++        return 24 + 2 * (type - kStqPairTypeBase);
++    if (type >= kStqPairExtTypeBase && type < kStqPairExtTypeBase + kStqPairExtCount)
++        return kStqPairMinN + 2 * (type - kStqPairExtTypeBase);
++    return 0;
++}
++/// The type id of an even PAIR1 rate n in 16 .. 64; 0 for any other n.
++inline int stq_pair_type_from_n(int n) noexcept {
++    if (n < kStqPairMinN || n > kStqPairMaxN || n % 2) return 0;
++    return n < 24 ? kStqPairExtTypeBase + (n - kStqPairMinN) / 2 : kStqPairTypeBase + (n - 24) / 2;
++}
+ /// Bytes of a matrix's pair-major trellis: (n_in/16) * (n_out/16) tiles of 2*n bytes = n_in * n_out * n / 128.
+ inline size_t stq_pair_matrix_bytes(int type, int64_t n_in, int64_t n_out) noexcept {
+     return (size_t) (n_in * n_out * stq_pair_n(type) / 128);
+diff --git c/include/basalt/kernels/exl3_kernels.hpp w/include/basalt/kernels/exl3_kernels.hpp
+index 70e48a575..983cc0395 100644
+--- c/include/basalt/kernels/exl3_kernels.hpp
++++ w/include/basalt/kernels/exl3_kernels.hpp
+@@ -59,8 +59,8 @@ struct Exl3ExpertDesc {
+     uint32_t vec_off = 0;    ///< byte offset of [suh/svh] vectors inside expert blob
+     uint32_t up_off = 0;     ///< byte offset of up matrix inside expert blob
+     uint32_t down_off = 0;   ///< byte offset of down matrix inside expert blob
+-    uint16_t gu_n = 0;       ///< PAIR1 rate N in 24..64 (even) for gate & up
+-    uint16_t d_n = 0;        ///< PAIR1 rate N in 24..64 (even) for down
++    uint16_t gu_n = 0;       ///< PAIR1 rate N in 16..64 (even) for gate & up
++    uint16_t d_n = 0;        ///< PAIR1 rate N in 16..64 (even) for down
+     uint32_t gu_mult = 0, gu_mask0 = 0, gu_mask1 = 0;
+     uint32_t d_mult = 0, d_mask0 = 0, d_mask1 = 0;
+ };
+diff --git c/src/core/expert_tier.cpp w/src/core/expert_tier.cpp
+index 8e6949a0a..91ea13cb3 100644
+--- c/src/core/expert_tier.cpp
++++ w/src/core/expert_tier.cpp
+@@ -427,14 +427,27 @@ bool ExpertTier::open(const Reserve& reserve, float* h_rows, core::LoadPlan& rea
+             homes_ = core::policy::plan_homes(n_expert_, main_homes, peer_slots, ram_slots, ram_cap);
+         }
+     }
++    // BASALT_TIGHT_SPILL=1: when experts spill to the file, the second card holds static exact-size homes and the file is cached
++    // in RAM places of the experts' own sizes, the main card's copies' RAM twins given up first. The counts are settled
++    // after open_base(), which fixes each layer's copies. No swap spare: the peer homes never move.
++    tight_ = false;
++    uint64_t tight_room = 0;
++    if (const char* t = std::getenv("BASALT_TIGHT_SPILL");
++        t && t[0] == '1' && homes_.file > 0 && homes_.main == 0 && any_per_expert && !peers_.empty() && !split_.on() && !unified &&
++        s_.diag_tier_ram < 0 && copies > 0) {
++        tight_room = core::ram_tier_room(usable, plan_extra + tier_extra, true);
++        if (s_.resident_budget > 0) tight_room = std::min<uint64_t>(tight_room, s_.resident_budget);
++        tight_ = homes_.ram > copies + s_.top_k;
++    }
+     // Compact v8 peer slots require pinned peer homes (no move_to_peer swaps), so fall back to max_blob capacity
+     // whenever experts spill to the file.
+-    if (homes_.file > 0 && any_per_expert && !peers_.empty() && peer_slots > uniform_peer_slots) {
++    if (!tight_ && homes_.file > 0 && any_per_expert && !peers_.empty() && peer_slots > uniform_peer_slots) {
+         peer_slots = uniform_peer_slots;
+         homes_ = core::policy::plan_homes(n_expert_, main_homes, peer_slots, ram_slots, ram_cap);
+     }
+     const bool use_compact_est = any_per_expert && homes_.ram > 0 && homes_.file == 0;
+     uint64_t est_ram_bytes =
++        tight_ ? tight_room :
+         use_compact_est ? ((homes_.main + homes_.peer) > 0 ? cold_ram_bytes(homes_.main + homes_.peer) : compact_ram_total)
+                         : (uint64_t) (homes_.ram + 1) * one_each_ram;
+     uint64_t ram_floor = platform::effective_ram_reserve(hm, ram_reserve, true) + plan_extra + tier_extra +
+@@ -510,6 +523,30 @@ bool ExpertTier::open(const Reserve& reserve, float* h_rows, core::LoadPlan& rea
+             homes_.file = n_expert_ - homes_.main - homes_.peer - homes_.ram;
+         }
+     }
++    if (tight_) {
++        std::vector<int> off((size_t) n_layers_);
++        int most = 0;
++        for (int l = 0; l < n_layers_; ++l) most = std::max(most, off[(size_t) l] = (int) base_n(l));
++        const int peer = std::min(peer_compact_count(off), n_expert_ - most);
++        uint64_t used = one_each;   // the swap spares
++        int n = 0;
++        for (; peer + n < n_expert_; ++n) {
++            uint64_t step = 0;
++            for (int l = 0; l < n_layers_; ++l) step += tight_place_bytes(l, peer, n);
++            if (used + step > tight_room) break;
++            used += step;
++        }
++        if (peer <= 0 || n <= most) {
++            err = s_.name + ": BASALT_TIGHT_SPILL finds no room for its placement";
++            return false;
++        }
++        peer_compact_ = true;
++        homes_.peer = peer;
++        homes_.ram = n;
++        homes_.file = n_expert_ - peer - n;
++        basalt::log::info(s_.area.c_str(), "tight spill: %d exact-size second-card homes and %d RAM places a layer (%.1f GiB)", peer, n,
++                          (double) used / 1073741824.0);
++    }
+     if (split_.on() && split_.total() != homes_.peer) split_ = core::policy::split_trim(split_, homes_.peer);
+     if (!peers_.empty()) peer_set_homes(homes_.peer);
+     ram_places_ = 0;
+@@ -959,7 +996,15 @@ uint64_t ExpertTier::blob_off_at(int layer, int e) const {
+     return s_.range.offset + s_.layers[(size_t) layer].offset + blob_rel_off_at(layer, e);
+ }
+ 
++uint64_t ExpertTier::tight_place_bytes(int layer, int peer, int n) const {
++    // the first places of a layer take any of its experts, so a wide one always finds a place
++    const int r = n < (int) base_n(layer) ? n : n + peer;   // (place_of_rank: the copies' ranks, the second card's, the rest)
++    const uint64_t b = n < kTightWide ? s_.layers[(size_t) layer].blob_bytes : blob_bytes_at(layer, ranked(layer, r));
++    return (b + 255) / 256 * 256;
++}
++
+ uint8_t* ExpertTier::ram_ptr(int layer, int e) const {
++    if (tight_) return ram_[(size_t) layer] + ram_place_off(layer, ram_idx_[(size_t) layer * n_expert_ + (size_t) e]);
+     if (!ram_compact_.empty() && ram_compact_[(size_t) layer])
+         return ram_[(size_t) layer] + (size_t) ram_compact_off_[(size_t) layer * n_expert_ + (size_t) e];
+     const int32_t r = ram_idx_[(size_t) layer * n_expert_ + e];
+diff --git c/src/core/expert_tier_lookup.cpp w/src/core/expert_tier_lookup.cpp
+index a9568b338..72bbafb4a 100644
+--- c/src/core/expert_tier_lookup.cpp
++++ w/src/core/expert_tier_lookup.cpp
+@@ -4,11 +4,14 @@
+ 
+ #include "basalt/kernels/cpu/exl3_cpu.hpp"
+ #include "basalt/log.hpp"
++#include "basalt/platform/file.hpp"
+ #include "expert_tier_internal.hpp"
+ 
+ #include <algorithm>
+ #include <array>
+ #include <cstdint>
++#include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <limits>
+ #include <string>
+@@ -114,7 +117,52 @@ void ExpertTier::settle() {
+     }
+ }
+ 
++// BASALT_TIER_VERIFY=N: every N steps, 400 random experts a card or RAM holds are compared with the pack's bytes, and the
++// tables are checked for an expert held nowhere it should be or a RAM place held twice.
++void ExpertTier::verify_tier() {
++    settle();
++    static uint32_t seed = 1;
++    static long checked[3] = {}, bad = 0;
++    std::vector<uint8_t> got, want;
++    for (int l = 0; l < n_layers_; ++l) {
++        std::vector<int> held(ram_place_off_.empty() ? 0 : ram_place_off_[(size_t) l].size(), 0);
++        for (int e = 0; e < n_expert_ && !held.empty(); ++e)
++            if (const int32_t p = ram_idx_[(size_t) l * n_expert_ + e]; p >= 0) {
++                ++held[(size_t) p];
++                if (blob_bytes_at(l, e) > ram_place_cap_[(size_t) l][(size_t) p]) ++bad;
++            }
++        for (size_t p = 0; p < held.size(); ++p)
++            if (held[p] > 1 || (held[p] == 1 && (int32_t) p == spare_[(size_t) l])) ++bad;
++    }
++    for (int i = 0; i < 400; ++i) {
++        seed = seed * 1664525u + 1013904223u;
++        const int l = (int) ((seed >> 8) % (uint32_t) n_layers_), e = (int) ((seed >> 14) % (uint32_t) n_expert_);
++        const uint64_t n = blob_bytes_at(l, e);
++        const Source s = locate(l, e);
++        const uint8_t* at[3] = {s.dev, s.peer, pinned(l, e) ? blob_of(l, e) : nullptr};
++        if (!at[0] && !at[1] && !at[2]) continue;
++        want.resize(n);
++        if (!platform::pread_all(s_.fd, want.data(), n, blob_off_at(l, e))) continue;
++        for (int w = 0; w < 3; ++w) {
++            if (!at[w]) continue;
++            got.resize(n);
++            if (w == 2) std::memcpy(got.data(), at[w], n);
++            else if (cudaMemcpy(got.data(), at[w], n, cudaMemcpyDefault) != cudaSuccess) { (void) cudaGetLastError(); ++bad; continue; }
++            ++checked[w];
++            if (std::memcmp(got.data(), want.data(), n) != 0) {
++                ++bad;
++                basalt::log::error(s_.area.c_str(), "tier verify: layer %d expert %d differs in %s", l, e, w == 0 ? "main" : w == 1 ? "peer" : "RAM");
++            }
++        }
++    }
++    basalt::log::info(s_.area.c_str(), "tier verify: main %ld, peer %ld, RAM %ld blobs compared so far, %ld bad, %lld promoted", checked[0],
++                      checked[1], checked[2], bad, (long long) promoted_);
++}
++
+ void ExpertTier::begin_token(int n_tokens) {
++    static const int verify = std::getenv("BASALT_TIER_VERIFY") ? std::atoi(std::getenv("BASALT_TIER_VERIFY")) : 0;
++    static int verify_at = 0;
++    if (verify > 0 && ++verify_at % verify == 0) verify_tier();
+     if (!uses_.empty() && core::policy::use_half_life(token_, (uint64_t) n_tokens))
+         for (uint16_t& u : uses_) u >>= 1;
+     if (!looks_.empty() && core::policy::crosses(token_, (uint64_t) n_tokens, (uint64_t) s_.victim_half_life))
+@@ -133,6 +181,16 @@ bool ExpertTier::lookup(int layer, const int32_t* ids, int k, Lookup& lk, std::s
+     if (tier_failed_) { err = s_.name + ": the VRAM expert tier could not be restored safely"; return false; }
+     const uint64_t now = ++tick_;
+     lk.k = k;
++    // BASALT_ROUTE_DUMP=FILE: every decode lookup as int16 {layer, k, ids...}, for offline cache studies
++    static std::FILE* const dump = std::getenv("BASALT_ROUTE_DUMP") ? std::fopen(std::getenv("BASALT_ROUTE_DUMP"), "ab") : nullptr;
++    if (dump) {
++        int16_t rec[2 + kMaxK];
++        rec[0] = (int16_t) layer;
++        rec[1] = (int16_t) k;
++        for (int i = 0; i < k; ++i) rec[2 + i] = (int16_t) ids[i];
++        std::fwrite(rec, 2, (size_t) k + 2, dump);
++        if (layer == 0) std::fflush(dump);
++    }
+     if (reads_.is_open() && !direct_vram_ssd_ && !read_misses(layer, ids, k, lk.reading, err)) return false;
+     if (direct_vram_ssd_) std::fill(lk.reading, lk.reading + k, false);
+     for (int i = 0; i < k; ++i) {
+@@ -437,7 +495,6 @@ void ExpertTier::finish_cpu() {
+ 
+ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading, std::string& err) {
+     if (!await_reads(err)) return false;
+-    const ExpertTierSpec::Layer& el = s_.layers[(size_t) layer];
+     const size_t base = (size_t) layer * n_expert_;
+     read_layer_ = layer;
+     blobs_.clear();
+@@ -454,7 +511,35 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
+             continue;
+         }
+         int32_t slot;
+-        if (!vacant_ram_.empty() && !vacant_ram_[(size_t) layer].empty()) {
++        if (tight_) {   // the least recently used expert whose place is wide enough, a failed read's place first
++            const uint64_t need = blob_bytes_at(layer, e);
++            const std::vector<uint64_t>& cap = ram_place_cap_[(size_t) layer];
++            slot = -1;
++            if (!vacant_ram_.empty()) {
++                std::vector<int32_t>& vac = vacant_ram_[(size_t) layer];
++                for (size_t j = 0; j < vac.size() && slot < 0; ++j)
++                    if (cap[(size_t) vac[j]] >= need) {
++                        slot = vac[j];
++                        vac.erase(vac.begin() + (std::ptrdiff_t) j);
++                    }
++            }
++            if (slot < 0) {
++                int v = -1;
++                for (int o = 0; o < n_expert_; ++o) {
++                    const int32_t p = ram_idx_[base + o];
++                    if (p < 0 || cap[(size_t) p] < need) continue;
++                    if (v >= 0) {   // an expert the main card holds too goes first: RAM keeps what no card has
++                        const bool twin = res_[base + o] >= 0, best_twin = res_[base + v] >= 0;
++                        if (twin != best_twin ? best_twin : stamp_[base + o] >= stamp_[base + v]) continue;
++                    }
++                    if (std::find(ids, ids + k, o) != ids + k) continue;
++                    v = o;
++                }
++                if (v < 0) continue;   // the CPU reads this one from the mapped file
++                slot = ram_idx_[base + v];
++                ram_idx_[base + v] = -1;
++            }
++        } else if (!vacant_ram_.empty() && !vacant_ram_[(size_t) layer].empty()) {
+             slot = vacant_ram_[(size_t) layer].back();
+             vacant_ram_[(size_t) layer].pop_back();
+         } else {
+@@ -468,7 +553,7 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
+         read_index_[i] = read;
+         read_experts_[read] = e;
+         blobs_.push_back({blob_off_at(layer, e), blob_bytes_at(layer, e),
+-                          ram_[(size_t) layer] + (size_t) slot * el.blob_bytes, &read_states_[read]});
++                          ram_[(size_t) layer] + ram_place_off(layer, slot), &read_states_[read]});
+         reading[i] = true;
+     }
+     if (blobs_.empty()) return true;
+@@ -588,7 +673,7 @@ int32_t ExpertTier::oldest_slot(int layer, bool homes_too, uint64_t& best, uint6
+ }
+ 
+ bool ExpertTier::move_to_peer(int layer, int e, const uint8_t* src) {
+-    if (homes_.peer == 0 || spare_[(size_t) layer] < 0) return false;
++    if (homes_.peer == 0 || tight_ || spare_[(size_t) layer] < 0) return false;
+     const size_t base = (size_t) layer * n_expert_;
+     int32_t slot = -1;
+     uint64_t oldest = ~0ull;
+@@ -621,18 +706,22 @@ bool ExpertTier::move_to_peer(int layer, int e, const uint8_t* src) {
+     return true;
+ }
+ 
+-int32_t ExpertTier::claim(int layer, int e, const uint8_t* src, cudaStream_t stream, bool homes_too, bool whole, bool later) {
++int32_t ExpertTier::claim(int layer, int e, const uint8_t* src, cudaStream_t stream, bool homes_too, bool whole, bool later, int32_t into) {
+     if (claims_ >= claim_cap_ || free_events_.empty()) {
+         ++dropped_;
+         return -1;
+     }
+     uint64_t best = ~0ull;
+     const uint64_t bytes = blob_bytes_at(layer, e);
+-    const int32_t slot = oldest_slot(layer, homes_too, best, bytes);
++    const int32_t slot = into >= 0 ? into : oldest_slot(layer, homes_too, best, bytes);
+     if (slot < 0 || best == tick_) return -1;   // every fitting slot is in use by this very lookup
+-    const bool home = homes_.main > 0 && slot < base_slots();
+-    if (home && spare_[(size_t) layer] < 0) return -1;   // compact RAM has no swap spare; homes stay pinned
+     const int32_t o = owner_[(size_t) slot];
++    // tight_: a copy that RAM no longer holds goes back to RAM, into the spare place, and `e`'s own place is the next spare
++    const size_t row = (size_t) layer * n_expert_;
++    const bool swap = tight_ && later && o >= 0 && spare_[(size_t) layer] >= 0 && ram_idx_[row + o] < 0 && ram_idx_[row + e] >= 0 &&
++                      ram_place_cap_[(size_t) layer][(size_t) spare_[(size_t) layer]] >= blob_bytes_at(layer, o);
++    const bool home = swap || (homes_.main > 0 && slot < base_slots());
++    if (home && spare_[(size_t) layer] < 0) return -1;   // compact RAM has no swap spare; homes stay pinned
+     if (o >= 0) res_[(size_t) layer * n_expert_ + o] = -1;
+     owner_[(size_t) slot] = e;
+     busy_[(size_t) slot] = 1;
+@@ -656,7 +745,7 @@ int32_t ExpertTier::claim(int layer, int e, const uint8_t* src, cudaStream_t str
+     ++claims_;
+     if (later) {
+         Queued q{{layer, e, slot, ev, home ? o : -1, place}, dst, src,
+-                 home ? ram_[(size_t) layer] + (size_t) place * slot_stride : nullptr, bytes, home_bytes};
++                 home ? ram_[(size_t) layer] + ram_place_off(layer, place) : nullptr, bytes, home_bytes};
+         queue_.push_back(q);
+         return slot;
+     }
+@@ -795,14 +884,16 @@ int ExpertTier::fetch_impl(int layer, Lookup& lk, const Use* use, const int* sta
+     fetch_scratch_used_ = false;
+     if (s_.diag_tier_frozen) return 0;
+     if (direct_vram_ssd_) return fetch_direct_ssd(layer, lk, use, start);
+-    // with the RAM tier caching the file the bus stays with the reads and the promotions
+-    if (reads_.is_open()) return 0;
+     const bool use_scratch = fetch_scratch_ != nullptr && fetch_scratch_banks_ > 0 && fetch_scratch_bank_bytes_ > 0;
++    // with the RAM tier caching the file, only the non-evicting scratch takes RAM hits over the bus (upstream #4192)
++    const bool caching = reads_.is_open();
++    static const bool cached_fetch = std::getenv("BASALT_SPILL_FETCH") != nullptr;
++    if (caching && (!use_scratch || !cached_fetch)) return 0;
+     int np = 0, nf = 0;
+     // Without scratch, only an expert that earned a permanent slot goes over the bus; with non-evicting fetch scratch,
+     // every pinned RAM miss is eligible (hot ones claim a permanent slot, cold ones stage in scratch without thrashing LRU).
+     const auto eligible = [&](int i) {
+-        return !lk.dropped[i] && pinned(layer, lk.experts[i]) && cuda_pinned(layer) &&
++        return !lk.dropped[i] && !(caching && lk.reading[i]) && pinned(layer, lk.experts[i]) && cuda_pinned(layer) &&
+                (use_scratch || s_.admit_uses == 0 || lk.again[i]);
+     };
+     for (int i = 0; i < lk.k; ++i)
+@@ -881,7 +972,8 @@ int ExpertTier::fetch_impl(int layer, Lookup& lk, const Use* use, const int* sta
+         const int i = order[idx];
+         --left;
+         const uint64_t e_bytes = blob_bytes_at(layer, lk.experts[i]);
+-        const bool admit = !use_scratch
++        const bool admit = tight_ ? false   // promote() swaps the earned ones in, off the critical path
++                           : !use_scratch
+                                ? true
+                                : (single_miss_scratch ? (lk.again[i] && earns_slot(i))
+                                                       : (!protect_lru || earns_slot(i)));
+@@ -954,10 +1046,74 @@ void ExpertTier::release_fetch(cudaStream_t main) {
+     if (fetch_scratch_banks_ > 1) fetch_scratch_bank_ ^= 1;
+ }
+ 
++// tight_: the most used expert this lookup found off the cards changes places with the least used one on either card, when it
++// is used enough more. One exchange a layer and step: the layer has one spare RAM place.
++void ExpertTier::promote_tight(int layer, const Lookup& lk) {
++    const size_t row = (size_t) layer * n_expert_;
++    const int32_t spare = spare_[(size_t) layer];
++    if (spare < 0 || looks_.empty()) return;
++    const uint64_t spare_cap = ram_place_cap_[(size_t) layer][(size_t) spare];
++    int order[kMaxK], n = 0;
++    for (int i = 0; i < lk.k; ++i) {
++        const int e = lk.experts[i];
++        if (lk.dropped[i] || e < 0 || ((lk.dev[i] || lk.peer[i]) && !lk.fetched[i])) continue;
++        if (pinned(layer, e) && cuda_pinned(layer)) order[n++] = e;
++    }
++    std::sort(order, order + n, [&](int a, int b) { return looks_[row + a] > looks_[row + b]; });
++    for (int c = 0; c < n && c < 4; ++c) {   // (a wide expert may find no slot that fits: then the next one)
++        const int e = order[c];
++        const uint64_t need = blob_bytes_at(layer, e);
++        int low = (int) looks_[row + e] - s_.admit_margin;   // the victim is used at most this much
++        if (low < 0) return;
++        int32_t main_slot = -1, peer_slot = -1;
++        const auto fits = [&](int32_t o) { return ram_idx_[row + o] >= 0 || blob_bytes_at(layer, o) <= spare_cap; };
++        const auto scan = [&](int64_t lo, int64_t count) {
++            for (int64_t s = lo; s < lo + count; ++s) {
++                if (busy_[(size_t) s] || slot_cap(layer, (int32_t) s) < need) continue;
++                const int32_t o = owner_[(size_t) s];
++                const int used = o < 0 ? -1 : (int) looks_[row + o];
++                if (used > low || (main_slot >= 0 && used == low)) continue;
++                if (o >= 0 && (stamp_[row + o] == tick_ || !fits(o))) continue;
++                low = used;
++                main_slot = (int32_t) s;
++            }
++        };
++        scan(base_lo_[(size_t) layer], live_n(layer));
++        if (ext_per_layer_) scan(base_slots() + (int64_t) layer * ext_per_layer_, ext_per_layer_);
++        for (int64_t s = (int64_t) layer * homes_.peer; s < (int64_t) (layer + 1) * homes_.peer; ++s) {
++            const int32_t o = peer_owner_[(size_t) s];
++            if (o < 0 || peer_cap_[(size_t) s] < need || stamp_[row + o] == tick_ || blob_bytes_at(layer, o) > spare_cap) continue;
++            const int used = (int) looks_[row + o];
++            if (used > low || ((main_slot >= 0 || peer_slot >= 0) && used == low)) continue;
++            low = used;
++            peer_slot = (int32_t) s;
++        }
++        if (peer_slot < 0 && main_slot < 0) continue;
++        const int32_t out = peer_slot >= 0 ? peer_owner_[(size_t) peer_slot] : owner_[(size_t) main_slot];
++        const uint8_t* src = blob_of(layer, e);
++        if (peer_slot >= 0) {
++            const int rank = (int) (peer_slot - (int64_t) layer * homes_.peer);
++            spare_[(size_t) layer] = -1;
++            peer_moves_.push_back({layer, e, out, peer_local_of(layer, rank), spare,
++                                   ram_[(size_t) layer] + ram_place_off(layer, spare), src, need, blob_bytes_at(layer, out)});
++            peer_moves_.back().card = peer_card_of(layer, rank);
++            peer_owner_[(size_t) peer_slot] = e;
++            ++promoted_;
++        } else if (claim(layer, e, src, copy_stream_, true, false, /*later=*/true, main_slot) < 0) {
++            return;
++        }
++        // back in RAM as if used a few steps ago, not first in line to be dropped
++        if (out >= 0 && tick_ > 800) stamp_[row + out] = std::max(stamp_[row + out], tick_ - 800);
++        return;
++    }
++}
++
+ void ExpertTier::promote(int layer, const Lookup& lk) {
+     if (s_.diag_tier_frozen) return;
++    if (tight_) return promote_tight(layer, lk);
+     for (int i = 0; i < lk.k; ++i) {
+-        if (lk.dev[i] || lk.fetched[i] || lk.dropped[i] || !pinned(layer, lk.experts[i]) || !cuda_pinned(layer)) continue;   // pinned sources only
++        const bool staged = tight_ && lk.fetched[i];   // computed from the scratch: its RAM place still holds it
++        if (((lk.dev[i] || lk.fetched[i]) && !staged) || lk.dropped[i] || !pinned(layer, lk.experts[i]) || !cuda_pinned(layer)) continue;   // pinned sources only
+         // with the RAM tier caching the file, the experts the CPU keeps computing; else a repeat miss
+         if (reads_.is_open() && s_.admit_uses == 0 ? !core::policy::count_use(uses_[(size_t) layer * n_expert_ + lk.experts[i]]) : !lk.again[i]) continue;
+         if (s_.admit_margin > 0 && !looks_.empty()) {   // only an expert looked up enough more than its victim
+@@ -974,7 +1130,7 @@ void ExpertTier::promote(int layer, const Lookup& lk) {
+             }
+         }
+         if (!move_to_peer(layer, lk.experts[i], lk.host[i]))
+-            claim(layer, lk.experts[i], lk.host[i], copy_stream_, /*homes_too=*/true, /*whole=*/false, /*later=*/true);
++            claim(layer, lk.experts[i], staged ? blob_of(layer, lk.experts[i]) : lk.host[i], copy_stream_, /*homes_too=*/true, /*whole=*/false, /*later=*/true);
+     }
+ }
+ 
+diff --git c/src/core/expert_tier_ram.cpp w/src/core/expert_tier_ram.cpp
+index 4578557d5..cef34cdb3 100644
+--- c/src/core/expert_tier_ram.cpp
++++ w/src/core/expert_tier_ram.cpp
+@@ -36,6 +36,7 @@ bool ExpertTier::load_ram(core::LoadPlan& plan, std::string& err) {
+     if (homes_.main > 0 || homes_.peer > 0) device_home.assign((size_t) n_layers_ * n_expert_, -1);
+     if (!peers_.empty()) {   // peer_owner_ keeps the global slot l * homes_.peer + n; each card numbers its own from 0
+         peer_owner_.assign((size_t) n_layers_ * homes_.peer, -1);
++        peer_cap_.clear();
+         for (size_t c = 0; c < peers_.size(); ++c) {
+             std::vector<int64_t> sizes;
+             for (int l = split_.on() ? 0 : blocks_.lo[c]; l < (split_.on() ? n_layers_ : blocks_.hi[c]); ++l) {
+@@ -46,6 +47,7 @@ bool ExpertTier::load_ram(core::LoadPlan& plan, std::string& err) {
+                                            ? (int64_t) blob_bytes_at(l, ranked(l, lead + s))
+                                            : (int64_t) s_.layers[(size_t) l].blob_bytes;
+                     sizes.push_back(sz);
++                    if (tight_) peer_cap_.push_back((uint64_t) sz);   // (one block after another: the global slot order)
+                 }
+             }
+             if (!peers_[c]->open_slots(sizes, err)) return false;
+@@ -116,6 +118,24 @@ bool ExpertTier::load_ram(core::LoadPlan& plan, std::string& err) {
+                 case core::policy::Place::File: break;
+             }
+         }
++        if (tight_) {   // `held` is in rank order: place n was sized for the n-th of them (tight_place_bytes)
++            if (l == 0) {
++                ram_place_off_.assign((size_t) n_layers_, {});
++                ram_place_cap_.assign((size_t) n_layers_, {});
++            }
++            uint64_t off = 0;
++            for (size_t i = 0; i < held.size(); ++i) {
++                const uint64_t cap = tight_place_bytes(l, homes_.peer, (int) i);
++                ram_place_off_[(size_t) l].push_back(off);
++                ram_place_cap_[(size_t) l].push_back(cap);
++                off += cap;
++                ram_idx_[(size_t) l * n_expert_ + held[i]] = (int32_t) i;
++            }
++            ram_place_off_[(size_t) l].push_back(off);   // the swap spare
++            ram_place_cap_[(size_t) l].push_back((s_.layers[(size_t) l].blob_bytes + 255) / 256 * 256);
++            most = std::max(most, (int) held.size());
++            continue;
++        }
+         std::sort(held.begin(), held.end());
+         for (size_t i = 0; i < held.size(); ++i) ram_idx_[(size_t) l * n_expert_ + held[i]] = (int32_t) i;
+         most = std::max(most, (int) held.size());
+@@ -131,7 +151,12 @@ bool ExpertTier::load_ram(core::LoadPlan& plan, std::string& err) {
+             // lead copies (layers differ in how many they hold, so one slab size would over-allocate), pack them
+             // contiguously at their exact sizes (0 spare needed, saving ~35-45% RAM).
+             // With homes_.main > 0, spare_[l] = -1 keeps GPU homes pinned while ext_ copies remain dynamic LRU.
+-            if ((has_per_expert(l) || lead_on_) && homes_.file == 0) {
++            if (tight_) {
++                ram_compact_[(size_t) l] = 1;   // its span is not (cover_ + 1) equal places
++                spare_[(size_t) l] = (int32_t) ram_place_off_[(size_t) l].size() - 1;
++                ram_compact_span_[(size_t) l] = ram_place_off_[(size_t) l].empty()
++                                                    ? 0 : ram_place_off_[(size_t) l].back() + ram_place_cap_[(size_t) l].back();
++            } else if ((has_per_expert(l) || lead_on_) && homes_.file == 0) {
+                 ram_compact_[(size_t) l] = 1;
+                 spare_[(size_t) l] = -1;
+                 uint64_t off = 0;
+@@ -321,7 +346,7 @@ void ExpertTier::init_sparse_down() {
+ // Double-buffered (2 banks + 2 events) when each bank can hold at least 4 max-size blobs; falls back to 1 bank (or off)
+ // rather than activating a tiny bank that would starve wide-window fetches.
+ void ExpertTier::open_fetch_scratch(bool after_reclaim) {
+-    if (s_.fetch_scratch <= 0 || fetch_scratch_max_blob_ == 0 || fetch_scratch_ != nullptr || reads_.is_open()) return;
++    if (s_.fetch_scratch <= 0 || fetch_scratch_max_blob_ == 0 || fetch_scratch_ != nullptr) return;
+     uint64_t free_b = 0, total_b = 0;
+     std::string why;
+     if (!core::device_memory(-1, free_b, total_b, why)) return;
+diff --git c/src/kernels/cpu/exl3_avx2_tables.hpp w/src/kernels/cpu/exl3_avx2_tables.hpp
+index 2bc697c49..969a7e99b 100644
+--- c/src/kernels/cpu/exl3_avx2_tables.hpp
++++ w/src/kernels/cpu/exl3_avx2_tables.hpp
+@@ -110,7 +110,7 @@ inline const Tables& tables(int k2) {
+     static const All all;
+     return all.t[k2];
+ }
+-// the PAIR1 tables, one per even rate n in 24 .. 64
++// the PAIR1 tables, one per even rate n in 16 .. 64
+ inline const Tables& pair_tables(int n) {
+     struct All {
+         Tables t[65];
+diff --git c/src/kernels/cpu/exl3_avx512_tables.hpp w/src/kernels/cpu/exl3_avx512_tables.hpp
+index 52ed43029..b28097d2f 100644
+--- c/src/kernels/cpu/exl3_avx512_tables.hpp
++++ w/src/kernels/cpu/exl3_avx512_tables.hpp
+@@ -85,7 +85,7 @@ inline const Tables512& tables512(int k2) {
+     static const All all;
+     return all.t[k2];
+ }
+-// the PAIR1 tables, one per even rate n in 24 .. 64
++// the PAIR1 tables, one per even rate n in 16 .. 64
+ inline const Tables512& pair_tables512(int n) {
+     struct All {
+         Tables512 t[65];
+diff --git c/src/kernels/cpu/stq_pair_avx2.cpp w/src/kernels/cpu/stq_pair_avx2.cpp
+index 0f869df18..594f6e37d 100644
+--- c/src/kernels/cpu/stq_pair_avx2.cpp
++++ w/src/kernels/cpu/stq_pair_avx2.cpp
+@@ -7,7 +7,7 @@
+ //    {0,1,2,3,8,9,10,11} for ch0, {4,5,6,7,12,13,14,15} for ch1) and high 128-bit lane = output g + 8
+ //    with the identical input order.
+ // 2. Pure-integer exact FP16 halfSum decode (zero vcvtph2ps, zero vpgatherdd / L2 LUT contention across
+-//    shared E-core L2 clusters): every PAIR1 mask (n = 24..64) clears FP16 exponent bits 14..12, so each
++//    shared E-core L2 clusters): every PAIR1 mask (n = 16..64) clears FP16 exponent bits 14..12, so each
+ //    masked half has exponent e in {0, 1, 2, 3}.  Scaled by 2^24, its magnitude is sig * {1, 1, 2, 4}[e]
+ //    where sig = (h & 0x3ff) | min(h & 0xc00, 1024).  Applying sign via vpsignw and summing both halves per
+ //    dword via vpmaddwd(sig, sc) yields w * 4096 (max |w * 4096| = 15464).
+@@ -21,6 +21,10 @@
+ // 5. Pair-major band pairing (`band` and `band + 1` together) reads each 2 KiB pair-major weight block and
+ //    builds `qa`/`qb` once per 32 output rows instead of twice.  The g loop stays rolled to keep code compact in L1i;
+ //    a group's four 2-tile quarters are unrolled so each quarter's extract + multiply overlaps the previous decode.
++// 6. Sixteen W16 codewords a register at two or more tokens (`accum_band_block16`): both chunks of an output group side
++//    by side in 16-bit lanes, ch0 in the even words and ch1 in the odd ones.  A dword then holds two codewords, so one
++//    vpdpwssd per weight of the pair serves 16 codewords, and the 32-bit product is made of 16-bit multiplies.  An int32
++//    lane still sums the same 8 products per quarter and the floats add in the same order: the same bits as points 2 to 4.
+ #include "basalt/kernels/cpu/exl3_cpu.hpp"
+ #include "basalt/log.hpp"
+ #include "basalt/platform/compiler.hpp"
+@@ -124,7 +128,7 @@ STQ_FORCEINLINE __m256i extract8(__m256i v, __m256i bctl, __m256i bshr) {
+ constexpr float kInvBlockScale = 1.0f / 4096.0f;   // 1 / 4096 (q15 pre-quantized in stq_prep)
+ 
+ // Exact pure-integer decode of 16 FP16 halves from `raw` masked by `mask_abs = mask & 0x0fff0fff`.
+-// Every PAIR1 mask (n = 24..64) has sign bit 15 = 1 and exponent bits 14..12 = 0 in both halves, so `x = raw & mask_abs`
++// Every PAIR1 mask (n = 16..64) has sign bit 15 = 1 and exponent bits 14..12 = 0 in both halves, so `x = raw & mask_abs`
+ // equals 1024*e + m (e in 0..3, m in 0..1023) in a single vpand, and sign bit 15 of `raw` matches `raw & mask`.
+ // Chained saturation: u = x + max(x - 2048, 0) gives {x, x, 2x-2048, 2x-2048}; then u + max(u - 4096, 0) adds
+ // 2*(x - 3072) only for e == 3, yielding exact {m, 1024+m, 2048+2m, 4096+4m} <= 8188 in 6 instructions (down from 8).
+@@ -136,7 +140,7 @@ STQ_FORCEINLINE __m256i half_signed_from_raw(__m256i raw, __m256i mask_abs) {
+ }
+ 
+ // Pure-integer decode of 8 PAIR1 products (codeword * mult) into their signed halves, scaled by 4096: w0 = s0.lo + s0.hi,
+-// w1 = s1.lo + s1.hi.  All 21 PAIR1 rates have rot in {3, 19}; since rotl32(x, 19) is rotl32(x, 3) with swapped 16-bit
++// w1 = s1.lo + s1.hi.  All 25 PAIR1 rates have rot in {3, 19}; since rotl32(x, 19) is rotl32(x, 3) with swapped 16-bit
+ // halves and we sum the two halves commutatively, pre-swapping `mask1`'s halves for rot == 19 collapses all rates to a
+ // single rot == 3 shift.
+ STQ_FORCEINLINE void decode8_split_s01(__m256i prod, __m256i v_m0, __m256i v_m1, __m256i& s0, __m256i& s1) {
+@@ -146,11 +150,14 @@ STQ_FORCEINLINE void decode8_split_s01(__m256i prod, __m256i v_m0, __m256i v_m1,
+ }
+ 
+ // The same products as 8 packed `(int16_t w0, int16_t w1)` pairs (exact, |w_q| <= 15464).
++// Each half satisfies |s| <= 8188 and |s_lo + s_hi| <= 15464 < INT16_MAX, so vpmaddwd with ones yields the exact sum in
++// the low 16 bits of each dword without saturation (4 ops vs 5 ops for shift/add/blend).
+ STQ_FORCEINLINE __m256i decode8_int_i16(__m256i prod, __m256i v_m0, __m256i v_m1) {
+     __m256i s0, s1;
+     decode8_split_s01(prod, v_m0, v_m1, s0, s1);
+-    const __m256i w0 = _mm256_add_epi16(s0, _mm256_srli_epi32(s0, 16));   // low 16 bits of each dword
+-    const __m256i w1 = _mm256_add_epi16(s1, _mm256_slli_epi32(s1, 16));   // high 16 bits of each dword
++    const __m256i ones = _mm256_set1_epi16(1);
++    const __m256i w0 = _mm256_madd_epi16(s0, ones);
++    const __m256i w1 = _mm256_slli_epi32(_mm256_madd_epi16(s1, ones), 16);
+     return _mm256_blend_epi16(w0, w1, 0xAA);
+ }
+ 
+@@ -170,6 +177,15 @@ STQ_FORCEINLINE void reduce8_f32(const __m256 (&acc)[8], __m256& lo, __m256& hi)
+     hi = _mm256_permute2f128_ps(q[0], q[1], 0x31);   // outputs 8 .. 15
+ }
+ 
++// Horizontally sum 4 groups' 4-lane float accumulators in the same tree order as reduce8_f32's halves.
++STQ_FORCEINLINE __m256 reduce4_f32(const __m256 (&x)[4]) {
++    const __m256 b01 = _mm256_add_ps(_mm256_unpacklo_ps(x[0], x[1]), _mm256_unpackhi_ps(x[0], x[1]));
++    const __m256 b23 = _mm256_add_ps(_mm256_unpacklo_ps(x[2], x[3]), _mm256_unpackhi_ps(x[2], x[3]));
++    const __m256 lo64 = _mm256_castpd_ps(_mm256_unpacklo_pd(_mm256_castps_pd(b01), _mm256_castps_pd(b23)));
++    const __m256 hi64 = _mm256_castpd_ps(_mm256_unpackhi_pd(_mm256_castps_pd(b01), _mm256_castps_pd(b23)));
++    return _mm256_add_ps(lo64, hi64);
++}
++
+ STQ_FORCEINLINE __m256i stq_dpwssd(__m256i acc, __m256i w, __m256i q) {
+ #if defined(BASALT_STQ_VNNI) && BASALT_STQ_VNNI
+     return _mm256_dpwssd_avx_epi32(acc, w, q);
+@@ -178,55 +194,63 @@ STQ_FORCEINLINE __m256i stq_dpwssd(__m256i acc, __m256i w, __m256i q) {
+ #endif
+ }
+ 
+-// NT >= 5: one decoded 2-tile quarter's weights, accumulated in two spill-free token groups (0..3 and 4..NT-1). The
+-// 16 YMM registers cannot hold acc[NT] beside decode8_int_i16's temporaries, so each group keeps at most 4 accumulators.
++// One decoded 2-tile quarter's weights (w_pair[tile][0] meets qa, w_pair[tile][1] meets qb), accumulated in spill-free
++// token groups: 0..3, then 4..NT-1.  The 16 YMM registers cannot hold acc[NT] beside the decode's temporaries, so each
++// group keeps at most 4 accumulators.
+ template<int NT>
+ STQ_FORCEINLINE void accum_quarter(const __m256i (&w_pair)[2][2], const __m256i (&qa)[8][NT], const __m256i (&qb)[8][NT],
+                                    int kh, __m256 (&bsum)[NT]) {
+-    __m256i acc0[4];
+-    for (int t = 0; t < 4; ++t) acc0[t] = _mm256_setzero_si256();
++    constexpr int kFirst = NT < 4 ? NT : 4;
++    __m256i acc0[kFirst];
++    for (int t = 0; t < kFirst; ++t) acc0[t] = _mm256_setzero_si256();
+     for (int dk = 0; dk < 2; ++dk) {
+         const int k = 2 * kh + dk;
+-        for (int t = 0; t < 4; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][0], qa[k][t]);
+-        for (int t = 0; t < 4; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][1], qb[k][t]);
++        for (int t = 0; t < kFirst; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][0], qa[k][t]);
++        for (int t = 0; t < kFirst; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][1], qb[k][t]);
+     }
+-    for (int t = 0; t < 4; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc0[t]));
+-    __m256i acc1[NT - 4];
+-    for (int t = 0; t < NT - 4; ++t) acc1[t] = _mm256_setzero_si256();
+-    for (int dk = 0; dk < 2; ++dk) {
+-        const int k = 2 * kh + dk;
+-        for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][0], qa[k][t]);
+-        for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][1], qb[k][t]);
++    for (int t = 0; t < kFirst; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc0[t]));
++    if constexpr (NT > 4) {
++        __m256i acc1[NT - 4];
++        for (int t = 0; t < NT - 4; ++t) acc1[t] = _mm256_setzero_si256();
++        for (int dk = 0; dk < 2; ++dk) {
++            const int k = 2 * kh + dk;
++            for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][0], qa[k][t]);
++            for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][1], qb[k][t]);
++        }
++        for (int t = 4; t < NT; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc1[t - 4]));
+     }
+-    for (int t = 4; t < NT; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc1[t - 4]));
+ }
+ 
+-// One group g's four codeword vectors of a 2-tile quarter (tiles k0 and k0 + 1, chunks ch0 and ch1), extracted and multiplied
+-// before any of them is decoded, so the four long-latency extract + vpmulld chains overlap instead of each decode waiting
+-// for its own.  p[0] / p[1]: tile k0's ch0 / ch1, p[2] / p[3]: tile k0 + 1's.  WRAP: group 0 of a rate whose first window
+-// starts before the tile (tail-biting), read with the tile's last 4 bytes in front.
+ struct GroupTables {
+     __m256i bctl0, bshr0, bctl1, bshr1;
+     int off0, off1;
+ };
+ 
++// The 16 bytes of tile `tp` that hold a group's codewords of ch0 (v0) and of ch1 (v1), in both 128-bit lanes.  WRAP:
++// group 0 of a rate whose first window starts before the tile (tail-biting), read with the tile's last 4 bytes in front.
++template<int SH, bool WRAP>
++STQ_FORCEINLINE void load_chunks(const GroupTables& gt, const uint8_t* tp, size_t tile, __m256i& v0, __m256i& v1) {
++    if constexpr (WRAP) {
++        const __m128i last = _mm_loadu_si128((const __m128i*) (tp + tile - 16));
++        const __m256i first =
++            _mm256_broadcastsi128_si256(_mm_alignr_epi8(_mm_loadu_si128((const __m128i*) tp), last, 12));
++        v0 = gt.off0 < 0 ? first : bcast16(tp + gt.off0);
++        v1 = (SH == 2) ? v0 : (gt.off1 < 0 ? first : bcast16(tp + gt.off1));
++    } else {
++        v0 = bcast16(tp + gt.off0);
++        v1 = (SH == 2) ? v0 : bcast16(tp + gt.off1);
++    }
++}
++
++// One group g's four codeword vectors of a 2-tile quarter (tiles k0 and k0 + 1, chunks ch0 and ch1), extracted and multiplied
++// before any of them is decoded, so the four long-latency extract + vpmulld chains overlap instead of each decode waiting
++// for its own.  p[0] / p[1]: tile k0's ch0 / ch1, p[2] / p[3]: tile k0 + 1's.
+ template<int SH, bool WRAP>
+ STQ_FORCEINLINE void quarter_products(const GroupTables& gt, const uint8_t* tp0, size_t tile, size_t tile_stride,
+                                       __m256i v_mult, __m256i (&p)[4]) {
+     __m256i v[4];
+-    for (int dk = 0; dk < 2; ++dk) {
+-        const uint8_t* tp = tp0 + (size_t) dk * tile_stride;
+-        if constexpr (WRAP) {
+-            const __m128i last = _mm_loadu_si128((const __m128i*) (tp + tile - 16));
+-            const __m256i first =
+-                _mm256_broadcastsi128_si256(_mm_alignr_epi8(_mm_loadu_si128((const __m128i*) tp), last, 12));
+-            v[2 * dk] = gt.off0 < 0 ? first : bcast16(tp + gt.off0);
+-            v[2 * dk + 1] = (SH == 2) ? v[2 * dk] : (gt.off1 < 0 ? first : bcast16(tp + gt.off1));
+-        } else {
+-            v[2 * dk] = bcast16(tp + gt.off0);
+-            v[2 * dk + 1] = (SH == 2) ? v[2 * dk] : bcast16(tp + gt.off1);
+-        }
+-    }
++    for (int dk = 0; dk < 2; ++dk)
++        load_chunks<SH, WRAP>(gt, tp0 + (size_t) dk * tile_stride, tile, v[2 * dk], v[2 * dk + 1]);
+     for (int dk = 0; dk < 2; ++dk) {
+         p[2 * dk] = _mm256_mullo_epi32(extract8(v[2 * dk], gt.bctl0, gt.bshr0), v_mult);
+         p[2 * dk + 1] = _mm256_mullo_epi32(extract8(v[2 * dk + 1], gt.bctl1, gt.bshr1), v_mult);
+@@ -275,7 +299,7 @@ STQ_FORCEINLINE void group_split(const GroupTables& gt, const uint8_t* blk_base,
+     }
+ }
+ 
+-// NT >= 2: one group's 8 tiles, each codeword vector decoded once into (w0, w1) pairs; NT >= 5 accumulates a decoded
++// NT >= 3: one group's 8 tiles, each codeword vector decoded once into (w0, w1) pairs; NT >= 5 accumulates a decoded
+ // quarter in two spill-free token groups (accum_quarter).
+ template<int NT, int SH, bool WRAP>
+ STQ_FORCEINLINE void group_pairs(const GroupTables& gt, const uint8_t* blk_base, size_t tile, size_t tile_stride,
+@@ -306,7 +330,7 @@ STQ_FORCEINLINE void group_pairs(const GroupTables& gt, const uint8_t* blk_base,
+     }
+ }
+ 
+-template<int NT, int SH>
++template<int NT, int SH, bool WRAP0>
+ STQ_FORCEINLINE void accum_band_block(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
+                                       size_t tile_stride, const __m256i (&qa)[8][NT], const __m256i (&qb)[8][NT],
+                                       const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
+@@ -314,19 +338,183 @@ STQ_FORCEINLINE void accum_band_block(const OddTables& tb, const StqPair& p, con
+     const __m256i v_mult = _mm256_set1_epi32((int) p.mult);
+     const __m256i v_m0 = _mm256_set1_epi32((int) (p.mask0 & 0x0fff0fffu));
+     const __m256i v_m1 = _mm256_set1_epi32((int) (m1_raw & 0x0fff0fffu));
+-    __m256 blk[NT][8];
+-#if defined(__GNUC__) && !defined(__clang__)
+-#pragma GCC unroll 1
+-#endif
+-    for (int g = 0; g < 8; ++g) {
+-        const GroupTables gt = group_tables(tb, g);
+-        const bool wrap = (g == 0 && (gt.off0 < 0 || (SH == 1 && gt.off1 < 0)));
+-        __m256 bsum[NT];
+-        for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
+-        if (!wrap) group_pairs<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa, qb, bsum);
+-        else group_pairs<NT, SH, true>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa, qb, bsum);
+-        for (int t = 0; t < NT; ++t) blk[t][g] = bsum[t];
++    __m256 q[2][NT];
++    {
++        __m256 blk0[NT][4];
++        {
++            const GroupTables gt0 = group_tables(tb, 0);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_pairs<NT, SH, WRAP0>(gt0, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa, qb, bsum);
++            for (int t = 0; t < NT; ++t) blk0[t][0] = bsum[t];
++        }
++        for (int gi = 1; gi < 4; ++gi) {
++            const GroupTables gt = group_tables(tb, gi);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_pairs<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa, qb, bsum);
++            for (int t = 0; t < NT; ++t) blk0[t][gi] = bsum[t];
++        }
++        for (int t = 0; t < NT; ++t) q[0][t] = reduce4_f32(blk0[t]);
+     }
++    {
++        __m256 blk1[NT][4];
++        for (int gi = 0; gi < 4; ++gi) {
++            const GroupTables gt = group_tables(tb, 4 + gi);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_pairs<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa, qb, bsum);
++            for (int t = 0; t < NT; ++t) blk1[t][gi] = bsum[t];
++        }
++        for (int t = 0; t < NT; ++t) q[1][t] = reduce4_f32(blk1[t]);
++    }
++    for (int t = 0; t < NT; ++t) {
++        const __m256 s0 = _mm256_permute2f128_ps(q[0][t], q[1][t], 0x20);
++        const __m256 s1 = _mm256_permute2f128_ps(q[0][t], q[1][t], 0x31);
++        const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
++        facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
++        facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++    }
++}
++
++template<int NT, int SH, bool WRAP0>
++STQ_FORCEINLINE void accum_band_block_split(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
++                                            size_t tile_stride, const __m256i (&qa0)[8][NT], const __m256i (&qa1)[8][NT],
++                                            const __m256i (&qb0)[8][NT], const __m256i (&qb1)[8][NT],
++                                            const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
++    const uint32_t m1_raw = p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
++    const __m256i v_mult = _mm256_set1_epi32((int) p.mult);
++    const __m256i v_m0 = _mm256_set1_epi32((int) (p.mask0 & 0x0fff0fffu));
++    const __m256i v_m1 = _mm256_set1_epi32((int) (m1_raw & 0x0fff0fffu));
++    if constexpr (NT == 1) {
++        __m256 blk[NT][8];
++        {
++            const GroupTables gt0 = group_tables(tb, 0);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_split<NT, SH, WRAP0>(gt0, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
++            for (int t = 0; t < NT; ++t) blk[t][0] = bsum[t];
++        }
++        for (int g = 1; g < 8; ++g) {
++            const GroupTables gt = group_tables(tb, g);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_split<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
++            for (int t = 0; t < NT; ++t) blk[t][g] = bsum[t];
++        }
++        for (int t = 0; t < NT; ++t) {
++            __m256 s0, s1;
++            reduce8_f32(blk[t], s0, s1);
++            const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
++            facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
++            facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++        }
++        return;
++    }
++    __m256 q[2][NT];
++    {
++        __m256 blk0[NT][4];
++        {
++            const GroupTables gt0 = group_tables(tb, 0);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_split<NT, SH, WRAP0>(gt0, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
++            for (int t = 0; t < NT; ++t) blk0[t][0] = bsum[t];
++        }
++        for (int gi = 1; gi < 4; ++gi) {
++            const GroupTables gt = group_tables(tb, gi);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_split<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
++            for (int t = 0; t < NT; ++t) blk0[t][gi] = bsum[t];
++        }
++        for (int t = 0; t < NT; ++t) q[0][t] = reduce4_f32(blk0[t]);
++    }
++    {
++        __m256 blk1[NT][4];
++        for (int gi = 0; gi < 4; ++gi) {
++            const GroupTables gt = group_tables(tb, 4 + gi);
++            __m256 bsum[NT];
++            for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++            group_split<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
++            for (int t = 0; t < NT; ++t) blk1[t][gi] = bsum[t];
++        }
++        for (int t = 0; t < NT; ++t) q[1][t] = reduce4_f32(blk1[t]);
++    }
++    for (int t = 0; t < NT; ++t) {
++        const __m256 s0 = _mm256_permute2f128_ps(q[0][t], q[1][t], 0x20);
++        const __m256 s1 = _mm256_permute2f128_ps(q[0][t], q[1][t], 0x31);
++        const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
++        facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
++        facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++    }
++}
++
++// ---- sixteen W16 codewords a register ----
++
++// A rate's constants as 16-bit halves, mask1's halves swapped for rot == 19 as in the eight-codeword forms.
++struct Lane16 {
++    __m256i mult_lo, mult_hi, m0_lo, m0_hi, m1_lo, m1_hi;
++};
++
++STQ_FORCEINLINE __m256i set1_u16(uint32_t v) { return _mm256_set1_epi16((short) (v & 0xffffu)); }
++
++STQ_FORCEINLINE Lane16 lane16_of(const StqPair& p) {
++    const uint32_t m1 = p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
++    return {set1_u16(p.mult), set1_u16(p.mult >> 16), set1_u16(p.mask0 & 0x0fffu), set1_u16((p.mask0 >> 16) & 0x0fffu),
++            set1_u16(m1 & 0x0fffu), set1_u16((m1 >> 16) & 0x0fffu)};
++}
++
++// One tile's codewords of an output group: ch0's in the even words, ch1's in the odd ones.  A shuffled dword holds its
++// codeword from bit bshr up: a right shift by bshr leaves it in the low half, a left shift by 16 - bshr (`bshl1`) in the
++// high half, and the blend drops what is beside either.
++template<int SH, bool WRAP>
++STQ_FORCEINLINE __m256i codewords16(const GroupTables& gt, __m256i bshl1, const uint8_t* tp, size_t tile) {
++    __m256i v0, v1;
++    load_chunks<SH, WRAP>(gt, tp, tile, v0, v1);
++    return _mm256_blend_epi16(_mm256_srlv_epi32(_mm256_shuffle_epi8(v0, gt.bctl0), gt.bshr0),
++                              _mm256_sllv_epi32(_mm256_shuffle_epi8(v1, gt.bctl1), bshl1), 0xAA);
++}
++
++// Sixteen codewords to their weights * 4096, w0 and w1 of word j's codeword in word j (|w| <= 15464).  The product
++// cw * mult mod 2^32 is two 16-bit halves, and rotl32(product, 3) comes from the same halves.
++STQ_FORCEINLINE void decode16(__m256i cw, const Lane16& c, __m256i& w0, __m256i& w1) {
++    const __m256i lo = _mm256_mullo_epi16(cw, c.mult_lo);
++    const __m256i hi = _mm256_add_epi16(_mm256_mulhi_epu16(cw, c.mult_lo), _mm256_mullo_epi16(cw, c.mult_hi));
++    w0 = _mm256_add_epi16(half_signed_from_raw(lo, c.m0_lo), half_signed_from_raw(hi, c.m0_hi));
++    const __m256i rlo = _mm256_or_si256(_mm256_slli_epi16(lo, 3), _mm256_srli_epi16(hi, 13));
++    const __m256i rhi = _mm256_or_si256(_mm256_slli_epi16(hi, 3), _mm256_srli_epi16(lo, 13));
++    w1 = _mm256_add_epi16(half_signed_from_raw(rlo, c.m1_lo), half_signed_from_raw(rhi, c.m1_hi));
++}
++
++// Output group g (rows g and g + 8 of a band) over a block's 8 tiles, into blk[t][g].
++template<int NT, int SH, bool WRAP>
++STQ_FORCEINLINE void group16(const GroupTables& gt, const Lane16& c, const uint8_t* blk_base, size_t tile,
++                             size_t tile_stride, const __m256i (&qe)[8][NT], const __m256i (&qo)[8][NT],
++                             __m256 (&blk)[NT][8], int g) {
++    const __m256i bshl1 = _mm256_sub_epi32(_mm256_set1_epi32(16), gt.bshr1);
++    __m256 bsum[NT];
++    for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++    for (int kh = 0; kh < 4; ++kh) {
++        __m256i w[2][2];
++        for (int dk = 0; dk < 2; ++dk) {
++            const uint8_t* tp = blk_base + (size_t) (2 * kh + dk) * tile_stride;
++            decode16(codewords16<SH, WRAP>(gt, bshl1, tp, tile), c, w[dk][0], w[dk][1]);
++        }
++        accum_quarter<NT>(w, qe, qo, kh, bsum);
++    }
++    for (int t = 0; t < NT; ++t) blk[t][g] = bsum[t];
++}
++
++template<int NT, int SH, bool WRAP0>
++STQ_FORCEINLINE void accum_band_block16(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
++                                        size_t tile_stride, const __m256i (&qe)[8][NT], const __m256i (&qo)[8][NT],
++                                        const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
++    const Lane16 c = lane16_of(p);
++    __m256 blk[NT][8];
++    group16<NT, SH, WRAP0>(group_tables(tb, 0), c, blk_base, tile, tile_stride, qe, qo, blk, 0);
++    for (int g = 1; g < 8; ++g)
++        group16<NT, SH, false>(group_tables(tb, g), c, blk_base, tile, tile_stride, qe, qo, blk, g);
+     for (int t = 0; t < NT; ++t) {
+         __m256 s0, s1;
+         reduce8_f32(blk[t], s0, s1);
+@@ -336,34 +524,21 @@ STQ_FORCEINLINE void accum_band_block(const OddTables& tb, const StqPair& p, con
+     }
+ }
+ 
+-template<int NT, int SH>
+-STQ_FORCEINLINE void accum_band_block_split(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
+-                                            size_t tile_stride, const __m256i (&qa0)[8][NT], const __m256i (&qa1)[8][NT],
+-                                            const __m256i (&qb0)[8][NT], const __m256i (&qb1)[8][NT],
+-                                            const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
+-    const uint32_t m1_raw = p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
+-    const __m256i v_mult = _mm256_set1_epi32((int) p.mult);
+-    const __m256i v_m0 = _mm256_set1_epi32((int) (p.mask0 & 0x0fff0fffu));
+-    const __m256i v_m1 = _mm256_set1_epi32((int) (m1_raw & 0x0fff0fffu));
+-    __m256 blk[NT][8];
+-#if defined(__GNUC__) && !defined(__clang__)
+-#pragma GCC unroll 1
+-#endif
+-    for (int g = 0; g < 8; ++g) {
+-        const GroupTables gt = group_tables(tb, g);
+-        const bool wrap = (g == 0 && (gt.off0 < 0 || (SH == 1 && gt.off1 < 0)));
+-        __m256 bsum[NT];
+-        for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
+-        if (!wrap) group_split<NT, SH, false>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
+-        else group_split<NT, SH, true>(gt, blk_base, tile, tile_stride, v_mult, v_m0, v_m1, qa0, qa1, qb0, qb1, bsum);
+-        for (int t = 0; t < NT; ++t) blk[t][g] = bsum[t];
+-    }
+-    for (int t = 0; t < NT; ++t) {
+-        __m256 s0, s1;
+-        reduce8_f32(blk[t], s0, s1);
+-        const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
+-        facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
+-        facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++// The block's activations for decode16's words: qe the inputs of w0 (each pair's first), qo those of w1 (its second), a
++// dword holding ch0's input and then ch1's.
++template<int NT>
++STQ_FORCEINLINE void prep_block_q16(const Exl3Act* const* a, int b, __m256i (&qe)[8][NT], __m256i (&qo)[8][NT]) {
++    for (int k = 0; k < 8; ++k) {
++        const int base_i = 16 * (8 * b + k);
++        for (int t = 0; t < NT; ++t) {
++            const __m256i q15 = _mm256_loadu_si256((const __m256i*) (a[t]->qi + base_i));
++            const __m128i lo = _mm256_castsi256_si128(q15);
++            const __m128i hi = _mm256_extracti128_si256(q15, 1);
++            const __m128i qa = _mm_unpacklo_epi64(lo, hi);   // ch0's inputs 0 1 2 3 8 9 10 11
++            const __m128i qb = _mm_unpackhi_epi64(lo, hi);   // ch1's inputs 4 5 6 7 12 13 14 15
++            qe[k][t] = _mm256_broadcastsi128_si256(_mm_blend_epi16(qa, _mm_slli_epi32(qb, 16), 0xAA));
++            qo[k][t] = _mm256_broadcastsi128_si256(_mm_blend_epi16(_mm_srli_epi32(qa, 16), qb, 0xAA));
++        }
+     }
+ }
+ 
+@@ -400,9 +575,10 @@ STQ_FORCEINLINE void prep_block_q_split(const Exl3Act* const* a, int b, __m256i
+     }
+ }
+ 
+-template<int NT, int SH>
+-void stq_rows_nt(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, float* const* out, int r0, int r1) {
+-    const OddTables& tb = odd_tables(n);
++// L16: sixteen codewords a register (accum_band_block16), else eight.
++template<int NT, int SH, bool WRAP0, bool L16>
++void stq_rows_nt_wrap(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, float* const* out, int r0, int r1,
++                      const OddTables& tb) {
+     const StqPair& p = stq_pair_row(n);
+     const int it = n_in / 16;
+     const size_t tile = (size_t) 2 * n;
+@@ -421,17 +597,24 @@ void stq_rows_nt(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, flo
+         }
+         for (int b = 0; b < it / 8; ++b) {
+             const size_t blk_off = (size_t) (8 * b) * tile_stride;
+-            if constexpr (NT == 1) {
++            if constexpr (L16) {
++                __m256i qe[8][NT], qo[8][NT];
++                prep_block_q16<NT>(a, b, qe, qo);
++                for (int j = 0; j < n_bands; ++j)
++                    accum_band_block16<NT, SH, WRAP0>(tb, p, band_base[j] + blk_off, tile, tile_stride,
++                                                      qe, qo, a, b, facc[j]);
++            } else if constexpr (NT <= 2) {
+                 __m256i qa0[8][NT], qa1[8][NT], qb0[8][NT], qb1[8][NT];
+                 prep_block_q_split<NT>(a, b, qa0, qa1, qb0, qb1);
+                 for (int j = 0; j < n_bands; ++j)
+-                    accum_band_block_split<NT, SH>(tb, p, band_base[j] + blk_off, tile, tile_stride, qa0, qa1, qb0, qb1,
+-                                                   a, b, facc[j]);
++                    accum_band_block_split<NT, SH, WRAP0>(tb, p, band_base[j] + blk_off, tile, tile_stride,
++                                                          qa0, qa1, qb0, qb1, a, b, facc[j]);
+             } else {
+                 __m256i qa[8][NT], qb[8][NT];
+                 prep_block_q<NT>(a, b, qa, qb);
+                 for (int j = 0; j < n_bands; ++j)
+-                    accum_band_block<NT, SH>(tb, p, band_base[j] + blk_off, tile, tile_stride, qa, qb, a, b, facc[j]);
++                    accum_band_block<NT, SH, WRAP0>(tb, p, band_base[j] + blk_off, tile, tile_stride,
++                                                    qa, qb, a, b, facc[j]);
+             }
+         }
+         for (int j = 0; j < n_bands; ++j)
+@@ -443,6 +626,16 @@ void stq_rows_nt(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, flo
+     }
+ }
+ 
++template<int NT, int SH>
++void stq_rows_nt(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, float* const* out, int r0, int r1) {
++    const OddTables& tb = odd_tables(n);
++    const bool wrap0 = (tb.c[0].boff < 0 || (SH == 1 && tb.c[1].boff < 0));
++    // Eight codewords a register for one token, where group_split needs no sum of the decoded halves.
++    constexpr bool kL16 = NT >= 2;
++    if (wrap0) stq_rows_nt_wrap<NT, SH, true, kL16>(n, w, n_in, a, out, r0, r1, tb);
++    else stq_rows_nt_wrap<NT, SH, false, kL16>(n, w, n_in, a, out, r0, r1, tb);
++}
++
+ template<int SH>
+ void stq_rows_sh(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, int nt, float* const* out, int r0, int r1) {
+     switch (nt) {
+diff --git c/src/kernels/cpu/stq_pair_avx512.cpp w/src/kernels/cpu/stq_pair_avx512.cpp
+index 4c7617f20..34cb828b3 100644
+--- c/src/kernels/cpu/stq_pair_avx512.cpp
++++ w/src/kernels/cpu/stq_pair_avx512.cpp
+@@ -127,7 +127,7 @@ STQ512_FORCEINLINE __m512i extract16_512(__m512i v, __m512i bctl, __m512i bshr)
+ }
+ 
+ // Exact pure-integer decode of 32 FP16 halves from `raw` masked by `mask_abs = mask & 0x0fff0fff`.
+-// Every PAIR1 mask (n = 24..64) has sign bit 15 = 1 and exponent bits 14..12 = 0 in both halves, so `x = raw & mask_abs`
++// Every PAIR1 mask (n = 16..64) has sign bit 15 = 1 and exponent bits 14..12 = 0 in both halves, so `x = raw & mask_abs`
+ // equals 1024*e + m (e in 0..3, m in 0..1023) in a single vpandd, and bit 15 of `raw` equals bit 15 of `raw & mask`.
+ // Chained saturation: u = x + max(x - 2048, 0); mag = u + max(u - 4096, 0) yields exact {m, 1024+m, 2048+2m, 4096+4m}
+ // <= 8188 in 6 ZMM instructions (down from 9), negated wherever bit 15 of `raw` is set (`-0 == 0` matches `vpsignw`).
+@@ -140,7 +140,7 @@ STQ512_FORCEINLINE __m512i half_signed_from_raw_512(__m512i raw, __m512i mask_ab
+ }
+ 
+ // Pure-integer decode of 16 PAIR1 codewords into 16 packed `(int16_t w0, int16_t w1)` pairs scaled by 4096 (exact).
+-// All 21 PAIR1 rates have rot in {3, 19}; pre-swapping `mask1`'s 16-bit halves for rot == 19 collapses all rates to
++// All 25 PAIR1 rates have rot in {3, 19}; pre-swapping `mask1`'s 16-bit halves for rot == 19 collapses all rates to
+ // a single `vprold(..., 3)` because both 16-bit halves are summed commutatively.
+ STQ512_FORCEINLINE __m512i decode16_int_i16_512(__m512i cw, __m512i v_mult, __m512i v_m0, __m512i v_m1) {
+     const __m512i prod = _mm512_mullo_epi32(cw, v_mult);
+diff --git c/src/kernels/cpu/stq_pair_cpu.cpp w/src/kernels/cpu/stq_pair_cpu.cpp
+index 7088bea3a..50eff2ec0 100644
+--- c/src/kernels/cpu/stq_pair_cpu.cpp
++++ w/src/kernels/cpu/stq_pair_cpu.cpp
+@@ -25,8 +25,13 @@
+ namespace basalt::kernels::cpu {
+ namespace {
+ 
+-// PAIR1_ROWS, verbatim from Sushi's src/exl3/expert_exl3.zig (one row per even rate n = 24, 26, ..., 64; scale 4096).
+-constexpr StqPair kPairRows[21] = {
++// PAIR1_ROWS, verbatim from Sushi's src/exl3/expert_exl3.zig (one row per even rate n = 24, 26, ..., 64; scale 4096),
++// with n = 16, 18, 20, 22 prepended reusing the n24/n26 row.
++constexpr StqPair kPairRows[25] = {
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n16
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n18
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n20
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n22
+     {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n24
+     {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n26
+     {0x7AA2BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   // n28
+diff --git c/src/kernels/cuda/exl3_band_pair.cuh w/src/kernels/cuda/exl3_band_pair.cuh
+index 93081f2db..4407f2379 100644
+--- c/src/kernels/cuda/exl3_band_pair.cuh
++++ w/src/kernels/cuda/exl3_band_pair.cuh
+@@ -1,7 +1,7 @@
+ // src/kernels/cuda/exl3_band_pair.cuh - fused band-pair cp.async.cg multi-rate PAIR1 kernel for exl3_kernels.cu.
+ // Processes contiguous even/odd band pairs (2k, 2k+1) in one block, streams 16-byte chunks into warp-private SMEM
+ // with a 2-stage cp.async.cg pipeline, reuses transformed activations 2x across both bands, and stays strictly
+-// zero-spill (STACK:0) across both NARROW (nc <= 4) and 1-pass WIDE (nc = 5..8) paths for all 21 PAIR1 rates.
++// zero-spill (STACK:0) across both NARROW (nc <= 4) and 1-pass WIDE (nc = 5..8) paths for all 25 PAIR1 rates.
+ #pragma once
+ 
+ #include "exl3_rows.cuh"
+@@ -522,7 +522,7 @@ __device__ __forceinline__ void exl3_pair_bands_v8_stage(const PairV8Args& a,
+ 
+ // Band-pair multi-rate kernel: LOW_RATE=true handles KIND=1 batches (N <= 42) with compact 168-word SMEM stages
+ // and hoisted WIDE activation loads; LOW_RATE=false handles mixed/high-rate batches up to N=64. Both stay strictly
+-// STACK:0 across all 21 PAIR1 rates and all NWARP configurations.
++// STACK:0 across all 25 PAIR1 rates and all NWARP configurations.
+ template<int NWARP, bool LOW_RATE>
+ __global__ void __launch_bounds__(32 * NWARP, NWARP == 4 ? 6 : (NWARP == 5 ? 4 : 3))
+ exl3_pair_bands_v8_kernel(PairV8Args a) {
+diff --git c/src/kernels/cuda/exl3_common.cuh w/src/kernels/cuda/exl3_common.cuh
+index f02bfdf09..3bd284585 100644
+--- c/src/kernels/cuda/exl3_common.cuh
++++ w/src/kernels/cuda/exl3_common.cuh
+@@ -26,7 +26,7 @@ constexpr int kHad = cpu::kExl3Had;
+ 
+ // The two fp16 weights of a PAIR1 codeword, low half first, scaled by 4096.0h (0x6c00) into normal fp16 range so
+ // HMMA never hits FP16 subnormal inputs (e == 0 happens on ~25% of halves before scaling).
+-// All 21 PAIR1 rates have rot in {3, 19}; pre-swapping mask1's 16-bit halves for rot == 19 collapses all rates to
++// All 25 PAIR1 rates have rot in {3, 19}; pre-swapping mask1's 16-bit halves for rot == 19 collapses all rates to
+ // an immediate rot = 3 because __hadd2(lo, hi) is commutative in the two halves.
+ __device__ __forceinline__ uint32_t pair_bits_rot3(uint32_t cw, uint32_t mult, uint32_t mask0, uint32_t mask1_rot3) {
+     const uint32_t product = cw * mult;
+@@ -45,11 +45,16 @@ __device__ __forceinline__ uint32_t pair_bits(uint32_t cw, uint32_t mult, uint32
+     return pair_bits_rot3(cw, mult, mask0, m1);
+ }
+ 
+-// PAIR1_ROWS, verbatim from Sushi's src/exl3/expert_exl3.zig (one row per even rate n = 24, 26, ..., 64).
++// PAIR1_ROWS, verbatim from Sushi's src/exl3/expert_exl3.zig (one row per even rate n = 24, 26, ..., 64), with
++// n = 16, 18, 20, 22 prepended reusing the n24/n26 row.
+ struct PairRow {
+     uint32_t mult, rot, mask0, mask1;
+ };
+-constexpr PairRow kPairRows[21] = {
++constexpr PairRow kPairRows[25] = {
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n16
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n18
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n20
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n22
+     {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n24
+     {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   // n26
+     {0x7AA2BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   // n28
+@@ -72,7 +77,7 @@ constexpr PairRow kPairRows[21] = {
+     {0xE2C7FC0Du, 19, 0x8F408FA0, 0x8F118FC9u},   // n62
+     {0xE2C7FC0Du, 19, 0x8F408FA0, 0x8F118FC9u},   // n64
+ };
+-__host__ __device__ constexpr PairRow pair_row(int n) { return kPairRows[(n - 24) / 2]; }
++__host__ __device__ constexpr PairRow pair_row(int n) { return kPairRows[(n - cpu::kStqPairMinN) / 2]; }
+ __host__ __device__ constexpr uint32_t pair_mask1_rot3(const PairRow& p) {
+     return p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
+ }
+diff --git c/src/kernels/cuda/exl3_kernels.cu w/src/kernels/cuda/exl3_kernels.cu
+index e3e3d2353..b24cd395a 100644
+--- c/src/kernels/cuda/exl3_kernels.cu
++++ w/src/kernels/cuda/exl3_kernels.cu
+@@ -205,8 +205,10 @@ Exl3ExpertDesc exl3_expert_desc_pair1(int gu_type, int d_type, int64_t n_embd, i
+     const NativeExpertLayout L = exl3_expert_layout(gu_type, d_type, n_embd, n_ff);
+     const int gn = cpu::stq_pair_n(gu_type);
+     const int dn = cpu::stq_pair_n(d_type);
+-    const PairRow gpr = kPairRows[(gn - 24) / 2];
+-    const PairRow dpr = kPairRows[(dn - 24) / 2];
++    // Direct host index, not pair_row(): pair_row() is __host__ __device__, and with a runtime rate its device
++    // form cannot read this internal-linkage table (nvcc: undefined in device code).
++    const PairRow gpr = kPairRows[(gn - cpu::kStqPairMinN) / 2];
++    const PairRow dpr = kPairRows[(dn - cpu::kStqPairMinN) / 2];
+     Exl3ExpertDesc d{};
+     d.vec_off = (uint32_t) (L.bytes - cpu::exl3_vec_bytes(n_embd, n_ff));
+     d.up_off = (uint32_t) L.up_off;
+diff --git c/src/kernels/cuda/exl3_launch.cuh w/src/kernels/cuda/exl3_launch.cuh
+index de6bb6675..2a4942ccb 100644
+--- c/src/kernels/cuda/exl3_launch.cuh
++++ w/src/kernels/cuda/exl3_launch.cuh
+@@ -19,7 +19,7 @@ namespace basalt::kernels {
+ namespace {
+ 
+ #define EXL3_RATES(X) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(10) X(12) X(14) X(16)
+-#define STQ_PAIR_RATES(X) X(24) X(26) X(28) X(30) X(32) X(34) X(36) X(38) X(40) X(42) \
++#define STQ_PAIR_RATES(X) X(16) X(18) X(20) X(22) X(24) X(26) X(28) X(30) X(32) X(34) X(36) X(38) X(40) X(42) \
+                           X(44) X(46) X(48) X(50) X(52) X(54) X(56) X(58) X(60) X(62) X(64)
+ 
+ // a band's warps: five where the input's 128-value blocks split evenly over them, else eight
+@@ -120,7 +120,7 @@ bool try_launch_pair_v8(const unsigned long long* grp_ptr, const int32_t* grp_st
+             const Exl3RateBucket& b = buckets[bi];
+             if (b.count <= 0) continue;
+             const int n = cpu::stq_pair_n(b.type);
+-            const int ki = (n - 24) / 2;
++            const int ki = (n - cpu::kStqPairMinN) / 2;
+             if (ki < 0 || ki >= kMaxPairV8Buckets) return false;
+             const PairRow pr = kPairRows[ki];
+             if (n <= 42) {
+@@ -147,7 +147,7 @@ bool try_launch_pair_v8(const unsigned long long* grp_ptr, const int32_t* grp_st
+         const Exl3RateBucket& b = buckets[bi];
+         if (b.count <= 0) continue;
+         const int n = cpu::stq_pair_n(b.type);
+-        const int ki = (n - 24) / 2;
++        const int ki = (n - cpu::kStqPairMinN) / 2;
+         if (ki < 0 || ki >= kMaxPairV8Buckets) return false;
+         const PairRow pr = kPairRows[ki];
+         a.buckets[out_bi++] = {pos, pos + b.count, b.off, n, b.up_off, pr.mult, pr.mask0, pair_mask1_rot3(pr)};
+diff --git c/src/kernels/cuda/exl3_rows.cuh w/src/kernels/cuda/exl3_rows.cuh
+index f9f672bb6..46829b2b5 100644
+--- c/src/kernels/cuda/exl3_rows.cuh
++++ w/src/kernels/cuda/exl3_rows.cuh
+@@ -328,13 +328,13 @@ exl3_rows_kernel(RowsArgs a) {
+ // matrix pass (GU or Down) into one grid (n_mat * bands, total_groups). Every block owns one expert `g`, so
+ // rate N and PairRow are block-uniform (0% warp divergence); N <= 42 (KIND=1, NW=2) and N >= 44 (KIND=2, NW=4)
+ // execute concurrently across different SMs.
+-constexpr int kMaxPairV8Buckets = 21;
++constexpr int kMaxPairV8Buckets = 25;
+ 
+ struct PairV8Bucket {
+     int32_t off;       // cumulative group start in [0 .. total_groups)
+     int32_t end;       // cumulative group end in [0 .. total_groups)
+     int32_t idx_off;   // start offset in grp_idx[] (= Exl3RateBucket::off)
+-    int32_t n;         // PAIR1 rate N in 24..64 (even)
++    int32_t n;         // PAIR1 rate N in 16..64 (even)
+     size_t up_off;     // gate->up byte stride (GU only; 0 for Down)
+     uint32_t mult;     // pre-resolved PAIR1 multiplier
+     uint32_t mask0;    // pre-resolved PAIR1 mask0
+@@ -354,6 +354,7 @@ struct PairV8Args {
+     int n_buckets;
+     PairV8Bucket buckets[kMaxPairV8Buckets];
+ };
++static_assert(sizeof(PairV8Args) <= 4096, "PairV8Args must stay under the CUDA by-value kernel parameter limit");
+ 
+ __device__ __forceinline__ uint32_t bfe16(uint32_t v, uint32_t pos) { return (v >> pos) & 0xffffu; }
+ 
+diff --git c/src/models/deepseek41/model.cpp w/src/models/deepseek41/model.cpp
+index a07e10de6..0aed2304a 100644
+--- c/src/models/deepseek41/model.cpp
++++ w/src/models/deepseek41/model.cpp
+@@ -302,8 +302,8 @@ core::ExpertTierSpec DsModel::tier_spec(int card) const {
+         s.profile_layer_lo = lo;
+     }
+     s.claims_per_row = kClaimsPerRow;
+-    s.victim_half_life = kVictimHalfLife;
+-    s.admit_margin = kAdmitMargin;
++    s.victim_half_life = std::getenv("BASALT_HALF_LIFE") ? std::atoi(std::getenv("BASALT_HALF_LIFE")) : kVictimHalfLife;
++    s.admit_margin = std::getenv("BASALT_ADMIT_MARGIN") ? std::atoi(std::getenv("BASALT_ADMIT_MARGIN")) : kAdmitMargin;
+     s.lend_segment = 128ull << 20;
+     if (g.n_layers == 40 && s.n_expert == 384 && lo >= 0 && n > 0 && lo + n <= 40)
+         s.layer_weights.assign(kLayerSlotWeights + lo, kLayerSlotWeights + lo + n);
+diff --git c/src/models/deepseek41/ops_kernels_routed.cpp w/src/models/deepseek41/ops_kernels_routed.cpp
+index 1c1239ca9..ca97a2d8d 100644
+--- c/src/models/deepseek41/ops_kernels_routed.cpp
++++ w/src/models/deepseek41/ops_kernels_routed.cpp
+@@ -1,6 +1,46 @@
+ // src/models/deepseek41/ops_kernels_routed.cpp - KernelOps routed and shared experts: window lookup, id waits and the shared-expert graphs.
+ #include "models/deepseek41/ops_kernels_internal.hpp"
+ 
++#include "basalt/log.hpp"
++
++#include <chrono>
++#include <cstdlib>
++
++namespace {
++// BASALT_STEP_TIMES=1: where the host spends a decode step, logged every 100 steps
++struct StepTimes {
++    using Clock = std::chrono::steady_clock;
++    const bool on = std::getenv("BASALT_STEP_TIMES") != nullptr;
++    Clock::time_point at{}, first{};
++    double ms[6] = {};   // ids, plan, launch, cpu, file, peer
++    long steps = 0, tokens = 0, distinct = 0, cpu_n = 0, file_n = 0, peer_n = 0, dev_n = 0;
++    void start() { if (on) at = Clock::now(); }
++    void lap(int i) {
++        if (!on) return;
++        const auto now = Clock::now();
++        ms[i] += std::chrono::duration<double, std::milli>(now - at).count();
++        at = now;
++    }
++    void layer(int tl, int T) {
++        if (!on || tl != 39) return;
++        if (steps == 0) first = at;
++        ++steps;
++        tokens += T;
++        if (steps < 100) return;
++        const double n = (double) steps, wall = std::chrono::duration<double, std::milli>(Clock::now() - first).count();
++        basalt::log::info("steptimes", "wall %.1f ms/step, window %.2f | wait-ids %.1f plan %.1f launch %.1f cpu-join %.1f file %.1f peer %.1f | "
++                          "distinct %.0f: main %.0f peer %.0f cpu %.0f file %.1f", wall / (n - 1), (double) tokens / n, ms[0] / n, ms[1] / n,
++                          ms[2] / n, ms[3] / n, ms[4] / n, ms[5] / n, distinct / n, dev_n / n, peer_n / n, cpu_n / n, file_n / n);
++        *this = StepTimes{};
++    }
++    StepTimes& operator=(const StepTimes&) {
++        for (double& m : ms) m = 0;
++        steps = tokens = distinct = cpu_n = file_n = peer_n = dev_n = 0;
++        return *this;
++    }
++} step_times;
++}  // namespace
++
+ namespace basalt::models::deepseek41 {
+ 
+ // The routed experts of a window. The tier is asked once per distinct expert of the window; each card runs what it holds
+@@ -35,7 +75,9 @@ bool KernelOps::routed_shared_window(int il, int T, const float* w, float* out,
+         if (!peer->arm(limited, h_x_, T, K, core::policy::peer_groups(T), err)) return false;
+         armed.peer = peer;
+     }
++    step_times.start();
+     await_ids(st, T * K);
++    step_times.lap(0);
+     // the window's distinct experts, each with its entries in row order (start: the entries' ranges, CSR)
+     int32_t uniq[core::ExpertTier::kMaxK];
+     int nu = 0;
+@@ -64,6 +106,12 @@ bool KernelOps::routed_shared_window(int il, int T, const float* w, float* out,
+     core::ExpertTier::Lookup lk;
+     if (!tier_->lookup(tl, uniq, nu, lk, err)) return false;
+     const int n_fetched = tier_->fetch_rows(tl, lk, start);
++    step_times.lap(1);
++    if (step_times.on)
++        for (int i = 0; i < nu; ++i) {
++            ++step_times.distinct;
++            ++(lk.dev[i] ? step_times.dev_n : lk.peer[i] ? step_times.peer_n : lk.reading[i] ? step_times.file_n : step_times.cpu_n);
++        }
+     // the second card's plan first: its share waits for it, and its rows are the last of the two cards' to land; the
+     // experts it fetched over its own link are planned beside the ones it holds
+     if (peer) {
+@@ -302,12 +350,17 @@ bool KernelOps::routed_shared_window(int il, int T, const float* w, float* out,
+         overlap_ok = fn(ctx);
+     }
+     // the CPU's share ran while the GPU works; its rows land in their rows
++    step_times.lap(2);
+     if (cpu) join.now();
++    step_times.lap(3);
+     if (reading) {
+         if (!tier_->run_reading_cpu(tl, h_x_, lk, start, tok, row, h_rows_, err)) return false;
+     }
+-    if (cpu || reading) tier_->promote(tl, lk);
++    step_times.lap(4);
++    tier_->promote(tl, lk);
+     if (peer && !peer->finish(nullptr, err)) return false;
++    step_times.lap(5);
++    step_times.layer(tl, T);
+     jw.raise();
+     tier_->mark_gap(st);   // the promotions' copies start behind the sum, overlapping the next layer's attention/head
+     tier_->pump(-1, 2 + T);
+@@ -597,7 +650,7 @@ bool KernelOps::routed_run(int il, const float* w, float* out, float* shared_out
+     if (reading) {
+         if (!tier_->run_reading_cpu(tl, h_x_, lk, nullptr, nullptr, nullptr, h_rows_, err)) return false;
+     }
+-    if (cpu || reading) tier_->promote(tl, lk);
++    tier_->promote(tl, lk);
+     if (peer && !peer->finish(nullptr, err)) return false;
+     jw.raise();
+     tier_->mark_gap(st);
+diff --git c/tests/core/expert_layout_test.cpp w/tests/core/expert_layout_test.cpp
+index 3231b6335..570e789cc 100644
+--- c/tests/core/expert_layout_test.cpp
++++ w/tests/core/expert_layout_test.cpp
+@@ -191,7 +191,7 @@ void per_expert() {
+     bad_max.replace(bad_max.find(needle), needle.size(), repl);
+     check(!load(bad_max, 2, 3, err), "v8 layer max_blob mismatch is refused");
+ 
+-    // Qwen4-35B-A3B geometry (2048 x 512) v8 per-expert PAIR1 layout + Exl3ExpertDesc parity across all 21 rates
++    // Qwen4-35B-A3B geometry (2048 x 512) v8 per-expert PAIR1 layout + Exl3ExpertDesc parity across all 25 rates
+     err.clear();
+     const int t38 = c::kStqPairTypeBase + (38 - 24) / 2;
+     const int t42 = c::kStqPairTypeBase + (42 - 24) / 2;
+@@ -217,8 +217,8 @@ void per_expert() {
+     bool desc_ok = true;
+     for (int gn = c::kStqPairMinN; gn <= c::kStqPairMaxN; gn += 2) {
+         const int dn = (gn + 2 <= c::kStqPairMaxN) ? gn + 2 : gn;
+-        const int gt = c::kStqPairTypeBase + (gn - 24) / 2;
+-        const int dt = c::kStqPairTypeBase + (dn - 24) / 2;
++        const int gt = c::stq_pair_type_from_n(gn);
++        const int dt = c::stq_pair_type_from_n(dn);
+         const auto lay = basalt::kernels::exl3_expert_layout(gt, dt, 2048, 512);
+         const auto desc = basalt::kernels::exl3_expert_desc_pair1(gt, dt, 2048, 512);
+         desc_ok = desc_ok && desc.gu_n == gn && desc.d_n == dn && desc.up_off == lay.up_off &&
+@@ -226,7 +226,7 @@ void per_expert() {
+                   desc.vec_off == lay.bytes - c::exl3_vec_bytes(2048, 512) && desc.gu_mult != 0 &&
+                   desc.d_mult != 0;
+     }
+-    check(desc_ok, "exl3_expert_desc_pair1 matches exl3_expert_layout across all 21 PAIR1 rates (2048x512)");
++    check(desc_ok, "exl3_expert_desc_pair1 matches exl3_expert_layout across all 25 PAIR1 rates (2048x512)");
+ }
+ }  // namespace
+ 
+diff --git c/tests/kernels/exl3_band_pair_parity.cpp w/tests/kernels/exl3_band_pair_parity.cpp
+index 90b18d1b2..04f9d3bb4 100644
+--- c/tests/kernels/exl3_band_pair_parity.cpp
++++ w/tests/kernels/exl3_band_pair_parity.cpp
+@@ -31,7 +31,7 @@ namespace cpu = basalt::kernels::cpu;
+ 
+ namespace {
+ 
+-int pair_type(int n) { return cpu::kStqPairTypeBase + (n - cpu::kStqPairMinN) / 2; }
++int pair_type(int n) { return cpu::stq_pair_type_from_n(n); }
+ 
+ void put_f16(uint8_t* p, float x) {
+     uint32_t u;
+@@ -383,22 +383,22 @@ int main() {
+     cudaStream_t s;
+     CK(cudaStreamCreate(&s));
+ 
+-    const std::vector<int> all_low = {24, 26, 28, 30, 32, 34, 36, 38, 40, 42};
+-    const std::vector<int> all_low_rot = {36, 38, 40, 42, 24, 26, 28, 30, 32, 34};
+-    std::vector<int> all_21, all_21_rot;
+-    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) all_21.push_back(n);
+-    for (size_t i = 0; i < all_21.size(); ++i) all_21_rot.push_back(all_21[(i + 7) % all_21.size()]);
++    const std::vector<int> all_low = {16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42};
++    const std::vector<int> all_low_rot = {32, 34, 36, 38, 40, 42, 16, 18, 20, 22, 24, 26, 28, 30};
++    std::vector<int> all_25, all_25_rot;
++    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) all_25.push_back(n);
++    for (size_t i = 0; i < all_25.size(); ++i) all_25_rot.push_back(all_25[(i + 7) % all_25.size()]);
+ 
+     const std::vector<CaseSpec> cases = {
+         // LOW_RATE (max_n <= 42) at 5120x2304 (nb = 40 -> NWARP=4, nb = 18 -> NWARP=8), NARROW + WIDE + multi-chunk + empty
+-        {"low-rate 5120x2304 all-10", 5120, 2304, all_low, all_low_rot,
+-         {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13}, false, true},
++        {"low-rate 5120x2304 all-14", 5120, 2304, all_low, all_low_rot,
++         {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 2, 5, 8, 0}, false, true},
+         // Extreme activation scales (zero, 1e-35, 1e-28, 1e18, 1e24) on LOW_RATE NWARP=4/8
+         {"low-rate extreme scales", 5120, 2304, {28, 30, 34, 36, 38, 40, 42}, {42, 38, 36, 34, 30, 28, 24},
+          {5, 6, 7, 8, 1, 4, 9}, true, false},
+-        // FULL / mixed (all 21 rates up to N=64) at 5120x2304: split_mixed=true (10 KIND=1 + 11 KIND=2 -> both band-pair)
+-        {"mixed-21 split bp+bp 5120x2304", 5120, 2304, all_21, all_21_rot,
+-         {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 5, 6, 7, 8, 3, 4, 6, 8, 11}, false, false},
++        // FULL / mixed (all 25 rates up to N=64) at 5120x2304: split_mixed=true (14 KIND=1 + 11 KIND=2 -> both band-pair)
++        {"mixed-25 split bp+bp 5120x2304", 5120, 2304, all_25, all_25_rot,
++         {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 5, 6, 7, 8, 3, 4, 6, 8, 11, 2, 5, 7, 9}, false, false},
+         // Mixed split_mixed=true with 1 high-rate expert (band-pair LOW_RATE + rows_v8 fallback) + empty group
+         {"mixed split bp+rows 5120x2304", 5120, 2304,
+          {32, 34, 36, 38, 40, 42, 36, 38, 48}, {34, 36, 38, 40, 42, 32, 36, 38, 56},
+diff --git c/tests/kernels/exl3_gpu_parity.cpp w/tests/kernels/exl3_gpu_parity.cpp
+index 3eb8db1b4..20aaf6782 100644
+--- c/tests/kernels/exl3_gpu_parity.cpp
++++ w/tests/kernels/exl3_gpu_parity.cpp
+@@ -89,7 +89,7 @@ bool fmt_of(int k2, cpu::NativeFmt& f, int dk2 = 0) {
+ }
+ 
+ // a PAIR1 type id from its rate n
+-inline int pair_type(int n) { return cpu::kStqPairTypeBase + (n - cpu::kStqPairMinN) / 2; }
++inline int pair_type(int n) { return cpu::stq_pair_type_from_n(n); }
+ inline std::string pair_lab(int n) {
+     char b[24];
+     std::snprintf(b, sizeof b, "PAIR1 n%d", n);
+@@ -228,7 +228,7 @@ int pair_reference_checks() {
+         std::vector<uint8_t> w((size_t) (ot / 2) * it * 2 * tile);
+         for (auto& b : w) b = (uint8_t) rng();
+         std::vector<float> got((size_t) n_in * n_out), want(got.size());
+-        cpu::stq_dequant_inner(cpu::kStqPairTypeBase + (n - 24) / 2, w.data(), n_in, n_out, got.data());
++        cpu::stq_dequant_inner(pair_type(n), w.data(), n_in, n_out, got.data());
+         const cpu::StqPair& p = cpu::stq_pair_row(n);
+         auto bit = [&](const uint8_t* tb, int i) {   // MSB first, word 0 earliest, words little-endian
+             i %= 16 * n;   // one tile is 2*n bytes = 16*n bits
+@@ -263,7 +263,7 @@ int pair_reference_checks() {
+             ++failures;
+         }
+     }
+-    std::printf("PAIR1 reference decoder vs an independent bit-ring decode (21 rates): %s\n", failures ? "DIFFER" : "equal");
++    std::printf("PAIR1 reference decoder vs an independent bit-ring decode (25 rates): %s\n", failures ? "DIFFER" : "equal");
+     return failures;
+ }
+ 
+@@ -712,9 +712,9 @@ int pair_v8_grouped_check(cudaStream_t s) {
+                 kG, gu_b.size(), d_b.size(), exact ? "BIT-EXACT ok" : "DIFFER FAIL");
+ 
+     // Band-pair cp.async (>= 512 blocks) and small-grid rows fallback (< 512 blocks on BOTH gu & down):
+-    // covers all 21 PAIR1 rates (static + dynamic, KIND=1/2), nc=1..10 (NARROW/WIDE/multi-chunk), and NWARP=4/5/8.
++    // covers all 25 PAIR1 rates (static + dynamic, KIND=1/2), nc=1..10 (NARROW/WIDE/multi-chunk), and NWARP=4/5/8.
+     bool exact_bp = true;
+-    const int cases[4][3] = {{H, FF, 24}, {1024, 384, 24}, {H, FF, 4}, {1024, 384, 4}};
++    const int cases[4][3] = {{H, FF, 25}, {1024, 384, 25}, {H, FF, 4}, {1024, 384, 4}};
+     constexpr int kNR = (cpu::kStqPairMaxN - cpu::kStqPairMinN) / 2 + 1;
+     constexpr int kSmGu[4] = {24, 40, 48, 64}, kSmDn[4] = {64, 48, 40, 24}, kSmCnt[4] = {3, 6, 8, 9};
+     for (int ci = 0; ci < 4; ++ci) {
+diff --git c/tests/kernels/exl3_rows_parity.cpp w/tests/kernels/exl3_rows_parity.cpp
+index 20495309f..c6da53b7b 100644
+--- c/tests/kernels/exl3_rows_parity.cpp
++++ w/tests/kernels/exl3_rows_parity.cpp
+@@ -1,6 +1,6 @@
+ // tests/kernels/exl3_rows_parity.cpp - bit-exact parity for single-band PAIR1 rows kernels:
+ // exl3_pair_rows_v8_kernel (small-grid multi-rate fallback), exl3_pair_rows_v8_dev_kernel (device-planned),
+-// and exl3_rows_kernel<0, N, NWARP> (single-rate multi-chunk / strided groups). Covers all 21 PAIR1 rates,
++// and exl3_rows_kernel<0, N, NWARP> (single-rate multi-chunk / strided groups). Covers all 25 PAIR1 rates,
+ // NWARP = 4/5/8, nb < NWARP (empty warps), NARROW (nc <= 4), WIDE (nc = 5..8), multi-chunk (nc > 8),
+ // empty groups, negative expert ids, extreme activation scales, double-precision CPU reference, and
+ // width/position invariance.
+@@ -34,7 +34,7 @@ namespace cpu = basalt::kernels::cpu;
+ 
+ namespace {
+ 
+-int pair_type(int n) { return cpu::kStqPairTypeBase + (n - cpu::kStqPairMinN) / 2; }
++int pair_type(int n) { return cpu::stq_pair_type_from_n(n); }
+ 
+ void put_f16(uint8_t* p, float x) {
+     uint32_t u;
+@@ -440,9 +440,9 @@ int main() {
+     cudaStream_t s;
+     CK(cudaStreamCreate(&s));
+ 
+-    std::vector<int> all_21, all_21_rot;
+-    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) all_21.push_back(n);
+-    for (size_t i = 0; i < all_21.size(); ++i) all_21_rot.push_back(all_21[(i + 9) % all_21.size()]);
++    std::vector<int> all_25, all_25_rot;
++    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) all_25.push_back(n);
++    for (size_t i = 0; i < all_25.size(); ++i) all_25_rot.push_back(all_25[(i + 9) % all_25.size()]);
+ 
+     const std::vector<CaseSpec> cases = {
+         // DS41 geometry small-grid rows (ng <= 3 -> < 512 band-pair blocks on both GU and Down, NWARP=4/8)
+@@ -450,9 +450,9 @@ int main() {
+         {"ds41 small-grid high g=3", 5120, 2304, {46, 56, 64}, {48, 54, 62}, {4, 5, 9}, 0, false, false},
+         {"ds41 small-grid empty+extreme", 5120, 2304, {32, 36, 52}, {36, 48, 64}, {0, 7, 13}, 2, true, false},
+         {"ds41 single-expert multi-chunk", 5120, 2304, {36}, {48}, {24}, 0, false, false},
+-        // Qwen4 geometry: all 21 rates on v8_dev (NWARP=4/5), empty group, neg expert id, grid striding
+-        {"qwen4 all-21 v8_dev", 2560, 640, all_21, all_21_rot,
+-         {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 5, 6, 7, 8, 3, 4, 6, 8, 12}, 0, false, false},
++        // Qwen4 geometry: all 25 rates on v8_dev (NWARP=4/5), empty group, neg expert id, grid striding
++        {"qwen4 all-25 v8_dev", 2560, 640, all_25, all_25_rot,
++         {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 5, 6, 7, 8, 3, 4, 6, 8, 12, 2, 5, 7, 9, 0}, 0, false, false},
+         {"qwen4 strided+neg-eid+extreme", 2560, 640, {24, 34, 42, 44, 56, 64}, {64, 56, 44, 42, 34, 24},
+          {2, 0, 5, 8, 1, 9}, 3, true, true},
+         // Minimal geometry (nb = 1 < NWARP): exercises b0 == b1 empty-warp paths on both NARROW and WIDE
+diff --git c/tests/kernels/stq_pair1_parity.cpp w/tests/kernels/stq_pair1_parity.cpp
+index 03771a978..41e26edd0 100644
+--- c/tests/kernels/stq_pair1_parity.cpp
++++ w/tests/kernels/stq_pair1_parity.cpp
+@@ -1,6 +1,6 @@
+ // tests/kernels/stq_pair1_parity.cpp - the STQ-Trellis (PAIR1) codec and rows: the shipped fixture tiles at every even
+-// rate (Sushi's exl3_pair1_tiles.safetensors, decoded checksums), exhaustive codebook overflow-bound check across all
+-// 21 rates, SIMD ISA parity (AVX2 / AVX2-VNNI / AVX-512 / NEON bit-exact with scalar),
++// rate in 24..64 (Sushi's exl3_pair1_tiles.safetensors, decoded checksums), exhaustive codebook overflow-bound check
++// across all 25 rates, SIMD ISA parity (AVX2 / AVX2-VNNI / AVX-512 / NEON bit-exact with scalar),
+ // the expert against a double-precision reference, and every token position of every group size.
+ #include "exl3_reference.hpp"
+ #include "basalt/kernels/cpu/expert_layout.hpp"
+@@ -389,7 +389,7 @@ int dequant_checks() {
+             std::memcpy(w.data() + 2 * i, &v, 2);
+         }
+         std::vector<float> inner((size_t) 16 * 16);
+-        cpu::stq_dequant_inner(cpu::kStqPairTypeBase + (r.n - 24) / 2, w.data(), 16, 16, inner.data());
++        cpu::stq_dequant_inner(cpu::stq_pair_type_from_n(r.n), w.data(), 16, 16, inner.data());
+         // the reference: each pair's two fp16 weights at (in, out) and (in + 1, out), out-major
+         uint16_t cw[128];
+         cpu::stq_tile_codewords(w.data(), r.n, cw);
+@@ -410,6 +410,39 @@ int dequant_checks() {
+     return failures;
+ }
+ 
++// Sub-24 rates have no shipped fixture tiles: a deterministic synthetic tile through the type id (213..216) must
++// decode exactly as the manual pair decode of stq_pair_row(n).
++int sub24_dequant_checks() {
++    int failures = 0;
++    for (const int n : {16, 18, 20, 22}) {
++        std::vector<uint8_t> w((size_t) 2 * n);
++        uint32_t s = 0x9e3779b9u ^ (uint32_t) n;
++        for (uint8_t& b : w) { s = s * 1664525u + 1013904223u; b = (uint8_t) (s >> 24); }
++        std::vector<float> inner((size_t) 16 * 16);
++        cpu::stq_dequant_inner(cpu::stq_pair_type_from_n(n), w.data(), 16, 16, inner.data());
++        uint16_t cw[128];
++        cpu::stq_tile_codewords(w.data(), n, cw);
++        const cpu::StqPair& p = cpu::stq_pair_row(n);
++        for (int j = 0; j < 128; ++j) {
++            uint16_t w0, w1;
++            cpu::stq_decode_pair(cw[j], p, w0, w1);
++            const int in = 2 * ((j / 4) % 4) + 8 * (j % 2), out = j / 16 + 8 * ((j % 4) / 2);
++            if (k::f16_from_f32(inner[(size_t) out * 16 + in]) != w0 ||
++                k::f16_from_f32(inner[(size_t) out * 16 + in + 1]) != w1) {
++                std::printf("  sub24 dequant n %d pair %d: DIFFER\n", n, j);
++                ++failures;
++            }
++        }
++        if (cpu::stq_pair_row(n).mult != 0x58F41BF3u || cpu::stq_pair_row(n).rot != 3u ||
++            cpu::stq_pair_row(n).mask0 != 0x8ED78C13u || cpu::stq_pair_row(n).mask1 != 0x8EEE8C03u) {
++            std::printf("  sub24 n %d: codebook row does not reuse the n24/n26 row\n", n);
++            ++failures;
++        }
++    }
++    std::printf("stq_dequant_inner at sub-24 rates 16,18,20,22 (types 213..216): %s\n", failures ? "DIFFER" : "equal");
++    return failures;
++}
++
+ // the refusals native_fmt makes for PAIR1 types
+ int fmt_checks() {
+     int failures = 0;
+@@ -432,11 +465,27 @@ int fmt_checks() {
+     refuses("a zero n_ff", !cpu::native_fmt(t, t, H, 0, f, err));
+     refuses("a negative n_embd", !cpu::native_fmt(t, t, -128, FF, f, err));
+     refuses("an odd rate type", !cpu::stq_pair_supported(cpu::kStqPairTypeBase - 1) &&
+-                                    !cpu::stq_pair_supported(cpu::kStqPairTypeBase + 21) && cpu::stq_pair_supported(t));
++                                    !cpu::stq_pair_supported(cpu::kStqPairExtTypeBase + cpu::kStqPairExtCount) &&
++                                    cpu::stq_pair_supported(cpu::kStqPairExtTypeBase) && cpu::stq_pair_supported(t));
++    // 192..212 keep their n >= 24 meaning; 213..216 are appended for n = 16, 18, 20, 22.
++    const bool map_ok = cpu::stq_pair_n(192) == 24 && cpu::stq_pair_n(212) == 64 && cpu::stq_pair_n(213) == 16 &&
++                        cpu::stq_pair_n(214) == 18 && cpu::stq_pair_n(215) == 20 && cpu::stq_pair_n(216) == 22 &&
++                        cpu::stq_pair_type_from_n(16) == 213 && cpu::stq_pair_type_from_n(22) == 216 &&
++                        cpu::stq_pair_type_from_n(24) == 192 && cpu::stq_pair_type_from_n(64) == 212 &&
++                        cpu::stq_pair_type_from_n(17) == 0 && cpu::stq_pair_type_from_n(66) == 0 &&
++                        cpu::stq_pair_supported(213) && cpu::stq_pair_supported(214) && cpu::stq_pair_supported(215) &&
++                        cpu::stq_pair_supported(216);
++    if (!map_ok) { std::printf("  PAIR1 type<->n mapping for 192..212 / 213..216: FAIL\n"); ++failures; }
++    // Hand-computed: 5120 * 2304 * n / 128 (n16: *1/8, n18: *9/64, n20: *5/32, n22: *11/64).
++    const bool bytes_ok = cpu::stq_pair_matrix_bytes(213, 5120, 2304) == (size_t) 1474560 &&
++                          cpu::stq_pair_matrix_bytes(214, 5120, 2304) == (size_t) 1658880 &&
++                          cpu::stq_pair_matrix_bytes(215, 5120, 2304) == (size_t) 1843200 &&
++                          cpu::stq_pair_matrix_bytes(216, 5120, 2304) == (size_t) 2027520;
++    if (!bytes_ok) { std::printf("  PAIR1 sub-24 matrix_bytes literals at 5120x2304: FAIL\n"); ++failures; }
+     const bool ok = cpu::native_fmt(t, t, H, FF, f, err) && f.gu_act == cpu::kNativeActF32 && f.d_act == cpu::kNativeActF32 &&
+                     f.act_bytes == 4 * (size_t) H && f.h_bytes == 4 * (size_t) FF &&
+                     f.gu_row == cpu::stq_pair_matrix_bytes(t, H, 1) && f.d_row == cpu::stq_pair_matrix_bytes(t, FF, 1) &&
+-                    cpu::stq_pair_matrix_bytes(cpu::kStqPairTypeBase + (40 - 24) / 2, 5120, 2304) ==
++                    cpu::stq_pair_matrix_bytes(cpu::stq_pair_type_from_n(40), 5120, 2304) ==
+                         (size_t) 72 * 320 * 2 * 40 * 2;
+     if (!ok) { std::printf("  native_fmt of a PAIR1 layer: %s\n", err.c_str()); ++failures; }
+     std::printf("native_fmt PAIR1 refusals and the F32 activation form: %s\n", failures ? "FAIL" : "ok");
+@@ -445,7 +494,7 @@ int fmt_checks() {
+ 
+ // the whole expert: every ISA bit for bit the scalar one, against a double reference, and every token position
+ int parity(int n) {
+-    const int type = cpu::kStqPairTypeBase + (n - 24) / 2;
++    const int type = cpu::stq_pair_type_from_n(n);
+     cpu::NativeFmt f;
+     std::string err;
+     if (!cpu::native_fmt(type, type, H, FF, f, err)) {
+@@ -536,8 +585,8 @@ int parity(int n) {
+ 
+ // Clamped SwiGLU on PAIR1 (DeepSeek-V4.1 uses limit = 10.0f; test tight limit = 0.5f so clamping actually triggers)
+ int clamp_checks() {
+-    const int t40 = cpu::kStqPairTypeBase + (40 - 24) / 2;
+-    const int t26 = cpu::kStqPairTypeBase + (26 - 24) / 2;
++    const int t40 = cpu::stq_pair_type_from_n(40);
++    const int t26 = cpu::stq_pair_type_from_n(26);
+     constexpr float kLim = 0.5f;
+     cpu::NativeFmt f_clamp, f_plain;
+     std::string err;
+@@ -608,8 +657,8 @@ int vnni_bit_exact_check() {
+         ap[t] = &acts[t];
+     }
+     int failures = 0;
+-    for (const int n : {26, 40, 48, 60}) {
+-        const int type = cpu::kStqPairTypeBase + (n - 24) / 2;
++    for (const int n : {16, 18, 20, 22, 26, 40, 48, 60}) {
++        const int type = cpu::stq_pair_type_from_n(n);
+         std::vector<uint8_t> w(cpu::stq_pair_matrix_bytes(type, H, FF));
+         for (uint8_t& b : w) b = (uint8_t) (rng() & 0xffu);
+         for (const int nt : {1, 6}) {
+@@ -628,7 +677,8 @@ int vnni_bit_exact_check() {
+             }
+         }
+     }
+-    std::printf("stq_rows_avx2 vs stq_rows_avx2_vnni (n=26,40,48,60; nt=1,6): %s\n", failures ? "FAIL" : "BIT-EXACT ok");
++    std::printf("stq_rows_avx2 vs stq_rows_avx2_vnni (n=16,18,20,22,26,40,48,60; nt=1,6): %s\n",
++                failures ? "FAIL" : "BIT-EXACT ok");
+     return failures;
+ }
+ 
+@@ -640,11 +690,11 @@ int codebook_bound_check() {
+     static_assert(8LL * kMaxWeightQ * kMaxActQ15 < (int64_t) INT32_MAX, "PAIR1 quarter accumulator must fit int32");
+     int failures = 0;
+     int64_t worst_q = 0;
+-    for (const Rate& r : kPairRates) {
+-        const cpu::StqPair& p = cpu::stq_pair_row(r.n);
++    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) {
++        const cpu::StqPair& p = cpu::stq_pair_row(n);
+         if ((p.mask0 & 0xf000f000u) != 0x80008000u || (p.mask1 & 0xf000f000u) != 0x80008000u ||
+             (p.rot != 3u && p.rot != 19u)) {
+-            std::printf("  codebook_bound_check: n=%d violates pure-int mask/rot invariant\n", r.n);
++            std::printf("  codebook_bound_check: n=%d violates pure-int mask/rot invariant\n", n);
+             ++failures;
+             continue;
+         }
+@@ -663,7 +713,7 @@ int codebook_bound_check() {
+             const int64_t q0 = (int64_t) std::llround(f0);
+             const int64_t q1 = (int64_t) std::llround(f1);
+             if (std::fabs(f0 - (double) q0) > 1e-6 || std::fabs(f1 - (double) q1) > 1e-6) {
+-                std::printf("  codebook_bound_check: n=%d cw=%u non-exact integer weight\n", r.n, cw);
++                std::printf("  codebook_bound_check: n=%d cw=%u non-exact integer weight\n", n, cw);
+                 ++failures;
+                 break;
+             }
+@@ -677,12 +727,12 @@ int codebook_bound_check() {
+         }
+         worst_q = std::max(worst_q, rate_max);
+         if (rate_max > kMaxWeightQ) {
+-            std::printf("  codebook_bound_check: n=%d max |w*4096| = %lld > %lld\n", r.n, (long long) rate_max,
++            std::printf("  codebook_bound_check: n=%d max |w*4096| = %lld > %lld\n", n, (long long) rate_max,
+                         (long long) kMaxWeightQ);
+             ++failures;
+         }
+     }
+-    std::printf("PAIR1 codebook bound check (21 rates x 65536 cw): max |w*4096| = %lld <= %lld (8*max*16384 = %lld < INT32_MAX) %s\n",
++    std::printf("PAIR1 codebook bound check (25 rates x 65536 cw): max |w*4096| = %lld <= %lld (8*max*16384 = %lld < INT32_MAX) %s\n",
+                 (long long) worst_q, (long long) kMaxWeightQ, (long long) (8LL * worst_q * kMaxActQ15),
+                 failures ? "FAIL" : "ok");
+     return failures;
+@@ -709,7 +759,7 @@ static double median_us(Fn&& fn, int runs = 15) {
+ // NT >= 5 quarter split. Off the normal test path.
+ static int bench_stq_rows() {
+     constexpr int BH = 5120, BF = 2304, kExperts = 16, kN = 28;
+-    const int type = cpu::kStqPairTypeBase + (kN - 24) / 2;
++    const int type = cpu::stq_pair_type_from_n(kN);
+     cpu::NativeFmt f;
+     std::string err;
+     if (!cpu::native_fmt(type, type, BH, BF, f, err)) {
+@@ -761,9 +811,9 @@ static int bench_stq_rows() {
+ 
+ int main(int argc, char** argv) {
+     if (argc > 1 && std::string(argv[1]) == "--bench") return bench_stq_rows();
+-    int failures = fixture_checks() + dequant_checks() + fmt_checks() + clamp_checks() + vnni_bit_exact_check() +
+-                   codebook_bound_check();
+-    for (const Rate& r : kPairRates) failures += parity(r.n);
++    int failures = fixture_checks() + dequant_checks() + sub24_dequant_checks() + fmt_checks() + clamp_checks() +
++                   vnni_bit_exact_check() + codebook_bound_check();
++    for (int n = cpu::kStqPairMinN; n <= cpu::kStqPairMaxN; n += 2) failures += parity(n);
+     std::printf("stq_pair1_parity: %d failures\n", failures);
+     return failures ? 1 : 0;
+ }

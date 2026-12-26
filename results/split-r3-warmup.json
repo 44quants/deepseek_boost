@@ -1,0 +1,35 @@
+[
+ {
+  "test": "code",
+  "tokens": 500,
+  "tps": 9.0,
+  "wall_tps": 8.02,
+  "prefill": 4.7,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expiry = entry\n            if expiry is not None and time.monotonic() >= expiry:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        effective_ttl = ttl if ttl is not None else self._default_ttl\n        if effective_ttl is not None and effective_ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        expiry = None if effective_ttl is None else time.monotonic() + effective_ttl\n        with self._lock:\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expiry)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._store.pop(key, None) is not None\n\n    def clear(self) -> None:\n        with self._lock:\n            self._store.clear()\n\n    def __contains__(self, key: Any) -> bool:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return False\n            _, expiry = entry\n"
+ },
+ {
+  "test": "polish",
+  "tokens": 176,
+  "tps": 5.9,
+  "wall_tps": 4.93,
+  "prefill": 5.2,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku na niebo, widzimy światło rozproszone, które jest zdominowane przez barwę niebieską. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone po drodze, a do obserwatora dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "prose",
+  "tokens": 486,
+  "tps": 6.0,
+  "wall_tps": 5.62,
+  "prefill": 4.6,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "The storm had finally passed, leaving the sky a bruised purple and the sea a restless, grey animal. Elias, keeper of the remote North Point lighthouse, walked the beach as he did every morning after a squall, collecting debris. Kelp, driftwood, a shattered lobster trap. Then he saw the bottle.\n\nIt was green glass, sealed with wax, and inside, a single, rolled piece of paper. Elias took it back to his cottage, warmed his hands by the stove, and carefully extracted the note. The handwriting was neat, the ink a faded blue.\n\n*To whoever finds this,*\n\n*My name is Clara. I am twelve years old. My father is a fisherman, and he says the sea is a library, and every bottle is a book waiting to be read. I am writing this on my birthday. I live on a small island called Haven, and I can see a lighthouse from my window. It blinks three times, then a pause, then three more. My father says it’s a warning to ships. I think it’s a secret code, a way to say ‘hello’ to the stars.*\n\n*I don’t know where this bottle will go. Maybe it will wash up on a beach with palm trees, or maybe a whale will swallow it. But I hope someone finds it. If you do, please write back. Tell me what you see. Tell me if you have a dog. Tell me if the stars blink back.*\n\n*Yours, Clara.*\n\nElias read the note three times. He had been the keeper for thirty years, and in all that time, the lighthouse had been his only companion. He had no dog. He had no one to write to. But he found a piece of paper and a pen.\n\n*Dear Clara,*\n\n*I found your bottle. I am the keeper of the lighthouse you see. It blinks three times to warn ships, but I like your idea better. I will think of it as a hello to the stars. I have no dog, but I have a very old cat named Barnacle who sleeps on my charts. The stars do blink back. They always do.*\n\nHe sealed his reply in a new bottle and cast it into the tide. He didn't know if it would reach Haven. But for the first time in thirty years, the lighthouse didn't feel so alone."
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 19.8,
+  "wall_tps": 17.3,
+  "prefill": 11.8,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expires_at: Optional[float]) -> bool:\n        return expires_at is not None and time.monotonic() >= expires_at\n\n    def get(self, key: Any) -> Optional[Any]:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return None\n            value, expires_at = entry\n            if self._is_expired(expires_at):\n                del self._store[key]\n                return None\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            if effective_ttl is not None and effective_ttl <= 0:\n                raise ValueError(\"ttl must be positive\")\n            expires_at = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._store:\n                del self._store[key]\n            self._store[key] ="
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 17.5,
+  "wall_tps": 16.35,
+  "prefill": 14.8,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the Grey Point Lighthouse for forty years, walked the cobbled shore, his routine a comfort after the night’s fury. The sea, now calm, had deposited its usual gifts: kelp, driftwood, and the occasional splintered crate. But today, something different lay tangled in the wrack line—a bottle, green and barnacled, with a cork sealed tight.\n\nHe picked it up, the glass cool in his weathered hands. Back in the lamp room, with the great lens silent and still, he pried the cork loose. A single, rolled slip of paper fell out. The handwriting was neat, deliberate, and the ink had not run.\n\n*To whoever finds this,*\n*My name is Clara. I am twelve. My father is a fisherman, and he says the sea keeps secrets. I think it keeps messages, too. I am sending this from the shore near my village. I don’t know where it will go. I just wanted to send a piece of me out into the world. If you are reading this, it means my message survived. That makes me happy. I hope you are happy, too. I hope the light you keep is bright.*\n\nElias read it twice. A child’s simple wish, cast into the vast, indifferent ocean, and by chance, it had found him. He thought of his own life, a solitary vigil of light and shadow, of storms weathered and ships guided home. He had always thought of his work as a duty, a service. But Clara’s words reframed it. His light was not just a beacon for sailors; it was a destination for a child’s hope.\n\nHe took a piece of paper from his logbook and wrote a reply.\n\n*Dear Clara,*\n*Your message found me. I am a lighthouse keeper, and my light is bright."
+ }
+]

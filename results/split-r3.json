@@ -1,0 +1,35 @@
+[
+ {
+  "test": "code",
+  "tokens": 500,
+  "tps": 3.7,
+  "wall_tps": 3.56,
+  "prefill": 5.5,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCacheTTL:\n    def __init__(self, capacity: int, default_ttl: float = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._data: OrderedDict[Any, tuple[Any, Optional[float]]] = OrderedDict()\n        self._lock = threading.RLock()\n\n    def _is_expired(self, expiry: Optional[float]) -> bool:\n        return expiry is not None and time.monotonic() >= expiry\n\n    def _purge_expired(self) -> None:\n        expired_keys = [\n            k for k, (_, expiry) in self._data.items() if self._is_expired(expiry)\n        ]\n        for k in expired_keys:\n            del self._data[k]\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._data.get(key)\n            if entry is None:\n                return default\n            value, expiry = entry\n            if self._is_expired(expiry):\n                del self._data[key]\n                return default\n            self._data.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        with self._lock:\n            effective_ttl = ttl if ttl is not None else self._default_ttl\n            expiry = None if effective_ttl is None else time.monotonic() + effective_ttl\n            if key in self._data:\n                del self._data[key]\n            self._data[key] = (value, expiry)\n            self._data.move_to_end(key)\n            self._purge_expired()\n            while len(self._data) > self._capacity:\n                self._data.popitem(last=False)\n\n    def delete(self, key: Any) -> bool:\n        with self._lock:\n            return self._data.pop(key, None) is not None\n\n    def"
+ },
+ {
+  "test": "polish",
+  "tokens": 173,
+  "tps": 3.8,
+  "wall_tps": 3.31,
+  "prefill": 4.9,
+  "ok": true,
+  "loops": false,
+  "finish": "stop",
+  "text": "Niebo jest niebieskie, ponieważ cząsteczki powietrza rozpraszają światło słoneczne, a krótsze fale (niebieskie) rozpraszają się znacznie silniej niż dłuższe (czerwone) — zjawisko to nazywamy rozpraszaniem Rayleigha. Dlatego patrząc w dowolnym kierunku na niebo, widzimy światło rozproszone, które jest zdominowane przez barwę niebieską. Przy zachodzie słońca światło pokonuje dłuższą drogę przez atmosferę, więc niebieskie fale zostają rozproszone po drodze, a do nas dociera głównie światło czerwone i pomarańczowe."
+ },
+ {
+  "test": "prose",
+  "tokens": 500,
+  "tps": 4.3,
+  "wall_tps": 4.14,
+  "prefill": 4.7,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The storm had finally passed, leaving the sky a bruised and weary purple. Elias, keeper of the isolated Beacon Point lighthouse, walked the shore, his boots sinking into the damp, kelp-strewn sand. It was a ritual, a way to survey the damage and clear his mind of the wind’s howling memory. That’s when he saw it: a glint of green glass tangled in a knot of driftwood.\n\nHe freed the bottle, its cork sealed tight with wax. Inside, a single, yellowed slip of paper. Back in the lamp room, with the great light revolving silently above him, Elias carefully pried the cork loose. The handwriting was neat, precise, and heartbreakingly hopeful.\n\n*“To whoever finds this,”* it read. *“My name is Clara. I am twelve. My father is a fisherman, and he says the sea is a cruel mistress, but I don’t believe him. I think she’s just lonely. I am sending this message to prove that even in a big, empty ocean, a connection can be made. If you are reading this, it worked. Please write back. Tell me one thing that makes you happy. I will wait for your bottle.”*\n\nElias read it three times. He was a man of routine, of salt and solitude. His happiness was the steady rhythm of the light, the smell of oil and brass, the reliable turn of the tides. But Clara’s words stirred something dormant in him. A connection. A reply.\n\nHe found a piece of good parchment and a pen. He thought for a long time. What made him happy? The profound quiet after a storm? The way the first gull appeared after a long winter? He wrote:\n\n*“Dear Clara, Your message found me. The sea is indeed lonely, but you are right about connection. One thing that makes me happy is the moment the great lamp catches the first ray of dawn. It means the long, dark watch is over, and a new day is promised. I will set this bottle adrift at the next high tide. Keep believing. Elias.”*\n\nHe sealed his reply, walked to the point, and cast it into the churning grey water. He didn’t know if it would ever be found. But as he climbed back to his post, he felt a new warmth in the small, stone room. The light wasn’t just a warning anymore; it was a"
+ }
+]

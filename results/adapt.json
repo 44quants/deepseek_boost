@@ -1,0 +1,24 @@
+[
+ {
+  "test": "code",
+  "tokens": 400,
+  "tps": 26.6,
+  "wall_tps": 26.37,
+  "prefill": 370.4,
+  "ok": false,
+  "loops": false,
+  "finish": "length",
+  "text": "```python\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    def __init__(self, capacity: int, default_ttl: Optional[float] = None):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        if default_ttl is not None and default_ttl <= 0:\n            raise ValueError(\"default_ttl must be positive\")\n        self._capacity = capacity\n        self._default_ttl = default_ttl\n        self._store: \"OrderedDict[Any, tuple[Any, Optional[float]]]\" = OrderedDict()\n        self._lock = threading.RLock()\n\n    def get(self, key: Any, default: Any = None) -> Any:\n        with self._lock:\n            entry = self._store.get(key)\n            if entry is None:\n                return default\n            value, expiry = entry\n            if expiry is not None and time.monotonic() >= expiry:\n                del self._store[key]\n                return default\n            self._store.move_to_end(key)\n            return value\n\n    def set(self, key: Any, value: Any, ttl: Optional[float] = None) -> None:\n        effective_ttl = self._default_ttl if ttl is None else ttl\n        if effective_ttl is not None and effective_ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        expiry = None if effective_ttl is None else time.monotonic() + effective_ttl\n        with self._lock:\n            if key in self._store:\n                del self._store[key]\n            self._store[key] = (value, expiry)\n            self._store.move_to_end(key)\n            while len(self._store) > self._capacity:\n                self._store.popitem(last"
+ },
+ {
+  "test": "prose",
+  "tokens": 400,
+  "tps": 23.2,
+  "wall_tps": 23.01,
+  "prefill": 277.8,
+  "ok": true,
+  "loops": false,
+  "finish": "length",
+  "text": "The brass lamp spun its slow, hypnotic dance, throwing a blade of light across the black water. Elias, keeper of the North Point Light for thirty years, had grown accustomed to the rhythm. It was a heartbeat, a metronome for his solitary life. The sea was his only companion, a restless, grey beast that whispered secrets he could never quite decipher.\n\nOne morning, after a night of furious squalls, the beast coughed up a gift. Elias found it tangled in the kelp at the base of the lighthouse: a bottle, green and weathered, sealed with a lump of wax. His calloused fingers worked the cork free. Inside, a single, rolled slip of paper, brittle with age.\n\nHe unrolled it, expecting nothing more than a child's game or a sailor's lament. But the handwriting was neat, deliberate, and the words were strange.\n\n*To whoever finds this,*\n\n*I am not lost. I am waiting. The sea is a cage, and my heart is the key. Do not look for me on the shore. Look for me where the water meets the sky. I will be there, at the edge of the world.*\n\nElias read it again. A prank, surely. A poetic jest from a passing trawler. But the paper felt ancient, the ink faded to a ghostly brown. He pinned it to the wall beside his logbook. For weeks, the words haunted him. He found himself staring at the horizon, where the grey-green water dissolved into the pale sky, searching for a sign. He saw nothing but gulls and the endless, indifferent swell.\n\nThen, on a clear, moonless night, he saw it. A shimmer, not of light, but of *absence*. A patch of darkness against the stars, a void that seemed to breathe. It was far out, beyond the shipping lanes, a place no chart marked. The phrase echoed in his mind: *where"
+ }
+]
