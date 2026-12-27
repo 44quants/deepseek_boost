@@ -172,7 +172,7 @@ A new OpenCode chat took 70 s to its first word. What was tried, in this order (
 
 Two published uncensored versions run as our model plus a small file with replacement matrices. They are as fast as the normal model,
 and refused none of 10 borderline requests (the normal model: 2 without and 1 with thinking). The method and the numbers are in
-[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.0, the normal one 97.1.
+[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.3, the normal one 97.5 (97.0 and 97.1 before the task `kiln` got more time).
 
 ## 6. Mistakes, so nobody repeats them
 

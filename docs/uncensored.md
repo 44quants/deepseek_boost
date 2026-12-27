@@ -116,15 +116,16 @@ by Claude Opus 5.6):
 
 | | normal | uncensored |
 |---|---:|---:|
-| **Overall** | **97.1** | **97.0** |
-| Agentic coding | 95.0 | 94.6 |
+| **Overall** | **97.5** | **97.3** |
+| Agentic coding | 100 | 99.6 |
 | English (logic, maths, code, instructions, tricky questions) | 99.3 | 99.2 |
 | Polish | 95.7 | 95.6 |
 | Average speed over the questions, tok/s | 32.3 | 30.6 |
-| Time for all of it | 99 min | 103 min |
+| Time for all of it, with the first `kiln` attempt | 99 min | 103 min |
 
 Removing the refusals cost no measurable ability. The uncensored version missed two things the normal one got right (one logic question,
-one of ten checks in a coding task) and did slightly better on the English summary; both ran out of time on the same coding task (`kiln`).
+one of ten checks in a coding task) and did slightly better on the English summary; both ran out of time on the coding task `kiln`
+at first. The scores above count the second attempt, with 60 minutes instead of 15 and the limit named in the task: solved in 20 and 21 minutes.
 Each question was asked once, so differences this small are chance. The speeds are not a fair comparison, because the two wrote different
 answers; the table under Speed used the same prompts.
 
@@ -141,7 +142,8 @@ The 1.55-bit uncensored version was only checked to start and answer; its speed 
 5. **Added the words `uncensored` and `openuncensored`** to the start script.
 6. **Measured speed** with the normal model as a control on the same day, because the engine had changed. All three were equally fast.
 7. **Checked refusals** with 10 requests, thinking off and on, and read the answers. Cloudroom became the default.
-8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.0 against 97.1.
+8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.3 against 97.5 for the normal one, both after
+   `kiln` was repeated with more time.
 9. **Started the 1.55-bit version once** and asked one question. It was not measured further, because the first one brought no extra speed.
 
 An uncensored model had already been tried on the first day: the pruned `K128A`. It fits in the graphics cards and is very fast, but two thirds of

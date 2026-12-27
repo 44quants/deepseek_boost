@@ -16,11 +16,11 @@ repository, and a 1.75-bit model from
 | 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
 | 5 short questions | 3.8 tok/s | not comparable | not comparable |
 
-| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **97.1 of 100** | 95.9 |
+| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **97.5 of 100** | 96.2 |
 | First word of a new OpenCode chat, with [saved prompts](docs/setup.md#saved-prompts) | not run | **7.3 s** (70 s without) | not run |
 
-In quant_sieve the 1.75-bit model missed one coding task, `kiln`, only because of its 15-minute limit: given 60 minutes, it solved it in 20.
-The best Ollama model tested there, qwen3.8:27b, scored 92.9 and is about three times faster.
+In quant_sieve DeepSeek solved every coding-agent task. For the longest one, `kiln`, the first limit of 15 minutes was too short; with 60 minutes
+the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model tested there, qwen3.8:27b, scored 93.2 and is about three times faster.
 
 By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
 

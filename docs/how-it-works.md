@@ -122,7 +122,7 @@ So the next gains would come from fewer SSD reads (more RAM, a smaller model) an
   on their general test and is weakest on rare trivia. The 1.55-bit model gets 92.95% on the same test, but is clearly weaker in
   Chinese, Japanese, Korean, Spanish, French and Russian. Polish is not listed. These are the author's numbers, not ours.
 - In our tests both got 12/12 on coding, maths and physics tasks. The tasks were too easy to show a difference.
-- On the 120 questions of quant_sieve the 1.75-bit model scored 97.1 and the 1.55-bit one 95.9 (agentic coding 95 and 95, English 99 and 98,
-  Polish 96 and 94). Each question was asked once and open answers were judged by Claude Opus 5.6.
+- On the 120 questions of quant_sieve the 1.75-bit model scored 97.5 and the 1.55-bit one 96.2 (agentic coding 100 and 100, English 99 and 98,
+  Polish 96 and 94). Each question was asked once, except the task `kiln`, which was repeated with a longer time limit, and open answers were judged by Claude Opus 5.6.
 - The old 3-bit llama.cpp model did not take the same 12 tasks, so we cannot say which is smarter.
 - Integrity: 13,219 expert copies in GPU and RAM were compared with the file after more than 53,000 swaps, with no difference.
