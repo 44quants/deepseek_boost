@@ -2,14 +2,16 @@
 # serve-basalt.sh [extra basalt args]: the engine with the settings from config.sh, on 127.0.0.1:${PORT:-8091}.
 # The benchmarks use this one; for daily use start deepseek.sh, which also caps the GPU clocks and checks free RAM.
 # Basalt page-locks its expert RAM: the kernel cannot reclaim it. RAM_RESERVE stays free for the desktop.
+# EDITS=FILE loads replacement matrices from a small file (the uncensored versions), ALIAS=NAME is the name the server reports.
 # Stop with: systemctl --user stop deepseek-basalt.scope
 set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/config.sh"
 export PATH=$CUDA_HOME/bin:$PATH LD_LIBRARY_PATH=$CUDA_HOME/lib64
+if [ -n "${EDITS:-}" ]; then export BASALT_TENSOR_EDITS=$EDITS; fi
 exec systemd-run --user --scope --quiet --collect --unit=deepseek-basalt \
   -p ManagedOOMMemoryPressure=kill --same-dir -- \
   choom -n 800 -- nice -n "${NICE:-5}" "$BASALT/bin/basalt" serve "$MODEL" \
-  --host 127.0.0.1 --port "${PORT:-8091}" \
+  --host 127.0.0.1 --port "${PORT:-8091}" ${ALIAS:+--alias "$ALIAS"} \
   --gpu "$GPUS" --gpu-mode "${MODE:-peer}" \
   --kv fp8 --ple-io direct --max-context "${CTX:-32768}" \
   --ram-reserve-mib "$RAM_RESERVE" "${TUNED[@]}" "$@"

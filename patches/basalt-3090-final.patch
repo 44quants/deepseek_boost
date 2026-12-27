@@ -1272,10 +1272,87 @@ index f9f672bb6..46829b2b5 100644
  __device__ __forceinline__ uint32_t bfe16(uint32_t v, uint32_t pos) { return (v >> pos) & 0xffffu; }
  
 diff --git c/src/models/deepseek41/model.cpp w/src/models/deepseek41/model.cpp
-index a07e10de6..0aed2304a 100644
+index a07e10de6..cb2ceb381 100644
 --- c/src/models/deepseek41/model.cpp
 +++ w/src/models/deepseek41/model.cpp
-@@ -302,8 +302,8 @@ core::ExpertTierSpec DsModel::tier_spec(int card) const {
+@@ -37,6 +37,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include <map>
+ 
+ namespace basalt::models::deepseek41 {
+ 
+@@ -138,7 +139,43 @@ DsModel::~DsModel() {
+     if (experts_fd_ >= 0) platform::close_fd(experts_fd_);
+ }
+ 
++// BASALT_TENSOR_EDITS=FILE: a safetensors file with replacements of some dense tensors, each the raw bytes of the pack's own
++// type and size (dtype U8). A published weight edit then costs its own size on disk instead of a second whole pack.
++struct TensorEdits {
++    std::string path;
++    std::map<std::string, std::pair<uint64_t, uint64_t>> at;   ///< name -> offset in the file, bytes
++};
++
++static bool read_tensor_edits(TensorEdits& e, std::string& err) {
++    const char* p = std::getenv("BASALT_TENSOR_EDITS");
++    if (p == nullptr || *p == 0) return true;
++    e.path = p;
++    uint64_t size = 0, n = 0;
++    if (!platform::file_size(e.path, size) || size < 8) { err = "cannot read the tensor edits " + e.path; return false; }
++    if (!core::read_range_at(core::FileRange(e.path, 0, 8), 0, &n, 8, err)) return false;
++    if (n == 0 || n > (16u << 20) || n > size - 8) { err = e.path + ": not a safetensors file"; return false; }
++    std::vector<uint8_t> text((size_t) n);
++    core::Json head;
++    if (!core::read_range_at(core::FileRange(e.path, 8, n), 0, text.data(), n, err) ||
++        !core::parse_json((const char*) text.data(), text.size(), head, err)) return false;
++    for (const auto& [name, t] : head.members) {
++        if (name == "__metadata__") continue;
++        const core::Json* o = t.get("data_offsets");
++        if (o == nullptr || !o->is_array() || o->items.size() != 2 || o->items[0].u64() > o->items[1].u64() ||
++            o->items[1].u64() > size - 8 - n) {
++            err = e.path + ": bad offsets of " + name;
++            return false;
++        }
++        e.at[name] = {8 + n + o->items[0].u64(), o->items[1].u64() - o->items[0].u64()};
++    }
++    return true;
++}
++
+ bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
++    TensorEdits edits;
++    if (!read_tensor_edits(edits, err)) return false;
++    const int edits_file = edits.at.empty() ? -1 : plan.file(edits.path);
++    size_t edited = 0;
+     // dense tensors to the device; the token embedding and the Engram table stay in the file
+     uint64_t total = 0;
+     const int dense_file = plan.file_fd(embd_fd_);
+@@ -174,6 +211,15 @@ bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
+         core::LoadItem it;
+         it.file = dense_file;
+         it.off = t.offset;
++        if (const auto x = edits.at.find(name); x != edits.at.end()) {
++            if (x->second.second != t.bytes) {
++                err = edits.path + ": " + name + " has " + std::to_string(x->second.second) + " bytes, the pack's has " + std::to_string(t.bytes);
++                return false;
++            }
++            it.file = edits_file;
++            it.off = x->second.first;
++            ++edited;
++        }
+         it.bytes = t.bytes;
+         it.dev = d.ptr;
+         it.device = d.device;
+@@ -182,6 +228,8 @@ bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
+         total += d.bytes;
+         dev_.emplace(name, std::move(d));
+     }
++    if (edited != edits.at.size()) { err = edits.path + ": names tensors this pack does not have"; return false; }
++    if (edited > 0) basalt::log::info("basalt deepseek41", "tensor edits: %zu tensors from %s", edited, edits.path.c_str());
+     basalt::log::info("basalt deepseek41", "%zu dense tensors, %.2f GiB on the GPU", dev_.size(),
+                  (double) total / (1024.0 * 1024.0 * 1024.0));
+ 
+@@ -302,8 +350,8 @@ core::ExpertTierSpec DsModel::tier_spec(int card) const {
          s.profile_layer_lo = lo;
      }
      s.claims_per_row = kClaimsPerRow;

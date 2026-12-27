@@ -23,6 +23,8 @@ By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English p
 ```bash
 deepseek-fast-basalt start          # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
 deepseek-fast-basalt start small    # 1.55-bit model
+deepseek-fast-basalt start uncensored          # 1.75-bit, does not refuse requests; same speed
+deepseek-fast-basalt start small uncensored    # 1.55-bit, the same
 deepseek-fast-basalt status         # also: restart, log, help
 deepseek-fast-basalt stop
 ```
@@ -44,6 +46,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 |---|---|
 | [docs/setup.md](docs/setup.md) | From an empty disk to a running model, on this or another computer; OpenCode; problems and fixes |
 | [docs/how-it-works.md](docs/how-it-works.md) | Why it was slow, how Basalt works, what the patch changes, every setting |
+| [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how they run here after downloading 2-4 GB instead of a whole model |
 | [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
 | [docs/power-cuts.md](docs/power-cuts.md) | The two power cuts, the evidence, the clock cap, the power supply |
 

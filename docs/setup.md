@@ -31,6 +31,7 @@ export DEEPSEEK_ROOT=/path/on/fast/nvme CUDA_HOME=/usr/local/cuda
 scripts/setup.sh engine test     # clone, patch, build (3m43s here), then the number-format accuracy test
 scripts/setup.sh model           # 300 GB download, then the SHA-256 check
 scripts/setup.sh model-small     # optional: the 1.55-bit model, 287 GB
+scripts/setup.sh uncensored      # optional: the uncensored versions of the models above, 2.9 GB (docs/uncensored.md)
 ```
 
 `setup.sh` pins the exact engine commit and the exact model revisions, so a later upstream change cannot alter the result.

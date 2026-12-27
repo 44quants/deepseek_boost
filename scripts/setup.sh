@@ -4,6 +4,7 @@
 #   test          build and run the engine's accuracy test for the model's number format
 #   model         download and verify the 1.75-bit model (300 GB)
 #   model-small   download and verify the 1.55-bit model (287 GB)
+#   uncensored    fetch the replacement matrices of both uncensored versions (downloads 6 GB, keeps 2.9 GB; needs a model)
 #   verify        only re-check the SHA-256 of the models that are there
 # ARCH=86 is for RTX 30-series cards. STOCK=1 setup.sh engine builds the unpatched engine into engine-stock.
 set -euo pipefail
@@ -37,12 +38,13 @@ fetch() {   # repo revision sha file bytes
   [ "$free" -gt $((need + 10)) ] || { echo "only $free GB free on $DEEPSEEK_ROOT, need $need"; exit 1; }
   hf download "$1" "$(basename "$4")" --revision "$2" --local-dir "$(dirname "$4")"; check "$3" "$4"
 }
-[ $# -gt 0 ] || { sed -n '2,8p' "$0"; exit 1; }
+[ $# -gt 0 ] || { sed -n '2,9p' "$0"; exit 1; }
 for s in "$@"; do case $s in
   engine) engine ;;
   test) unit_test ;;
   model) fetch florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt 6b81219a3dbf5a4593e7514b4f1d121bd65fbe6d $S175 "$MODEL_175" 300093740257 ;;
   model-small) fetch florian862-art/DGX-Spark-DeepSeek-V4.1-1214-STQ-Exp 3032cfcb890ee5a1db6a1c15026e1d9c589b2d16 $S155 "$MODEL_155" 286504195291 ;;
+  uncensored) for k in openuncensored cloudroom; do "$BASALT/.venv/bin/python" "$D/fetch_uncensored.py" $k "$MODEL"; done ;;
   verify) if [ -f "$MODEL_175" ]; then check $S175 "$MODEL_175"; fi; if [ -f "$MODEL_155" ]; then check $S155 "$MODEL_155"; fi ;;
   *) echo "unknown step: $s"; exit 1 ;;
 esac; done

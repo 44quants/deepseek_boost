@@ -46,6 +46,7 @@ there is a second card in `peer` mode.
 | **PCIe copies.** RAM experts can be computed on the GPU through a small side buffer that pushes nothing else out. The original turns this off as soon as anything is on the SSD (upstream issue #4192) | `BASALT_SPILL_FETCH=1` | Less waiting for the CPU |
 | **Both cards adapt.** The most used expert that is not on a GPU changes places with the least used one on either card, through one spare RAM place: at most one swap per layer per step. The original keeps the second card fixed in this situation | same as the first | The largest gain; see below |
 | **Tuning.** How quickly old use is forgotten, and how much more an expert must be used to get in | `BASALT_HALF_LIFE=128`, `BASALT_ADMIT_MARGIN=1` | Small |
+| **Replacement matrices.** Takes single matrices from a small extra file; this is how the uncensored versions run ([uncensored.md](uncensored.md)) | `BASALT_TENSOR_EDITS=FILE` | None without the file |
 
 From upstream Basalt, taken into the same patch:
 
@@ -55,7 +56,7 @@ From upstream Basalt, taken into the same patch:
 | `567fcf8e0` | Faster CPU code for 2-8 tokens at once |
 | `468552bf6` | CPU code that decodes 16 values at a time instead of 8. It conflicted in one file, `stq_pair_avx2.cpp`, because the fork has no W18 format; it was merged by hand without W18 |
 
-None of this changes the model's numbers. It only changes where experts are kept and how they are read.
+Except for replacement matrices, none of this changes the model's numbers. It only changes where experts are kept and how they are read.
 
 ### Diagnostic switches
 

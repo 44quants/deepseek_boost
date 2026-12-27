@@ -2,10 +2,13 @@
 # deepseek-fast-basalt: control the fast local DeepSeek-V4.1-Flash (patched Basalt engine, 2x RTX 3090).
 #
 # Usage:
-#   deepseek-fast-basalt start          Start the 1.75-bit model (recommended; ready in about 35 s)
-#   deepseek-fast-basalt start small    Start the 1.55-bit model (a little faster, weaker in some languages and trivia)
+#   deepseek-fast-basalt start                     1.75-bit (recommended; ready in about 35 s)
+#   deepseek-fast-basalt start small               1.55-bit (a little faster, weaker in some languages and trivia)
+#   deepseek-fast-basalt start uncensored          1.75-bit, uncensored
+#   deepseek-fast-basalt start small uncensored    1.55-bit, uncensored
+#       "uncensored" is Cloudroom's version; write "openuncensored" for the other one (docs/uncensored.md)
 #   deepseek-fast-basalt stop           Stop it (frees the GPUs and RAM)
-#   deepseek-fast-basalt restart        Stop + start (also takes: small)
+#   deepseek-fast-basalt restart        Stop + start (takes the same words as start)
 #   deepseek-fast-basalt status         Model, health, GPU memory, RAM
 #   deepseek-fast-basalt log            Follow the server log, with the speed of every answer (Ctrl-C to quit)
 #   deepseek-fast-basalt uncap          Remove the GPU clock cap (for games); the next start sets it again
@@ -29,7 +32,17 @@ running() { systemctl --user is-active -q "$UNIT"; }
 health() { curl -s --max-time 3 "$URL/health" 2>/dev/null | grep -q '"loaded": *true'; }
 
 cmd_start() {
-  case "${1:-}" in "") ;; small) export MODEL=$MODEL_155 ;; *) echo "unknown model: $1 (only: small)"; return 1 ;; esac
+  local a edits=
+  for a in "$@"; do case $a in
+    small) export MODEL=$MODEL_155 ;;
+    uncensored) edits=cloudroom ;;
+    openuncensored) edits=openuncensored ;;
+    *) echo "unknown model: $a (known: small, uncensored, or both)"; return 1 ;;
+  esac; done
+  if [ -n "$edits" ]; then
+    export EDITS=$UNCENSORED/$edits.safetensors ALIAS; ALIAS=$(basename "$MODEL" .basalt)-$edits
+    [ -f "$EDITS" ] || { echo "No file $EDITS. Run: $D/setup.sh uncensored"; return 1; }
+  fi
   if running; then echo "already running"; cmd_status; return 0; fi
   [ -x "$BASALT/bin/basalt" ] || { echo "No engine in $BASALT. Run: $D/setup.sh engine"; return 1; }
   [ -f "$MODEL" ] || { echo "No model at $MODEL. Run: $D/setup.sh model (or model-small)"; return 1; }
@@ -49,7 +62,7 @@ cmd_start() {
     cat /proc/sys/kernel/random/boot_id > "$CAP"
   fi
   setsid -f "$D/serve-basalt.sh" > "$LOG" 2>&1 < /dev/null
-  echo "starting $(basename "$MODEL" .basalt), about 35 s"
+  echo "starting ${ALIAS:-$(basename "$MODEL" .basalt)}, about 35 s"
   for i in $(seq 1 90); do
     sleep 2
     if health; then echo "serving on $URL"; return 0; fi
@@ -75,13 +88,13 @@ cmd_status() {
 }
 
 case "${1:-help}" in
-  start) cmd_start "${2:-}" ;;
+  start) cmd_start "${@:2}" ;;
   stop) cmd_stop ;;
   uncap) running && { echo "The model is running. Stop it first."; exit 1; }
     sudo nvidia-smi -rgc && rm -f "$CAP" ;;
-  restart) cmd_stop && cmd_start "${2:-}" ;;
+  restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

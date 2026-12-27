@@ -153,6 +153,12 @@ this test.
 The model found the planted fact in both long prompts. The whole OpenCode task took 97 seconds and was solved correctly.
 Contexts above about 31,000 tokens were not tested.
 
+### The uncensored versions (2026-12-27)
+
+Two published uncensored versions run as our model plus a small file with replacement matrices. They are as fast as the normal model,
+and refused none of 10 borderline requests (the normal model: 2 without and 1 with thinking). The method and the numbers are in
+[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.0, the normal one 97.1.
+
 ## 6. Mistakes, so nobody repeats them
 
 | What happened | Lesson |

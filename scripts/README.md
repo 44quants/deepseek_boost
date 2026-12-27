@@ -6,10 +6,11 @@
 
 | Script | Use |
 |---|---|
-| `deepseek.sh start [small]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
-| `setup.sh STEP...` | Installs everything: `engine`, `test`, `model`, `model-small`, `verify` |
+| `deepseek.sh start [small] [uncensored]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
+| `setup.sh STEP...` | Installs everything: `engine`, `test`, `model`, `model-small`, `uncensored`, `verify` |
+| `fetch_uncensored.py` | Used by `setup.sh uncensored`: fetches only the changed matrices of the uncensored versions ([docs/uncensored.md](../docs/uncensored.md)) |
 | `config.sh` | Paths and engine settings. Not run directly |
-| `serve-basalt.sh [engine options]` | Starts only the engine, on port 8091, without the clock cap. The other scripts use it |
+| `serve-basalt.sh [engine options]` | Starts only the engine, on port 8091, without the clock cap. The other scripts use it. `EDITS=FILE` loads replacement matrices |
 
 To put it in the PATH on another computer: `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 
@@ -34,6 +35,7 @@ These need a server that is already running:
 | `bench_hard.py URL LABEL [--think] [--max N]` | The tasks behind `hard.sh`; model-written code runs in a sandbox (needs `bubblewrap`) |
 | `bench_api.py URL LABEL [--think] [--max N] [--only code,math,...]` | The 7 short checks behind `sweep.sh`; works with any OpenAI-compatible server |
 | `trace_prompts.py URL DUMP OUT.json [max_tokens]` | The 16 prompts behind `varied.sh`; also records expert lookups for `tools/cache-sim` |
+| `refusals.py URL LABEL [--think]` | 10 harmless requests that careful models tend to refuse |
 | `longctx.py URL FILE CHARS` | Long-prompt test: hides a fact in a source file, asks for it, then asks a follow-up question |
 
 ## Power diagnostics
