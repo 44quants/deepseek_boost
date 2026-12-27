@@ -14,7 +14,8 @@
 #   deepseek-fast-basalt uncap          Remove the GPU clock cap (for games); the next start sets it again
 #   deepseek-fast-basalt help           This text
 #
-# Options, set before the command: CTX=65536 (context length), RAM_GIB=45 (RAM the model may lock), PORT=8080
+# Options, set before the command: CTX=65536 (context length), RAM_GIB=45 (RAM the model may lock), PORT=8080,
+#   PROMPT_CACHE_GIB=8 (disk space for prompts already read; 0 = off)
 # Example: RAM_GIB=40 deepseek-fast-basalt start
 #
 # The first start after a boot asks for the sudo password: it caps the GPU clocks, because the PC lost power twice under this
@@ -22,7 +23,7 @@
 # API: http://127.0.0.1:8080/v1   Docs: README.md and docs/ in the deepseek_boost repository
 set -uo pipefail
 D=$(dirname "$(readlink -f "$0")"); . "$D/config.sh"
-ME=$(basename "$0"); export PORT=${PORT:-8080} CTX=${CTX:-65536} RAM_GIB
+ME=$(basename "$0"); export PORT=${PORT:-8080} CTX=${CTX:-65536} RAM_GIB PROMPT_CACHE_GIB=${PROMPT_CACHE_GIB:-8}
 URL=http://127.0.0.1:$PORT; UNIT=deepseek-basalt.scope; LOG=$LOGS/server.log
 
 CAP=$LOGS/clock-cap.boot
@@ -49,7 +50,10 @@ cmd_start() {
   if ss -ltn | grep -q ":$PORT "; then
     echo "Port $PORT is used by another program. If it is the slow server, stop it with: deepseek-slow-llama stop"; return 1
   fi
-  local free; free=$(awk '/MemAvailable/{printf "%d", $2/1048576}' /proc/meminfo)
+  local free; for _ in $(seq 1 20); do      # right after a stop, the RAM takes a moment to come back
+    free=$(awk '/MemAvailable/{printf "%d", $2/1048576}' /proc/meminfo)
+    [ "$free" -lt $((RAM_GIB + 6)) ] || break; sleep 0.5
+  done
   if [ "$free" -lt $((RAM_GIB + 6)) ]; then
     echo "Only $free GiB of RAM is available; need $((RAM_GIB + 6)). Close some programs or start with RAM_GIB=$((free > 12 ? free - 6 : 6))."; return 1
   fi
@@ -71,7 +75,17 @@ cmd_start() {
   echo "still loading after 3 minutes? check: $ME log"; return 1
 }
 
+# Asks only the server to stop: it lets the engine save its prompts first. systemctl alone would end both at once.
+ask_to_stop() {
+  local cg pid; cg=/sys/fs/cgroup$(systemctl --user show -P ControlGroup "$UNIT")
+  for pid in $(cat "$cg/cgroup.procs" 2>/dev/null); do
+    grep -qx "$(awk '/^PPid/{print $2}' "/proc/$pid/status" 2>/dev/null)" "$cg/cgroup.procs" || kill "$pid" 2>/dev/null
+  done
+  for _ in $(seq 1 60); do running || return 0; sleep 0.5; done
+}
+
 cmd_stop() {
+  if running; then ask_to_stop; fi
   systemctl --user stop "$UNIT" 2>/dev/null
   for _ in $(seq 1 20); do running || { echo "stopped"; return 0; }; sleep 1; done
   echo "still stopping..."; return 1
@@ -95,6 +109,6 @@ case "${1:-help}" in
   restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

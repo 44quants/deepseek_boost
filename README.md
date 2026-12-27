@@ -37,8 +37,9 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 - The first start after a boot asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
   cap. See [docs/power-cuts.md](docs/power-cuts.md).
 - It needs about 51 GB of free RAM and nearly fills both cards, so stop other GPU programs (Ollama models) first.
-- In OpenCode choose `deepseek-local/deepseek-v41-flash`. The first message takes about a minute, because OpenCode sends
-  about 11,000 tokens of instructions; later messages start within 1-5 seconds.
+- In OpenCode choose `deepseek-local/deepseek-v41-flash`. OpenCode sends about 11,000 tokens of instructions with
+  every new chat. The first chat of the day in a folder takes about a minute to answer; after that a new chat starts answering in
+  about 7 seconds, also after a restart ([saved prompts](docs/setup.md#saved-prompts)). Later messages take 1-5 seconds.
 
 ## Documentation
 

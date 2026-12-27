@@ -10,7 +10,7 @@
 | `setup.sh STEP...` | Installs everything: `engine`, `test`, `model`, `model-small`, `uncensored`, `verify` |
 | `fetch_uncensored.py` | Used by `setup.sh uncensored`: fetches only the changed matrices of the uncensored versions ([docs/uncensored.md](../docs/uncensored.md)) |
 | `config.sh` | Paths and engine settings. Not run directly |
-| `serve-basalt.sh [engine options]` | Starts only the engine, on port 8091, without the clock cap. The other scripts use it. `EDITS=FILE` loads replacement matrices |
+| `serve-basalt.sh [engine options]` | Starts only the engine, on port 8091, without the clock cap. The other scripts use it. `EDITS=FILE` loads replacement matrices, `PROMPT_CACHE_GIB=N` saves prompts on disk |
 
 To put it in the PATH on another computer: `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 

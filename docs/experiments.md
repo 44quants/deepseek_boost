@@ -149,6 +149,7 @@ this test.
 | 30,954-token source files, 64k context | 71 s | 24.0 tok/s |
 | Follow-up question | 1.0 s | 29.0 tok/s |
 | OpenCode: fix two bugs, write and run tests | about 60 s for the first message, then 1-5 s | 20-33 tok/s |
+| OpenCode: new chat after a restart, with [saved prompts](setup.md#saved-prompts) | 7.3 s | 21-35 tok/s |
 
 The model found the planted fact in both long prompts. The whole OpenCode task took 97 seconds and was solved correctly.
 Contexts above about 31,000 tokens were not tested.

@@ -115,6 +115,32 @@ package" error for custom providers.
 Any program that speaks the OpenAI API works the same way: base URL `http://127.0.0.1:8080/v1`, any key. To turn thinking off,
 send `"chat_template_kwargs": {"enable_thinking": false}`.
 
+### Saved prompts
+
+`deepseek.sh` keeps prompts the model has already read in `$DEEPSEEK_ROOT/conversations`, so they are not read again, even after a
+restart. This is Basalt's own disk cache, which is off by default. Time to the first word of a new OpenCode chat, each measured once
+right after a fresh start (2026-12-27):
+
+| Situation | First word after |
+|---|---|
+| Nothing saved | 70 s: 24 s for OpenCode's hidden "make a title" request, which goes first, then 45 s for its instructions |
+| Same folder and day, another question | **7.3 s** |
+| The same, but only prompts over 8,192 tokens saved (Basalt's default) | 20.5 s |
+| The same, without the title request | 1.7 s |
+| Another folder | 70 s, measured with Basalt's default; the title part should now be faster there too |
+
+- OpenCode's instructions contain the date and the folder. The engine can only continue from the end of the instructions, so another
+  folder or a new day means reading them once more.
+- One saved chat takes about 20 MB. The limit is 8 GB (`PROMPT_CACHE_GIB`); the oldest leave first. Each model has its own.
+- **The text of your chats is in these files.** To delete them, stop the server and empty the folder. `PROMPT_CACHE_GIB=0` turns saving off.
+- Prompts are written when the server stops, so use `deepseek.sh stop`. `systemctl --user stop` ends the engine before it can save.
+- To drop the title request, add `"agent": {"title": {"disable": true}}` to `opencode.json`. Chats then have no automatic titles, with
+  any model.
+- The benchmarks (`varied.sh`, `hard.sh`) do not use saved prompts.
+
+The model's start (about 32 s) cannot get much faster: it reads 75 GB, and this motherboard limits each SSD to about 3.5 GB/s. The
+CUDA cache that fixed slow Ollama loads does not help here, because the engine is compiled for the RTX 3090 in advance.
+
 The server listens only on this computer. The old llama.cpp server uses the same port, so only one of them can run.
 
 ## 5. Settings
@@ -128,6 +154,7 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `GPUS` | `1,0` | Main card first. Here card 0 also draws the desktop, so card 1 is the main one |
 | `RAM_GIB` | `45` | RAM the model locks. Lower is slower, because more is read from the SSD |
 | `CTX` | `65536` | Context length for `deepseek.sh` (benchmarks use 32768) |
+| `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
 | `PORT` | `8080` | `8091` for the benchmarks |
 | `STOCK=1` | off | The unpatched engine with its default settings, from `engine-stock`. Build it first: `STOCK=1 scripts/setup.sh engine` |
