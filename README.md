@@ -32,7 +32,7 @@ It runs in the background, so the terminal can be closed. The command is a link 
 The old llama.cpp server on this computer has the same commands under the name `deepseek-slow-llama` (it was called `deepseek`
 before 2026-12-27; it is not part of this repository). Both use port 8080, so only one can run.
 
-- It asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
+- The first start after a boot asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
   cap. See [docs/power-cuts.md](docs/power-cuts.md).
 - It needs about 51 GB of free RAM and nearly fills both cards, so stop other GPU programs (Ollama models) first.
 - In OpenCode choose `deepseek-local/deepseek-v41-flash`. The first message takes about a minute, because OpenCode sends

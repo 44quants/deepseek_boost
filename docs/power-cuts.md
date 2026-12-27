@@ -1,10 +1,12 @@
 # The power cuts
 
-**Rule: never run this model without the GPU clock cap.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it every time.
+**Rule: never run this model without the GPU clock cap.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it at the first start after a boot.
+Later starts need no password: the script remembers in which boot it set the cap. Remove the cap only with `deepseek-fast-basalt uncap`,
+otherwise the script does not know that it is gone. Started without a terminal and with no cap set, it refuses to start.
 
 ```bash
 sudo nvidia-smi -lgc 210,1400     # cap both cards at 1400 MHz; gone after a reboot
-sudo nvidia-smi -rgc              # remove the cap
+deepseek-fast-basalt uncap        # remove the cap (runs: sudo nvidia-smi -rgc)
 ```
 
 The benchmark scripts do **not** set the cap. After a reboot, run the first command before any benchmark.
