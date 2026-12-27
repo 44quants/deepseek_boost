@@ -46,11 +46,46 @@ the voltage and the spikes. Other causes are still possible: ageing of the suppl
 cards uses. The cards also run with [gpu-unlock](https://github.com/Zagitta/gpu-unlock), which lets them do FP16/BF16 matrix maths
 at full speed. It was active during both cuts and may make the spikes higher; this was not tested.
 
-## What should still be done
+## To do: join the power supply's rails
 
-1. **Join the four rails into one** with the supply's "overclocking key" (a switch or jumper), with the PC off and unplugged.
-2. **Use two separate cables per 3090**, not one cable with two plugs.
-3. Then test without the cap, with saved work and `scripts/powerlog.sh FILE.csv` running.
+**Status: not done yet.** This may let the cards run without the clock cap. It is not certain, because the cause is not proven.
+
+The Dark Power Pro 11 came with an "overclocking key" that
+[joins its four 12 V rails into one](https://techpowerup.com/review/be-quiet-dark-power-pro-11-1000w/2.html). There are two parts, and one is enough:
+a **switch** to mount at the back of the case, or a small **jumper wire** that joins the rails permanently. Both go into the connector marked
+"Overclocking Key" on the power supply. If the part is lost, ask be quiet! for one; do not bridge the contacts yourself.
+
+### 1. Hardware
+
+- [ ] Finish running tests, shut the PC down, switch the power supply off at the back and unplug it.
+- [ ] Plug in the jumper or the switch. be quiet! says to change this [only while the power supply is off](https://manualmachine.com/bequietl/darkpowerpro11850watx24/7653061-user-manual).
+- [ ] Give **each 3090 its own separate cables** from the power supply, one per 8-pin plug where possible, not one cable with two plugs. This matters
+      more with joined rails: the supply then no longer limits each group of cables separately.
+- [ ] Check that every plug is fully in, also on the riser of the second card.
+- [ ] Power on. With the switch, make sure it is set to one rail.
+
+### 2. Test in small steps
+
+The PC may still switch off, so save your work and close everything first. Do not use `deepseek-fast-basalt start` for these tests, because it sets the
+cap to 1400 again. `varied.sh` starts its own server and does not touch the clocks. It takes about 4 minutes and saves the power readings.
+
+```bash
+cd /path/to/deepseek_boost
+sudo nvidia-smi -lgc 210,1400 && scripts/varied.sh psu-1400      # the control: must behave as before
+sudo nvidia-smi -lgc 210,1600 && scripts/varied.sh psu-1600
+sudo nvidia-smi -lgc 210,1800 && scripts/varied.sh psu-1800
+sudo nvidia-smi -rgc          && scripts/varied.sh psu-nocap     # no cap at all
+```
+
+- [ ] Compare the speeds. The model often waits for the CPU and the SSD, so the gain may be small. If it is, keep the cap: less heat, noise and risk.
+- [ ] If no cap is clearly faster, repeat the last line for at least an hour in total. The first cuts did not come at once, so one good run proves
+      nothing.
+- [ ] Afterwards set the cap again with `sudo nvidia-smi -lgc 210,1400`, until the hour without a cap has passed.
+
+**If it switches off again:** the last seconds are in `$DEEPSEEK_ROOT/logs/power-psu-*.csv`. Go back to 1400 MHz, which has held so far, and suspect
+the cables, the riser or the supply's age.
+
+**If it holds:** write the result here, and use `SKIP_CLOCK_CAP=1` or change the cap in `scripts/deepseek.sh`.
 
 `scripts/isolate-load.sh cpu|gpu0|gpu1` loads one part at a time, to find which one triggers a cut. It has never been run, and
 the CPU part needs `stress-ng`.

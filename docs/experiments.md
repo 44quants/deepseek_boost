@@ -191,7 +191,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 ## 7. Not done, ideas for later
 
 - **128 GB of RAM** would remove the SSD from the loop. This is probably the largest gain available.
-- Join the power supply's rails, then test without the clock cap ([power-cuts.md](power-cuts.md)). The cap's cost was not measured.
+- Join the power supply's rails, then test without the clock cap: [checklist](power-cuts.md#to-do-join-the-power-supplys-rails). The cap's cost was not measured.
 - Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.
 - Give the 12 hard tasks to the old 3-bit model, and find harder tasks that separate the 1.75-bit and 1.55-bit models.
