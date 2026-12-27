@@ -53,7 +53,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 |---|---|
 | [docs/setup.md](docs/setup.md) | From an empty disk to a running model, on this or another computer; OpenCode; problems and fixes |
 | [docs/how-it-works.md](docs/how-it-works.md) | Why it was slow, how Basalt works, what the patch changes, every setting |
-| [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how they run here after downloading 2-4 GB instead of a whole model |
+| [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how to install and switch them, how they run here without downloading a whole model, what we did and measured, how to add another |
 | [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
 | [docs/power-cuts.md](docs/power-cuts.md) | The two power cuts, the evidence, the clock cap, the power supply |
 

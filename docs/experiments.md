@@ -185,6 +185,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 | The first patch version did nothing, and only the start log showed it | Check in the log that a change is active before measuring it |
 | Speeds from repeated prompts looked like success | Use fresh prompts |
 | The first test of saved prompts asked the same question twice, which is easier than real use | Test with another question |
+| Saved prompts were first kept in one folder for all versions. The uncensored ones would have loaded notes made by the normal model; found by reading the engine's code before it happened | Ask what a cache uses to recognise its data |
 | `restart` could fail with "Only 4 GiB of RAM is available", because the old engine's RAM comes back a moment later | `start` now waits up to 10 s for it |
 
 ## 7. Not done, ideas for later

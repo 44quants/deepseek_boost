@@ -3,15 +3,31 @@
 People publish versions of DeepSeek-V4.1-Flash that no longer refuse requests. This page explains how two of them run on Basalt
 with our fast experts, after downloading 2-4 GB each instead of a whole model (116-510 GB).
 
-```bash
-scripts/setup.sh uncensored                       # once: fetches the small files (needs an installed model)
-deepseek-fast-basalt start uncensored             # 1.75-bit
-deepseek-fast-basalt start small uncensored       # 1.55-bit
-deepseek-fast-basalt restart                      # back to the normal model
-```
+## How to, step by step
 
-`uncensored` is Cloudroom's version. Write `openuncensored` instead for the other one. OpenCode needs no change: its entry works
-with whichever version is running.
+1. **Install the normal setup first** ([setup.md](setup.md), steps `engine` and `model` or `model-small`). The uncensored versions use its engine
+   and its model file.
+2. **Fetch the small files**, once. This downloads about 6 GB, checks it against your model and keeps 2.9 GB. It took under two minutes here.
+
+   ```bash
+   scripts/setup.sh uncensored
+   ```
+
+3. **Start the version you want.** Stop a running one first; `restart` takes the same words.
+
+   | Command | Model |
+   |---|---|
+   | `deepseek-fast-basalt start` | 1.75-bit, normal |
+   | `deepseek-fast-basalt start uncensored` | 1.75-bit, uncensored by Cloudroom |
+   | `deepseek-fast-basalt start openuncensored` | 1.75-bit, uncensored by OpenUncensored |
+   | `deepseek-fast-basalt start small uncensored` | 1.55-bit, uncensored by Cloudroom (`small openuncensored` works too) |
+
+4. **Check which one runs:** `deepseek-fast-basalt status` shows a model name that ends in `-cloudroom` or `-openuncensored`. A normal model has no
+   such ending.
+5. **Use it as before**: same address, same OpenCode entry. Saved prompts are kept apart: each uncensored version has its own folder,
+   `$DEEPSEEK_ROOT/conversations-cloudroom` or `-openuncensored`.
+
+To remove them, delete `$DEEPSEEK_ROOT/models/uncensored/` and those folders. The normal models are not affected.
 
 ## The idea
 
@@ -113,6 +129,53 @@ Each question was asked once, so differences this small are chance. The speeds a
 answers; the table under Speed used the same prompts.
 
 The 1.55-bit uncensored version was only checked to start and answer; its speed and quality were not measured, because the 1.75-bit one brought no speed gain.
+
+## What we did, in order (2026-12-27)
+
+1. **Read both model pages** and listed the matrices each edit changes. OpenUncensored publishes that list (`bake_report.json`); for Cloudroom it
+   follows from its description, layers 14-39. No experts were on either list, which made everything else possible.
+2. **Compared our file with DeepSeek's release.** The small matrices were identical byte for byte, so the 1.75-bit file is compressed only in its
+   experts, and an edit made for the original fits exactly.
+3. **Wrote `fetch_uncensored.py`**, which downloads only those matrices by byte range, converts them and checks every value.
+4. **Added replacement matrices to the engine** (`BASALT_TENSOR_EDITS`), rebuilt it, and added the change to `patches/basalt-3090-final.patch`.
+5. **Added the words `uncensored` and `openuncensored`** to the start script.
+6. **Measured speed** with the normal model as a control on the same day, because the engine had changed. All three were equally fast.
+7. **Checked refusals** with 10 requests, thinking off and on, and read the answers. Cloudroom became the default.
+8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.0 against 97.1.
+9. **Started the 1.55-bit version once** and asked one question. It was not measured further, because the first one brought no extra speed.
+
+An uncensored model had already been tried on the first day: the pruned `K128A`. It fits in the graphics cards and is very fast, but two thirds of
+its experts are missing and its answers were broken ([experiments.md](experiments.md)). The two versions here keep all experts.
+
+### Repeat the measurements
+
+Set the clock cap first ([power-cuts.md](power-cuts.md)). The results go to `results/`.
+
+```bash
+. scripts/config.sh                                      # sets DEEPSEEK_ROOT
+scripts/varied.sh normal                                 # speed of the normal model, the control
+EDITS=$DEEPSEEK_ROOT/models/uncensored/cloudroom.safetensors scripts/varied.sh cloudroom
+
+deepseek-fast-basalt start uncensored                    # refusals need a running server
+scripts/refusals.py http://127.0.0.1:8080 cloudroom
+scripts/refusals.py http://127.0.0.1:8080 cloudroom-think --think
+```
+
+In quant_sieve each version is one `[[servers]]` entry, with `start = "deepseek-fast-basalt start uncensored"` and the `model` name that `status`
+shows.
+
+## Adding another uncensored version
+
+This has not been done for a third version; it follows from how the script and the engine work.
+
+1. **It must be made from DeepSeek-V4.1-Flash-1214**, and the edit must leave the experts alone. If experts were changed, this way does not work:
+   ours are compressed, so the whole model would have to be converted again.
+2. **Find the changed matrices**, from the model page or by comparing the files.
+3. **Write a function in `scripts/fetch_uncensored.py`** that yields `(name, data)` for each of them, and add it to `kinds`. Names are the engine's, for example
+   `blk.14.attn_output_b.weight`. If the files are laid out like DeepSeek's own release, start from `openuncensored()`; for a BF16 GGUF, from `cloudroom()`.
+   Keep a check that compares an original matrix with ours.
+4. **Add its name** to the `uncensored)` step in `scripts/setup.sh` and to the list of words in `cmd_start` in `scripts/deepseek.sh`.
+5. **Test it:** the engine log must show the `tensor edits` line with the right number of matrices. Then run the measurements above.
 
 ## Limits
 

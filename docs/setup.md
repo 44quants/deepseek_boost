@@ -117,7 +117,7 @@ send `"chat_template_kwargs": {"enable_thinking": false}`.
 
 ### Saved prompts
 
-`deepseek.sh` keeps prompts the model has already read in `$DEEPSEEK_ROOT/conversations`, so they are not read again, even after a
+`deepseek.sh` keeps prompts the model has already read in `$DEEPSEEK_ROOT/conversations*`, so they are not read again, even after a
 restart. This is Basalt's own disk cache, which is off by default. Time to the first word of a new OpenCode chat, each measured once
 right after a fresh start (2026-12-27):
 
@@ -131,8 +131,9 @@ right after a fresh start (2026-12-27):
 
 - OpenCode's instructions contain the date and the folder. The engine can only continue from the end of the instructions, so another
   folder or a new day means reading them once more.
-- One saved chat takes about 20 MB. The limit is 8 GB (`PROMPT_CACHE_GIB`); the oldest leave first. Each model has its own.
-- **The text of your chats is in these files.** To delete them, stop the server and empty the folder. `PROMPT_CACHE_GIB=0` turns saving off.
+- One saved chat takes about 20 MB. The limit is 8 GB per folder (`PROMPT_CACHE_GIB`); the oldest leave first. The normal models share one folder;
+  each uncensored version has its own.
+- **The text of your chats is in these files.** To delete them, stop the server and delete those folders. `PROMPT_CACHE_GIB=0` turns saving off.
 - Prompts are written when the server stops, so use `deepseek.sh stop`. `systemctl --user stop` ends the engine before it can save.
 - To drop the title request, add `"agent": {"title": {"disable": true}}` to `opencode.json`. Chats then have no automatic titles, with
   any model.

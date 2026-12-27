@@ -10,7 +10,9 @@ export PATH=$CUDA_HOME/bin:$PATH LD_LIBRARY_PATH=$CUDA_HOME/lib64
 if [ -n "${EDITS:-}" ]; then export BASALT_TENSOR_EDITS=$EDITS; fi
 SAVED=()                            # PROMPT_CACHE_GIB=N keeps prompts on disk, so they are read only once (docs/setup.md)
 if [ "${PROMPT_CACHE_GIB:-0}" -gt 0 ]; then
-  SAVED=(--conversation-cache-dir "$DEEPSEEK_ROOT/conversations" --conversation-cache-disk-mib $((PROMPT_CACHE_GIB * 1024))
+  # the engine tells saved prompts apart by the model file and does not know about EDITS, so those get their own folder
+  KEPT=$DEEPSEEK_ROOT/conversations${EDITS:+-$(basename "$EDITS" .safetensors)}
+  SAVED=(--conversation-cache-dir "$KEPT" --conversation-cache-disk-mib $((PROMPT_CACHE_GIB * 1024))
          --conversation-cache-disk-min-tokens 256 --prompt-cache-root 256)
 fi
 exec systemd-run --user --scope --quiet --collect --unit=deepseek-basalt \

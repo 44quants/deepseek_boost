@@ -95,7 +95,8 @@ beginning always gives the same notes. Basalt can write them to disk and load th
 - **It is written when the engine closes properly.** `deepseek.sh stop` therefore asks only the Python server to stop (the process whose parent is
   outside the systemd unit). The server tells the engine to finish, which saves first, in about 40 ms. `systemctl stop` signals both at once,
   and nothing is saved.
-- **Each model has its own files**, because the notes of one model mean nothing to another.
+- **Each model has its own files**, because the notes of one model are wrong for another. The engine recognises a model by its `.basalt` file and
+  does not look at `BASALT_TENSOR_EDITS`. The uncensored versions use the same file, so `serve-basalt.sh` gives each of them its own folder.
 
 What is left of the 7.3 s: about 3 s to read the end of the title request, 4 s to write the title, and under 1 s for the question. How it was
 measured and what to do about it: [setup.md](setup.md#saved-prompts).
