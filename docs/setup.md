@@ -157,6 +157,8 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
 | `PORT` | `8080` | `8091` for the benchmarks |
+| `JOBS` | all cores | Parallel jobs when building the engine; fewer need less RAM |
+| `NICE` | `5` | Priority of the server; higher gives way more to other programs |
 | `STOCK=1` | off | The unpatched engine with its default settings, from `engine-stock`. Build it first: `STOCK=1 scripts/setup.sh engine` |
 | `SKIP_CLOCK_CAP=1` | off | Only if the cap is already set since the last boot, or on a PC with no power problem |
 

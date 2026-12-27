@@ -7,7 +7,7 @@ It uses [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), an open-sourc
 repository, and a 1.75-bit model from
 [florian862-art](https://huggingface.co/florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt).
 
-## Results (2026-12-26)
+## Results (2026-12-26 and 27)
 
 | Test | llama.cpp, 3-bit | **1.75-bit (default)** | 1.55-bit (`small`) |
 |---|---|---|---|
@@ -15,6 +15,12 @@ repository, and a 1.75-bit model from
 | The same with thinking on | not run | **37.6 tok/s, 12/12 correct** | not run |
 | 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
 | 5 short questions | 3.8 tok/s | not comparable | not comparable |
+
+| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **97.1 of 100** | 95.9 |
+| First word of a new OpenCode chat, with [saved prompts](docs/setup.md#saved-prompts) | not run | **7.3 s** (70 s without) | not run |
+
+In quant_sieve the 1.75-bit model missed one coding task, `kiln`, only because of its 15-minute limit: given 60 minutes, it solved it in 20.
+The best Ollama model tested there, qwen3.8:27b, scored 92.9 and is about three times faster.
 
 By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
 

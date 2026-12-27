@@ -77,9 +77,28 @@ Except for replacement matrices, none of this changes the model's numbers. It on
 | `--ram-reserve-mib 2048` | RAM left alone for the rest of the system |
 | `--pool-workers 12` | CPU threads for experts |
 | `--peer-reserve-mib 300` | Free memory kept on the second card |
+| `--conversation-cache-dir`, `--conversation-cache-disk-mib 8192` | Saved prompts, see below. Only with `deepseek.sh` |
+| `--conversation-cache-disk-min-tokens 256`, `--prompt-cache-root 256` | Saves short prompts too; the defaults are 8,192 and 2,048 tokens |
 
 `serve-basalt.sh` also runs the server in its own systemd unit with a lower priority and marks it as the first program to stop
 if memory runs out. Unlike llama.cpp's file cache, Basalt's RAM is locked: the system cannot take it back while the model runs.
+
+## Saved prompts
+
+Reading a prompt fills the model's conversation memory: its notes about every token so far. Those notes depend only on the text, so the same
+beginning always gives the same notes. Basalt can write them to disk and load them back, but does not do so by default.
+
+- **It is small and fast.** 11,269 tokens take about 20 MB and were loaded in 8 milliseconds. Reading them takes about 45 s.
+- **It works from checkpoints.** The engine saves the state at the end of the system prompt and of the last turns. A new prompt must be the same up
+  to a checkpoint. OpenCode puts the date and the folder near the end of its system prompt, so one changed word there means reading everything
+  again, although about 98% of the text is the same.
+- **It is written when the engine closes properly.** `deepseek.sh stop` therefore asks only the Python server to stop (the process whose parent is
+  outside the systemd unit). The server tells the engine to finish, which saves first, in about 40 ms. `systemctl stop` signals both at once,
+  and nothing is saved.
+- **Each model has its own files**, because the notes of one model mean nothing to another.
+
+What is left of the 7.3 s: about 3 s to read the end of the title request, 4 s to write the title, and under 1 s for the question. How it was
+measured and what to do about it: [setup.md](setup.md#saved-prompts).
 
 ## Where the time goes now
 
@@ -102,5 +121,7 @@ So the next gains would come from fewer SSD reads (more RAM, a smaller model) an
   on their general test and is weakest on rare trivia. The 1.55-bit model gets 92.95% on the same test, but is clearly weaker in
   Chinese, Japanese, Korean, Spanish, French and Russian. Polish is not listed. These are the author's numbers, not ours.
 - In our tests both got 12/12 on coding, maths and physics tasks. The tasks were too easy to show a difference.
+- On the 120 questions of quant_sieve the 1.75-bit model scored 97.1 and the 1.55-bit one 95.9 (agentic coding 95 and 95, English 99 and 98,
+  Polish 96 and 94). Each question was asked once and open answers were judged by Claude Opus 5.6.
 - The old 3-bit llama.cpp model did not take the same 12 tasks, so we cannot say which is smarter.
 - Integrity: 13,219 expert copies in GPU and RAM were compared with the file after more than 53,000 swaps, with no difference.

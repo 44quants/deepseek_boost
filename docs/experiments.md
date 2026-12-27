@@ -1,6 +1,6 @@
 # What was tried
 
-All of this was done on 2026-12-26 on the computer described in [setup.md](setup.md). "Decode" is the speed of writing the
+All of this was done on 2026-12-26 and 27 on the computer described in [setup.md](setup.md). "Decode" is the speed of writing the
 answer, without reading the prompt.
 
 ## Summary
@@ -152,7 +152,21 @@ this test.
 | OpenCode: new chat after a restart, with [saved prompts](setup.md#saved-prompts) | 7.3 s | 21-35 tok/s |
 
 The model found the planted fact in both long prompts. The whole OpenCode task took 97 seconds and was solved correctly.
-Contexts above about 31,000 tokens were not tested.
+Longer contexts were not tested this way; during the
+agent tests of quant_sieve one conversation reached 48,355 tokens without an error.
+
+### A faster first answer (2026-12-27)
+
+A new OpenCode chat took 70 s to its first word. What was tried, in this order (`results/logs/first-word-opencode.txt`):
+
+| Idea | Result |
+|---|---|
+| A CUDA cache folder, which had fixed slow Ollama loads | No use here: the engine is compiled for the RTX 3090, so nothing is compiled at start |
+| Loading the model faster | No room: 75 GB in 28 s is close to the 3.5 GB/s this motherboard's PCIe 3.0 slots give an SSD |
+| Basalt's disk cache for prompts | Nothing was saved, because our `stop` ended the engine too early |
+| The same with a proper stop | 20.5 s, or 1.7 s without OpenCode's title request |
+| Also saving short prompts | **7.3 s with titles** |
+| `--prompt-cache-every 2048`, for more checkpoints inside a prompt, so that another folder could reuse most of it | Refused at start: this engine has it only for another model, Qwen4 |
 
 ### The uncensored versions (2026-12-27)
 
@@ -170,6 +184,8 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 | The first simulator overflowed a 16-bit number, looped and used 50 GB of RAM until the system killed it | Limit memory for experiments: `ulimit -v` |
 | The first patch version did nothing, and only the start log showed it | Check in the log that a change is active before measuring it |
 | Speeds from repeated prompts looked like success | Use fresh prompts |
+| The first test of saved prompts asked the same question twice, which is easier than real use | Test with another question |
+| `restart` could fail with "Only 4 GiB of RAM is available", because the old engine's RAM comes back a moment later | `start` now waits up to 10 s for it |
 
 ## 7. Not done, ideas for later
 
@@ -179,6 +195,8 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.
 - Give the 12 hard tasks to the old 3-bit model, and find harder tasks that separate the 1.75-bit and 1.55-bit models.
 - Test the 1.55-bit model with thinking on, and contexts above 31,000 tokens.
+- Reuse saved prompts in another folder or on another day: `--prompt-cache-every` for DeepSeek in the engine, or an OpenCode plugin that moves the
+  date and folder out of the system prompt.
 - Offer the patch to the Basalt project. Nothing has been sent to them.
 
 ## 8. Where the raw data is
@@ -186,6 +204,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 - `results/LABEL.json`: every prompt, answer and speed. `*-warmup.json` is the first pass of a `sweep.sh` run.
 - `results/logs/cmp-LABEL.txt`: placement and speeds of a `sweep.sh` run. `varied-*.log`, `hard-*.log`: server logs.
 - `results/logs/engine-steptimes-and-placement.log`: step times, placement and byte checks from all runs.
+- `results/logs/first-word-opencode.txt`: the first-answer timings.
 - `results/logs/power-*.csv`: power recordings, about four rows a second.
 
 To repeat an older row, set the same values, for example `base-b42`:
