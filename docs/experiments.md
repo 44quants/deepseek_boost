@@ -152,8 +152,18 @@ this test.
 | OpenCode: new chat after a restart, with [saved prompts](setup.md#saved-prompts) | 7.3 s | 21-35 tok/s |
 
 The model found the planted fact in both long prompts. The whole OpenCode task took 97 seconds and was solved correctly.
-Longer contexts were not tested this way; during the
-agent tests of quant_sieve one conversation reached 48,355 tokens without an error.
+
+**256k context (2026-12-27).** One chat that grew to 242,000 tokens (`scripts/growchat.py`, thinking off, image input on, Blender open):
+
+| Chat length | Reading new text | Writing | Fact from the start found |
+|---:|---:|---:|---|
+| 51,000 | 409 tok/s | 21.1 tok/s | yes |
+| 115,000 | 445 tok/s | 22.9 tok/s | yes |
+| 182,000 | 341 tok/s | 26.6 tok/s | yes |
+| 242,000 | 419 tok/s | 25.9 tok/s | yes |
+
+Writing does not get slower as the chat grows, and a full chat takes only 0.24 GB. 256k and image input are therefore the defaults of `deepseek.sh` now.
+The 16 mixed prompts ran at 26.4 tok/s with both on and Blender open (`varied-v175-256k-vision`), against 26.2 the same day with 32k and no images.
 
 ### A faster first answer (2026-12-27)
 
@@ -195,7 +205,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 - Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.
 - Give the 12 hard tasks to the old 3-bit model, and find harder tasks that separate the 1.75-bit and 1.55-bit models.
-- Test the 1.55-bit model with thinking on, and contexts above 31,000 tokens.
+- Test the 1.55-bit model with thinking on.
 - Reuse saved prompts in another folder or on another day: `--prompt-cache-every` for DeepSeek in the engine, or an OpenCode plugin that moves the
   date and folder out of the system prompt.
 - Offer the patch to the Basalt project. Nothing has been sent to them.

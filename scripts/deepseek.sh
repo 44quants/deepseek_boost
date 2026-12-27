@@ -14,8 +14,8 @@
 #   deepseek-fast-basalt uncap          Remove the GPU clock cap (for games); the next start sets it again
 #   deepseek-fast-basalt help           This text
 #
-# Options, set before the command: CTX=65536 (context length), RAM_GIB=45 (RAM the model may lock), PORT=8080,
-#   PROMPT_CACHE_GIB=8 (disk space for prompts already read; 0 = off)
+# Options, set before the command: CTX=262144 (context length), RAM_GIB=45 (RAM the model may lock), PORT=8080,
+#   PROMPT_CACHE_GIB=8 (disk space for prompts already read; 0 = off), VISION=dynamic (reads images; off = text only)
 # Example: RAM_GIB=40 deepseek-fast-basalt start
 #
 # The first start after a boot asks for the sudo password: it caps the GPU clocks, because the PC lost power twice under this
@@ -23,7 +23,7 @@
 # API: http://127.0.0.1:8080/v1   Docs: README.md and docs/ in the deepseek_boost repository
 set -uo pipefail
 D=$(dirname "$(readlink -f "$0")"); . "$D/config.sh"
-ME=$(basename "$0"); export PORT=${PORT:-8080} CTX=${CTX:-65536} RAM_GIB PROMPT_CACHE_GIB=${PROMPT_CACHE_GIB:-8}
+ME=$(basename "$0"); export PORT=${PORT:-8080} CTX=${CTX:-262144} RAM_GIB PROMPT_CACHE_GIB=${PROMPT_CACHE_GIB:-8}
 URL=http://127.0.0.1:$PORT; UNIT=deepseek-basalt.scope; LOG=$LOGS/server.log
 
 CAP=$LOGS/clock-cap.boot
@@ -65,7 +65,7 @@ cmd_start() {
       echo "Clock cap failed, not starting. Run this once in a terminal: $ME start"; return 1; }
     cat /proc/sys/kernel/random/boot_id > "$CAP"
   fi
-  setsid -f "$D/serve-basalt.sh" > "$LOG" 2>&1 < /dev/null
+  setsid -f "$D/serve-basalt.sh" --vision "${VISION:-dynamic}" > "$LOG" 2>&1 < /dev/null
   echo "starting ${ALIAS:-$(basename "$MODEL" .basalt)}, about 35 s"
   for i in $(seq 1 90); do
     sleep 2

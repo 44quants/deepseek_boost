@@ -102,14 +102,23 @@ Tested with OpenCode 2.6.7 on a small bug-fixing task. In `~/.config/opencode/op
   "models": {
     "deepseek-v41-flash": {
       "name": "deepseek-v41-flash",
-      "limit": { "context": 65536, "input": 57344, "output": 8192 }
+      "limit": { "context": 262144, "input": 229376, "output": 32768 },
+      "capabilities": {
+        "tools": true, "input": ["text", "image"], "output": ["text"],
+        "reasoning": { "supported": true, "effort": ["none", "low", "high"] }
+      },
+      "variants": [
+        { "id": "none", "body": { "reasoning_effort": "none" } },
+        { "id": "low", "body": { "reasoning_effort": "low" } },
+        { "id": "high", "body": { "reasoning_effort": "high" } }
+      ]
     }
   }
 }
 ```
 
-The limits must fit the server's context (`CTX`, default 65536). If you start with another `CTX`, change them too: `context` =
-CTX, `input` = CTX - 8192. OpenCode v2 needs `package`/`settings`; the older `npm`/`options` form gives an "Unsupported
+The limits must fit the server's context (`CTX`, default 262144). If you start with another `CTX`, change them too: `context` =
+CTX, `input` = CTX - `output`. `#low` after the model name chooses less thinking. OpenCode v2 needs `package`/`settings`; the older `npm`/`options` form gives an "Unsupported
 package" error for custom providers.
 
 Any program that speaks the OpenAI API works the same way: base URL `http://127.0.0.1:8080/v1`, any key. To turn thinking off,
@@ -154,7 +163,8 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `CUDA_HOME` | `/opt/cuda` | CUDA toolkit; `/usr/local/cuda` on many systems |
 | `GPUS` | `1,0` | Main card first. Here card 0 also draws the desktop, so card 1 is the main one |
 | `RAM_GIB` | `45` | RAM the model locks. Lower is slower, because more is read from the SSD |
-| `CTX` | `65536` | Context length for `deepseek.sh` (benchmarks use 32768) |
+| `CTX` | `262144` | Context length for `deepseek.sh` (benchmarks use 32768). A full 256k chat takes 0.24 GB |
+| `VISION` | `dynamic` | Image input with `deepseek.sh`: it borrows GPU memory only while it reads a picture. `off` = text only |
 | `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
 | `PORT` | `8080` | `8091` for the benchmarks |

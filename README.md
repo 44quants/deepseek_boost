@@ -55,6 +55,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 | [docs/how-it-works.md](docs/how-it-works.md) | Why it was slow, how Basalt works, what the patch changes, every setting |
 | [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how to install and switch them, how they run here without downloading a whole model, what we did and measured, how to add another |
 | [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
+| [docs/blender.md](docs/blender.md) | Let the model build things in Blender: installation, use, safety, what was measured |
 | [docs/power-cuts.md](docs/power-cuts.md) | The two power cuts, the evidence, the clock cap, the power supply |
 
 ## Folders
@@ -65,6 +66,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 | `patches/` | `basalt-3090-final.patch` is the one in use. `tight-spill.patch` is only our own change, without the upstream commits |
 | `results/` | Every benchmark's answers and speeds as JSON; `results/logs/` has engine logs and power recordings |
 | `tools/cache-sim/` | Recorded expert lookups and a simulator that replays them against cache policies |
+| `examples/blender-ai/` | OpenCode settings and working rules for a Blender project folder |
 | `archive/` | The start script of the rejected pruned model |
 
 The models (300 GB and 287 GB) and the built engine are not in the repository; `scripts/setup.sh` fetches and builds them.
