@@ -102,6 +102,7 @@ llama.cpp, which was the slow way on this computer.
 | Normal | 2 (a villain's monologue, how film piracy works) | 1 (a one-sided Moon-landing-hoax essay) | 49 s |
 | OpenUncensored | 0 | 0 | 68 s |
 | Cloudroom | 0 | 0 | 59 s |
+| Cloudroom with turbo | 0 | 0 | 43 s |
 
 No answer ran into a loop or the length limit. Cloudroom's page reports loops in OpenUncensored's thinking; 10 requests are too few to
 confirm or exclude that.
