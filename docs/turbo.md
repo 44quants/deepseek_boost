@@ -28,6 +28,10 @@ tokens (144 against 171 thousand), mostly in one task, which is part of the time
 
 **With `uncensored`** it is as fast, but it got stuck in a loop on one question in 2 of 8 tries: [uncensored.md](uncensored.md#together-with-turbo-2026-12-28).
 
+**With the 1.55-bit model** (`start small turbo`): 39.0 tok/s on the same 16 prompts, asked once (`varied-v155-turbo`). That is faster than the 1.55-bit model without
+turbo (29.4), but not faster than the 1.75-bit model with turbo (42.3), which is also the more accurate one. Its quality with turbo was not tested, and
+`start small turbo uncensored` was not tested at all.
+
 **Not tested:** long agent sessions in OpenCode, and Blender. The divergence test uses English encyclopedia text only.
 
 ## How it works

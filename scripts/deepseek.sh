@@ -2,12 +2,15 @@
 # deepseek-fast-basalt: control the fast local DeepSeek-V4.1-Flash (patched Basalt engine, 2x RTX 3090).
 #
 # Usage:
-#   deepseek-fast-basalt start                     1.75-bit (recommended; ready in about 35 s)
-#   deepseek-fast-basalt start small               1.55-bit (a little faster, weaker in some languages and trivia)
-#   deepseek-fast-basalt start uncensored          1.75-bit, uncensored
-#   deepseek-fast-basalt start small uncensored    1.55-bit, uncensored
-#   deepseek-fast-basalt start turbo               About 1.6 times faster (docs/turbo.md); also combines with the words above
-#       "uncensored" is Cloudroom's version; write "openuncensored" for the other one (docs/uncensored.md)
+#   deepseek-fast-basalt start                           1.75-bit (recommended; ready in about 35 s)
+#   deepseek-fast-basalt start turbo                     1.75-bit, about 1.6 times faster (docs/turbo.md)
+#   deepseek-fast-basalt start uncensored                1.75-bit, uncensored
+#   deepseek-fast-basalt start turbo uncensored          1.75-bit, both
+#   deepseek-fast-basalt start small                     1.55-bit (smaller file, weaker in some languages and trivia)
+#   deepseek-fast-basalt start small turbo               1.55-bit with turbo
+#   deepseek-fast-basalt start small uncensored          1.55-bit, uncensored
+#   deepseek-fast-basalt start small turbo uncensored    1.55-bit, both
+#       The words work in any order. "uncensored" is Cloudroom's version; "openuncensored" is the other one (docs/uncensored.md)
 #   deepseek-fast-basalt stop           Stop it (frees the GPUs and RAM)
 #   deepseek-fast-basalt restart        Stop + start (takes the same words as start)
 #   deepseek-fast-basalt status         Model, health, GPU memory, RAM
@@ -115,6 +118,6 @@ case "${1:-help}" in
   restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
