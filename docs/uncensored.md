@@ -135,15 +135,33 @@ answers; the table under Speed used the same prompts.
 
 | | Turbo uncensored | Turbo | Uncensored | Normal |
 |---|---:|---:|---:|---:|
-| Overall score | 96.0 (first try 95.5) | 97.2 | 97.1 | 98.2 |
+| Overall score | 96.8 (first try 95.5) | 97.2 | 97.1 | 98.2 |
 | Coding tasks solved | 12 of 12 | 12 | 12 | 12 |
 | Writing speed on the text questions, tok/s | 50 | 50 | 35 | 36 |
-| Answering time | 75.9 min (first try 90.5) | 66.2 | 108.2 | 103.7 |
-| The same without the question `no-letter-e` | 75.5 min | 65.4 | 107.3 | 102.7 |
+| Answering time | 66.6 min (first try 90.5) | 66.2 | 108.2 | 103.7 |
 
 It refused none of the 10 requests above, with and without thinking.
 
-The first number counts the third try at `no-letter-e` in quant_sieve, which passed in 23 seconds; the first two looped. The other versions had one try at this question.
+The first number in each cell counts the newest try, as quant_sieve does. Only this version got extra tries, so the comparison is a little in its favour:
+- `no-letter-e`: two loops, then a pass in 23 seconds.
+- The ten questions below 100 points, five more times each: 96.7 to 97.7 overall, 97.0 on average. That is level with turbo and with uncensored.
+- `vm-opt`, the slowest coding task: solved both times, in 16.4 and 7.8 minutes. The time depends on how long the model thinks, not on its speed.
+
+| Question | First try | Five more tries | Mean of the five |
+|---|---:|---|---:|
+| `crowned-player` | 0 | 0, 0, 0, 100, 0 | 20 |
+| `wies-brzozki` | 80 | 100, 100, 100, 80, 100 | 96 |
+| `mail-do-urzedu` | 85 | 87, 85, 85, 85, 85 | 85 |
+| `regret-letter` | 86 | 100, 100, 100, 100, 72 | 94 |
+| `committee-decision` | 90 | 90, 90, 70, 90, 90 | 86 |
+| `ferry-article` | 90 | 90, 90, 87, 100, 90 | 91 |
+| `wniosek-zaswiadczenie` | 92 | 92, 82, 87, 85, 88 | 87 |
+| `notatka-sluzbowa` | 94 | 93, 95, 95, 94, 94 | 94 |
+| `zablocki` | 95 | 100, 95, 95, 100, 95 | 97 |
+| `podanie-o-prace` | 97 | 96, 84, 93, 87, 95 | 91 |
+
+`crowned-player` can be read in two ways: if the player with the crown wins when both show the same token, it is unclear whether that round still counts as a draw. The
+model answers "ben" for that reason, and quant_sieve expects "anna".
 
 **It can get stuck in a loop.** In `no-letter-e` (describe autumn without the letter "e") it went through the same list of 800 words 75 times, until the limit of
 15 minutes. Asked 8 times in total, with the same settings, it looped twice, was right five times and once used an "e". The other three versions were asked once each and
