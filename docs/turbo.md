@@ -26,6 +26,8 @@ translations, summaries), judged by Claude Opus 5.6, differ. They were asked twi
 ones 97.2 and 98.2. So a difference of one point is chance. The second answers were judged without the model names and count in the table. Turbo also wrote 16% fewer
 tokens (144 against 171 thousand), mostly in one task, which is part of the time saved and may differ in another run.
 
+**With `uncensored`** it is as fast, but it got stuck in a loop on one question in 2 of 7 tries: [uncensored.md](uncensored.md#together-with-turbo-2026-12-28).
+
 **Not tested:** long agent sessions in OpenCode, and Blender. The divergence test uses English encyclopedia text only.
 
 ## How it works

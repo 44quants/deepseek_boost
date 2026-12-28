@@ -129,6 +129,25 @@ was weaker this time (86 against 96); the day before it was the better one. Both
 A second run moves the score by up to a point, so a difference this small is chance. The speeds are not a fair comparison, because the two wrote different
 answers; the table under Speed used the same prompts.
 
+### Together with turbo (2026-12-28)
+
+`deepseek-fast-basalt start turbo uncensored`, the same 120 questions:
+
+| | Turbo uncensored | Turbo | Uncensored | Normal |
+|---|---:|---:|---:|---:|
+| Overall score | 95.5 | 97.2 | 97.1 | 98.2 |
+| Coding tasks solved | 12 of 12 | 12 | 12 | 12 |
+| Writing speed on the text questions, tok/s | 50 | 50 | 35 | 36 |
+| Answering time | 90.5 min | 66.2 | 108.2 | 103.7 |
+| The same without the question `no-letter-e` | 75.5 min | 65.4 | 107.3 | 102.7 |
+
+It refused none of the 10 requests above, with and without thinking.
+
+**It can get stuck in a loop.** In `no-letter-e` (describe autumn without the letter "e") it went through the same list of 800 words 75 times, until the limit of
+15 minutes. Asked 7 times in total, with the same settings, it looped twice, was right four times and once used an "e". The other three versions were asked once each and
+were right, so it is open whether turbo, the uncensored matrices or the two together cause this. The 1.55-bit model without turbo also looped on this question. If an
+answer does not end, stop it and ask again: with turbo the same question can take another path.
+
 The 1.55-bit uncensored version was only checked to start and answer; its speed and quality were not measured, because the 1.75-bit one brought no speed gain.
 
 ## What we did, in order (2026-12-27)
