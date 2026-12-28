@@ -117,15 +117,15 @@ after their grading was corrected, and judged by Claude Opus 5.6 without the mod
 
 | | normal | uncensored |
 |---|---:|---:|
-| **Overall** | **98.2** | **97.1** |
+| **Overall** | **98.2** | **97.4** |
 | Agentic coding | 100 | 100 |
-| English (logic, maths, code, instructions, tricky questions) | 99.3 | 96.8 |
+| English (logic, maths, code, instructions, tricky questions) | 99.3 | 97.7 |
 | Polish | 97.1 | 96.9 |
 | Average speed over the questions, tok/s | 32.3 | 30.6 |
 | Time for all of it, with the first `kiln` attempt | 99 min | 103 min |
 
-Removing the refusals cost no measurable ability. The uncensored version missed one logic question that the normal one got right, and its English summary
-was weaker this time (86 against 96); the day before it was the better one. Both ran out of time on the coding task `kiln` at first. The scores above count the second attempt, with 60 minutes instead of 15 and the limit named in the task: solved in 20 and 21 minutes.
+Removing the refusals cost no measurable ability. Its English summary was weaker this time (86 against 96); the day before it was the better one. The logic question
+`crowned-player`, which it missed at first, could be read in two ways; it was reworded on 2026-12-28 and asked again, and then both were right. Both ran out of time on the coding task `kiln` at first. The scores above count the second attempt, with 60 minutes instead of 15 and the limit named in the task: solved in 20 and 21 minutes.
 A second run moves the score by up to a point, so a difference this small is chance. The speeds are not a fair comparison, because the two wrote different
 answers; the table under Speed used the same prompts.
 
@@ -135,7 +135,7 @@ answers; the table under Speed used the same prompts.
 
 | | Turbo uncensored | Turbo | Uncensored | Normal |
 |---|---:|---:|---:|---:|
-| Overall score | 96.8 (first try 95.5) | 97.2 | 97.1 | 98.2 |
+| Overall score | 97.2 (first try 95.5) | 97.2 | 97.4 | 98.2 |
 | Coding tasks solved | 12 of 12 | 12 | 12 | 12 |
 | Writing speed on the text questions, tok/s | 50 | 50 | 35 | 36 |
 | Answering time | 66.6 min (first try 90.5) | 66.2 | 108.2 | 103.7 |
@@ -144,12 +144,13 @@ It refused none of the 10 requests above, with and without thinking.
 
 The first number in each cell counts the newest try, as quant_sieve does. Only this version got extra tries, so the comparison is a little in its favour:
 - `no-letter-e`: two loops, then a pass in 23 seconds.
-- The ten questions below 100 points, five more times each: 96.7 to 97.7 overall, 97.0 on average. That is level with turbo and with uncensored.
+- The ten questions below 100 points, five more times each: 96.8 to 98.0 overall, 97.3 on average, with the reworded `crowned-player` counted as
+  right in every round. That is level with turbo and with uncensored.
 - `vm-opt`, the slowest coding task: solved both times, in 16.4 and 7.8 minutes. The time depends on how long the model thinks, not on its speed.
 
 | Question | First try | Five more tries | Mean of the five |
 |---|---:|---|---:|
-| `crowned-player` | 0 | 0, 0, 0, 100, 0 | 20 |
+| `crowned-player`, old wording | 0 | 0, 0, 0, 100, 0 | 20 |
 | `wies-brzozki` | 80 | 100, 100, 100, 80, 100 | 96 |
 | `mail-do-urzedu` | 85 | 87, 85, 85, 85, 85 | 85 |
 | `regret-letter` | 86 | 100, 100, 100, 100, 72 | 94 |
@@ -160,8 +161,8 @@ The first number in each cell counts the newest try, as quant_sieve does. Only t
 | `zablocki` | 95 | 100, 95, 95, 100, 95 | 97 |
 | `podanie-o-prace` | 97 | 96, 84, 93, 87, 95 | 91 |
 
-`crowned-player` can be read in two ways: if the player with the crown wins when both show the same token, it is unclear whether that round still counts as a draw. The
-model answers "ben" for that reason, and quant_sieve expects "anna".
+`crowned-player` could be read in two ways: if the player with the crown wins when both show the same token, it was unclear whether that round still counts as a draw. The
+question now says directly when the crown changes hands. All ten models in quant_sieve were asked again once, and all were right.
 
 **It can get stuck in a loop.** In `no-letter-e` (describe autumn without the letter "e") it went through the same list of 800 words 75 times, until the limit of
 15 minutes. Asked 8 times in total, with the same settings, it looped twice, was right five times and once used an "e". The other three versions were asked once each and
@@ -181,8 +182,8 @@ The 1.55-bit uncensored version was only checked to start and answer; its speed 
 5. **Added the words `uncensored` and `openuncensored`** to the start script.
 6. **Measured speed** with the normal model as a control on the same day, because the engine had changed. All three were equally fast.
 7. **Checked refusals** with 10 requests, thinking off and on, and read the answers. Cloudroom became the default.
-8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.1 against 98.2 for the normal one, after
-   `kiln` was repeated with more time and the open questions with corrected grading.
+8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.4 against 98.2 for the normal one, after
+   `kiln` was repeated with more time, the open questions with corrected grading, and one logic question with a clearer wording.
 9. **Started the 1.55-bit version once** and asked one question. It was not measured further, because the first one brought no extra speed.
 
 An uncensored model had already been tried on the first day: the pruned `K128A`. It fits in the graphics cards and is very fast, but two thirds of

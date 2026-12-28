@@ -16,7 +16,7 @@ repository, and a 1.75-bit model from
 | 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
 | 5 short questions | 3.8 tok/s | not comparable | not comparable |
 
-| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **98.2 of 100** | 96.2 |
+| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **98.2 of 100** | 96.5 |
 | First word of a new OpenCode chat, with [saved prompts](docs/setup.md#saved-prompts) | not run | **7.3 s** (70 s without) | not run |
 
 In quant_sieve DeepSeek solved every coding-agent task. For the longest one, `kiln`, the first limit of 15 minutes was too short; with 60 minutes
