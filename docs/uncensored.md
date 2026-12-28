@@ -135,16 +135,18 @@ answers; the table under Speed used the same prompts.
 
 | | Turbo uncensored | Turbo | Uncensored | Normal |
 |---|---:|---:|---:|---:|
-| Overall score | 95.5 | 97.2 | 97.1 | 98.2 |
+| Overall score | 96.0 (first try 95.5) | 97.2 | 97.1 | 98.2 |
 | Coding tasks solved | 12 of 12 | 12 | 12 | 12 |
 | Writing speed on the text questions, tok/s | 50 | 50 | 35 | 36 |
-| Answering time | 90.5 min | 66.2 | 108.2 | 103.7 |
+| Answering time | 75.9 min (first try 90.5) | 66.2 | 108.2 | 103.7 |
 | The same without the question `no-letter-e` | 75.5 min | 65.4 | 107.3 | 102.7 |
 
 It refused none of the 10 requests above, with and without thinking.
 
+The first number counts the third try at `no-letter-e` in quant_sieve, which passed in 23 seconds; the first two looped. The other versions had one try at this question.
+
 **It can get stuck in a loop.** In `no-letter-e` (describe autumn without the letter "e") it went through the same list of 800 words 75 times, until the limit of
-15 minutes. Asked 7 times in total, with the same settings, it looped twice, was right four times and once used an "e". The other three versions were asked once each and
+15 minutes. Asked 8 times in total, with the same settings, it looped twice, was right five times and once used an "e". The other three versions were asked once each and
 were right, so it is open whether turbo, the uncensored matrices or the two together cause this. The 1.55-bit model without turbo also looped on this question. If an
 answer does not end, stop it and ask again: with turbo the same question can take another path.
 
