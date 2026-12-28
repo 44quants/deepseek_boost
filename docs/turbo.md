@@ -16,10 +16,17 @@ Without the word `turbo` nothing changed: the same engine, the same settings and
 | The same with thinking on | 37.6 tok/s, 12/12 (26 December) | **56.7, 12/12** | 65.6, 12/12 |
 | Divergence from the full-precision model | 0.3263 | **0.3290** (no measurable change) | 0.3329 (small, but measurable) |
 | Same next word as the full-precision model | 85.02% | **85.06%** | 85.06% |
+| 120 questions of quant_sieve: score | 98.2 | **97.2** (no measurable difference, see below) | not run |
+| The same: answering time | 104 min | **67 min** | not run |
 
 For scale: the 1.55-bit model has a divergence of 0.4456 and picks the same word 81.55% of the time.
 
-**Not tested:** quant_sieve, long agent sessions in OpenCode, and Blender. The divergence test uses English encyclopedia text only.
+**quant_sieve:** both modes solved all 12 coding-agent tasks and every other question with a fixed answer. Only the 14 open questions (Polish letters,
+translations, summaries), judged by Claude Opus 5.6, differ. They were asked twice: with the first answers turbo scored 98.0 and normal mode 97.8, with the second
+ones 97.2 and 98.2. So a difference of one point is chance. The second answers were judged without the model names and count in the table. Turbo also wrote 16% fewer
+tokens (144 against 171 thousand), mostly in one task, which is part of the time saved and may differ in another run.
+
+**Not tested:** long agent sessions in OpenCode, and Blender. The divergence test uses English encyclopedia text only.
 
 ## How it works
 
@@ -68,7 +75,7 @@ The goal was 10 times the speed. This computer cannot do that with this model:
 What others report for one user: [140 tok/s](https://github.com/jwillberg/deepseek-v4.1-flash-1214-rtxpro6000-basalt) on a 96 GB RTX PRO 6000 with 512 GB of
 RAM, and at most [96 tok/s](https://www.onprem.ai/en/ai-llm-models/deepseek-v4.1-flash/) on four of those cards with another engine.
 
-**Tokens per second are not everything.** In quant_sieve DeepSeek at 32 tok/s finished the 120 questions in 104 minutes, and qwen3.8:27b at 101 tok/s
+**Tokens per second are not everything.** In quant_sieve DeepSeek at 32 tok/s finished the 120 questions in 104 minutes (turbo: 67), and qwen3.8:27b at 101 tok/s
 needed 155, because it wrote three times as many tokens. For easy questions, thinking off saves more time than turbo: the 12 tasks took
 146 s without thinking and 352 s with it, and both runs got 12/12.
 

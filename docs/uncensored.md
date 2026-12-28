@@ -111,22 +111,21 @@ requests this is a weak preference, not proof that it is better.
 
 ## Quality
 
-All 120 questions of quant_sieve once each (2026-12-27, 1.75-bit, Cloudroom, thinking on; open answers judged
-by Claude Opus 5.6):
+All 120 questions of quant_sieve (2026-12-27, 1.75-bit, Cloudroom, thinking on). The 14 open questions were asked again on 2026-12-28,
+after their grading was corrected, and judged by Claude Opus 5.6 without the model names:
 
 | | normal | uncensored |
 |---|---:|---:|
-| **Overall** | **97.5** | **97.3** |
-| Agentic coding | 100 | 99.6 |
-| English (logic, maths, code, instructions, tricky questions) | 99.3 | 99.2 |
-| Polish | 95.7 | 95.6 |
+| **Overall** | **98.2** | **97.1** |
+| Agentic coding | 100 | 100 |
+| English (logic, maths, code, instructions, tricky questions) | 99.3 | 96.8 |
+| Polish | 97.1 | 96.9 |
 | Average speed over the questions, tok/s | 32.3 | 30.6 |
 | Time for all of it, with the first `kiln` attempt | 99 min | 103 min |
 
-Removing the refusals cost no measurable ability. The uncensored version missed two things the normal one got right (one logic question,
-one of ten checks in a coding task) and did slightly better on the English summary; both ran out of time on the coding task `kiln`
-at first. The scores above count the second attempt, with 60 minutes instead of 15 and the limit named in the task: solved in 20 and 21 minutes.
-Each question was asked once, so differences this small are chance. The speeds are not a fair comparison, because the two wrote different
+Removing the refusals cost no measurable ability. The uncensored version missed one logic question that the normal one got right, and its English summary
+was weaker this time (86 against 96); the day before it was the better one. Both ran out of time on the coding task `kiln` at first. The scores above count the second attempt, with 60 minutes instead of 15 and the limit named in the task: solved in 20 and 21 minutes.
+A second run moves the score by up to a point, so a difference this small is chance. The speeds are not a fair comparison, because the two wrote different
 answers; the table under Speed used the same prompts.
 
 The 1.55-bit uncensored version was only checked to start and answer; its speed and quality were not measured, because the 1.75-bit one brought no speed gain.
@@ -142,8 +141,8 @@ The 1.55-bit uncensored version was only checked to start and answer; its speed 
 5. **Added the words `uncensored` and `openuncensored`** to the start script.
 6. **Measured speed** with the normal model as a control on the same day, because the engine had changed. All three were equally fast.
 7. **Checked refusals** with 10 requests, thinking off and on, and read the answers. Cloudroom became the default.
-8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.3 against 97.5 for the normal one, both after
-   `kiln` was repeated with more time.
+8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.1 against 98.2 for the normal one, after
+   `kiln` was repeated with more time and the open questions with corrected grading.
 9. **Started the 1.55-bit version once** and asked one question. It was not measured further, because the first one brought no extra speed.
 
 An uncensored model had already been tried on the first day: the pruned `K128A`. It fits in the graphics cards and is very fast, but two thirds of

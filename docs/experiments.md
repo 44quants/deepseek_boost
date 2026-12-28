@@ -181,6 +181,7 @@ A new OpenCode chat took 70 s to its first word. What was tried, in this order (
 ### Turbo (2026-12-28)
 
 Letting the model prefer experts that a GPU already holds gave 42.3 instead of 26.5 tok/s on the 16 prompts, without a measurable loss of quality.
+On the 120 questions of quant_sieve it needed 67 instead of 104 minutes, with the same quality.
 All settings, the numbers and the limits of this computer: [turbo.md](turbo.md). Labels `varied-dec28-*`, `hard-dec28-*`; logs `quality-dec28.txt`,
 `screen-dec28.txt` and `turbo-final-dec28.txt`.
 
@@ -188,7 +189,7 @@ All settings, the numbers and the limits of this computer: [turbo.md](turbo.md).
 
 Two published uncensored versions run as our model plus a small file with replacement matrices. They are as fast as the normal model,
 and refused none of 10 borderline requests (the normal model: 2 without and 1 with thinking). The method and the numbers are in
-[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.3, the normal one 97.5 (97.0 and 97.1 before the task `kiln` got more time).
+[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.1 and the normal one 98.2; a second run moves such a score by up to a point.
 
 ## 6. Mistakes, so nobody repeats them
 
@@ -210,7 +211,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 
 - **128 GB of RAM** would remove the SSD from the loop. By the formula in [turbo.md](turbo.md#why-not-300-tokens-per-second) that gives only 10-20%, not the largest gain, as
   this document said before.
-- Run quant_sieve and a long OpenCode session with [turbo](turbo.md).
+- Try a long OpenCode session with [turbo](turbo.md).
 - Join the power supply's rails, then test without the clock cap: [checklist](power-cuts.md#to-do-join-the-power-supplys-rails). The cap's cost was not measured.
 - Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.

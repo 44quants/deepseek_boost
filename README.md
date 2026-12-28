@@ -16,14 +16,14 @@ repository, and a 1.75-bit model from
 | 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
 | 5 short questions | 3.8 tok/s | not comparable | not comparable |
 
-| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **97.5 of 100** | 96.2 |
+| 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **98.2 of 100** | 96.2 |
 | First word of a new OpenCode chat, with [saved prompts](docs/setup.md#saved-prompts) | not run | **7.3 s** (70 s without) | not run |
 
 In quant_sieve DeepSeek solved every coding-agent task. For the longest one, `kiln`, the first limit of 15 minutes was too short; with 60 minutes
-the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model tested there, qwen3.8:27b, scored 93.2 and is about three times faster.
+the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model tested there, qwen3.8:27b, scored 92.4 and is about three times faster.
 
-**Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct), with no measurable loss in the quality test:
-[docs/turbo.md](docs/turbo.md).
+**Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct), with no measurable loss in the quality test. The 120 questions of
+quant_sieve took 67 instead of 104 minutes, with the same quality (97.2, a difference within chance): [docs/turbo.md](docs/turbo.md).
 
 By kind of text (1.75-bit, same 16 prompts, without turbo): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
 
