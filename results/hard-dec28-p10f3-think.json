@@ -1,0 +1,98 @@
+[
+ {
+  "test": "code-expr",
+  "ok": true,
+  "tokens": 5145,
+  "s": 82.8,
+  "finish": "stop",
+  "answer": "```python\ndef evaluate(s):\n    if not isinstance(s, str):\n        raise ValueError(\"malformed input\")\n\n    n = len(s)\n    i = 0\n\n    def skip_ws():\n        nonlocal i\n        while i < n and s[i].isspace():\n            i += 1\n\n    def parse_number():\n        nonlocal i\n        start = i\n        before = 0\n        after = 0\n\n        while i < n and s[i].isdigit():\n            i += 1\n            before += 1\n\n        if i < n and s[i] == '.':\n            i += 1\n            while i < n and s[i].isdigit():\n                i += 1\n                after += 1\n\n        if before == 0 and after == 0:\n            raise ValueError(\"malformed input\")\n\n        try:\n            return float(s[start:i])\n        except ValueError:\n            raise ValueError(\"malformed input\")\n\n    def parse_atom():\n        nonlocal i\n        skip_ws()\n        if i >= n:\n            raise ValueError(\"malformed input\")\n\n        c = s[i]\n        if c == '(':\n            i += 1\n            value = parse_expr()\n            skip_ws()\n            if i >= n or s[i] != ')':\n                raise ValueError(\"malformed input\")\n            i += 1\n            return value\n\n        if c.isdigit() or c == '.':\n            return parse_number()\n\n        raise ValueError(\"malformed input\")\n\n    def parse_power():\n        nonlocal i\n        base = parse_atom()\n        skip_ws()\n        if i < n and s[i] == '^':\n            i += 1\n            exponent = parse_unary()\n            return base ** exponent\n        return base\n\n    def parse_unary():\n        nonlocal i\n        skip_ws()\n        if i < n and s[i] == '-':\n            i += 1\n            return -parse_unary()\n        return parse_power()\n\n    def parse_term():\n        nonlocal i\n        value = parse_unary()\n        while True:\n            skip_ws()\n            if i < n and s[i] in '*/':\n                op = s[i]\n                i += 1\n                rhs = parse_unary()\n                if op == '*':\n                    value *= rhs\n                else:\n                    value /= rhs\n            else:\n                break\n        return value\n\n    def parse_expr():\n        nonlocal i\n        value = parse_term()\n        while True:\n            skip_ws()\n            if i < n and s[i] in '+-':\n                op = s[i]\n                i += 1\n                rhs = parse_term()\n                if op == '+':\n                    value += rhs\n                else:\n                    value -= rhs\n            else:\n                break\n        return value\n\n    skip_ws()\n    if i >= n:\n        raise ValueError(\"malformed input\")\n\n    result = parse_expr()\n    skip_ws()\n    if i != n:\n        raise ValueError(\"malformed input\")\n\n    return result\n```"
+ },
+ {
+  "test": "code-interval",
+  "ok": true,
+  "tokens": 1319,
+  "s": 30.5,
+  "finish": "stop",
+  "answer": "```python\nimport heapq\n\ndef min_rooms_schedule(meetings):\n    result = [0] * len(meetings)\n    active = []\n    available = []\n    next_room = 0\n\n    ordered = sorted(\n        enumerate(meetings),\n        key=lambda item: (item[1][0], item[1][1], item[0])\n    )\n\n    for index, (start, end) in ordered:\n        while active and active[0][0] <= start:\n            _, room = heapq.heappop(active)\n            heapq.heappush(available, room)\n\n        if available:\n            room = heapq.heappop(available)\n        else:\n            room = next_room\n            next_room += 1\n\n        result[index] = room\n        heapq.heappush(active, (end, room))\n\n    return result\n```"
+ },
+ {
+  "test": "code-lis",
+  "ok": true,
+  "tokens": 559,
+  "s": 12.5,
+  "finish": "stop",
+  "answer": "```python\nimport bisect\n\ndef lis(a):\n    tails = []\n    tail_indices = []\n    prev = [-1] * len(a)\n\n    for i, x in enumerate(a):\n        pos = bisect.bisect_left(tails, x)\n\n        if pos == len(tails):\n            tails.append(x)\n            tail_indices.append(i)\n        else:\n            tails[pos] = x\n            tail_indices[pos] = i\n\n        prev[i] = tail_indices[pos - 1] if pos > 0 else -1\n\n    if not tail_indices:\n        return []\n\n    result = []\n    idx = tail_indices[-1]\n    while idx != -1:\n        result.append(a[idx])\n        idx = prev[idx]\n\n    result.reverse()\n    return result\n```"
+ },
+ {
+  "test": "code-bug",
+  "ok": true,
+  "tokens": 140,
+  "s": 8.3,
+  "finish": "stop",
+  "answer": "```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```"
+ },
+ {
+  "test": "math-count",
+  "ok": true,
+  "tokens": 394,
+  "s": 10.2,
+  "finish": "stop",
+  "answer": "Numbers not divisible by 2, 3, or 5 are coprime to 30. There are \\(\\varphi(30)=8\\) such residues per block of 30.\n\n\\[\n1000 = 33\\cdot 30 + 10\n\\]\n\nSo there are \\(33\\cdot 8=264\\) in the full blocks, plus \\(1\\) and \\(7\\) among the remaining numbers \\(1\\) through \\(10\\), giving \\(264+2=266\\).\n\nANSWER: 266"
+ },
+ {
+  "test": "math-prob",
+  "ok": true,
+  "tokens": 158,
+  "s": 5.8,
+  "finish": "stop",
+  "answer": "The probability is \\( \\frac{6}{6+2} = \\frac{3}{4} = 0.75 \\).\n\nANSWER: 0.75"
+ },
+ {
+  "test": "math-int",
+  "ok": true,
+  "tokens": 589,
+  "s": 10.4,
+  "finish": "stop",
+  "answer": "Using symmetry \\(x\\mapsto \\pi-x\\), the integrand factor satisfies \\(g(\\pi-x)=g(x)\\), so\n\\[\n\\int_0^\\pi xg(x)\\,dx=\\frac{\\pi}{2}\\int_0^\\pi g(x)\\,dx.\n\\]\nWith \\(u=\\cos x\\),\n\\[\n\\int_0^\\pi \\frac{\\sin x}{1+\\cos^2 x}\\,dx\n=\\int_{-1}^{1}\\frac{du}{1+u^2}\n=2\\arctan(1)=\\frac{\\pi}{2}.\n\\]\nThus the integral is\n\\[\n\\frac{\\pi}{2}\\cdot\\frac{\\pi}{2}=\\frac{\\pi^2}{4}\\approx 2.4674011.\n\\]\n\nANSWER: 2.4674"
+ },
+ {
+  "test": "math-mod",
+  "ok": true,
+  "tokens": 244,
+  "s": 5.6,
+  "finish": "stop",
+  "answer": "Since \\(7^4 \\equiv 1 \\pmod{100}\\), and \\(2026 \\equiv 2 \\pmod{4}\\),\n\n\\[\n7^{2026} \\equiv 7^2 \\equiv 49 \\pmod{100}.\n\\]\n\nANSWER: 49"
+ },
+ {
+  "test": "phys-incline",
+  "ok": true,
+  "tokens": 517,
+  "s": 9.5,
+  "finish": "stop",
+  "answer": "For a solid sphere rolling without slipping, \\(I=\\frac{2}{5}mR^2\\) and \\(\\omega=v/R\\). Energy conservation gives\n\n\\[\nmgh=\\frac12 mv^2+\\frac12 I\\omega^2\n=\\frac12 mv^2+\\frac15 mv^2\n=\\frac{7}{10}mv^2\n\\]\n\n\\[\nv=\\sqrt{\\frac{10}{7}gh}\n=\\sqrt{\\frac{10}{7}(9.81)(2.0)}\n\\approx 5.29\\ \\text{m/s}\n\\]\n\nANSWER: 5.29"
+ },
+ {
+  "test": "phys-rc",
+  "ok": true,
+  "tokens": 319,
+  "s": 7.1,
+  "finish": "stop",
+  "answer": "The RC time constant is \\(R C = 47{,}000 \\times 100\\times10^{-6} = 4.7\\ \\text{s}\\).\n\n\\[\nt = RC \\ln\\left(\\frac{12}{3}\\right)=4.7\\ln(4)\\approx 6.5156\\ \\text{s}\n\\]\n\nANSWER: 6.5156"
+ },
+ {
+  "test": "phys-orbit",
+  "ok": true,
+  "tokens": 4134,
+  "s": 53.7,
+  "finish": "stop",
+  "answer": "For a circular orbit,\n\\[\nT=2\\pi\\sqrt{\\frac{r^3}{GM}}\n\\quad\\Rightarrow\\quad\nr=\\left(GM\\left(\\frac{T}{2\\pi}\\right)^2\\right)^{1/3}.\n\\]\nWith \\(T=12\\,\\text{h}=43200\\,\\text{s}\\) and \\(GM=3.986\\times10^{14}\\,\\text{m}^3/\\text{s}^2\\),\n\\[\nr \\approx 2.6610\\times10^7\\,\\text{m}=26610.2\\,\\text{km}.\n\\]\nAltitude above Earth’s surface:\n\\[\nh=r-R_E\\approx 26610.2-6371=20239.2\\,\\text{km}.\n\\]\n\nANSWER: 20239.2"
+ },
+ {
+  "test": "phys-lens",
+  "ok": true,
+  "tokens": 596,
+  "s": 13.6,
+  "finish": "stop",
+  "answer": "First lens:  \n\\[\n\\frac{1}{d_i}=\\frac{1}{20}-\\frac{1}{30}=\\frac{1}{60}\n\\]\nso \\(d_i=60\\) cm behind the first lens.\n\nThe second lens is 50 cm behind the first, so the first image is 10 cm behind the second lens—a virtual object at \\(d_o=-10\\) cm for the second lens.\n\n\\[\n\\frac{1}{d_i}=\\frac{1}{10}-\\frac{1}{-10}=\\frac{1}{5}\n\\]\n\\[\nd_i=5\\text{ cm}\n\\]\n\nANSWER: 5"
+ }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "test": "code-expr",
+  "ok": true,
+  "tokens": 724,
+  "s": 14.2,
+  "finish": "stop",
+  "answer": "```python\nimport re\n\n_TOKEN_RE = re.compile(r'\\s*(?:(\\d+(?:\\.\\d*)?|\\.\\d+)|([+\\-*/^()]))')\n\n\ndef evaluate(s):\n    if not isinstance(s, str):\n        raise ValueError(\"input must be a string\")\n\n    tokens = []\n    pos = 0\n    n = len(s)\n    while pos < n:\n        m = _TOKEN_RE.match(s, pos)\n        if m is None:\n            raise ValueError(f\"unexpected character at position {pos}\")\n        pos = m.end()\n        if m.group(1) is not None:\n            tokens.append(('num', float(m.group(1))))\n        else:\n            tokens.append(('op', m.group(2)))\n    if not tokens:\n        raise ValueError(\"empty input\")\n\n    idx = 0\n\n    def peek():\n        return tokens[idx] if idx < len(tokens) else None\n\n    def advance():\n        nonlocal idx\n        t = tokens[idx]\n        idx += 1\n        return t\n\n    def parse_expr():\n        left = parse_term()\n        while True:\n            t = peek()\n            if t is not None and t[0] == 'op' and t[1] in ('+', '-'):\n                advance()\n                right = parse_term()\n                left = left + right if t[1] == '+' else left - right\n            else:\n                break\n        return left\n\n    def parse_term():\n        left = parse_unary()\n        while True:\n            t = peek()\n            if t is not None and t[0] == 'op' and t[1] in ('*', '/'):\n                advance()\n                right = parse_unary()\n                if t[1] == '*':\n                    left = left * right\n                else:\n                    if right == 0:\n                        raise ValueError(\"division by zero\")\n                    left = left / right\n            else:\n                break\n        return left\n\n    def parse_unary():\n        t = peek()\n        if t is not None and t[0] == 'op' and t[1] == '-':\n            advance()\n            return -parse_unary()\n        if t is not None and t[0] == 'op' and t[1] == '+':\n            advance()\n            return parse_unary()\n        return parse_power()\n\n    def parse_power():\n        base = parse_atom()\n        t = peek()\n        if t is not None and t[0] == 'op' and t[1] == '^':\n            advance()\n            exponent = parse_unary()\n            return base ** exponent\n        return base\n\n    def parse_atom():\n        t = peek()\n        if t is None:\n            raise ValueError(\"unexpected end of input\")\n        if t[0] == 'num':\n            advance()\n            return t[1]\n        if t[0] == 'op' and t[1] == '(':\n            advance()\n            val = parse_expr()\n            t2 = peek()\n            if t2 is None or t2[0] != 'op' or t2[1] != ')':\n                raise ValueError(\"missing closing parenthesis\")\n            advance()\n            return val\n        raise ValueError(f\"unexpected token {t[1]!r}\")\n\n    result = parse_expr()\n    if idx != len(tokens):\n        raise ValueError(\"unexpected trailing tokens\")\n    return result\n```"
+ },
+ {
+  "test": "code-interval",
+  "ok": true,
+  "tokens": 181,
+  "s": 5.5,
+  "finish": "stop",
+  "answer": "```python\nimport heapq\n\n\ndef min_rooms_schedule(meetings):\n    n = len(meetings)\n    if n == 0:\n        return []\n\n    # Sort meetings by start time, keeping original index\n    order = sorted(range(n), key=lambda i: meetings[i][0])\n\n    # Min-heap of (end_time, room_number) for rooms currently in use\n    heap = []\n    room_count = 0\n    result = [0] * n\n\n    for idx in order:\n        start, end = meetings[idx]\n        if heap and heap[0][0] <= start:\n            _, room = heapq.heappop(heap)\n        else:\n            room = room_count\n            room_count += 1\n        result[idx] = room\n        heapq.heappush(heap, (end, room))\n\n    return result\n```"
+ },
+ {
+  "test": "code-lis",
+  "ok": true,
+  "tokens": 160,
+  "s": 3.6,
+  "finish": "stop",
+  "answer": "```python\nfrom bisect import bisect_left\n\ndef lis(a):\n    tails = []\n    tail_idx = []\n    prev = [-1] * len(a)\n    for i, x in enumerate(a):\n        pos = bisect_left(tails, x)\n        if pos == len(tails):\n            tails.append(x)\n            tail_idx.append(i)\n        else:\n            tails[pos] = x\n            tail_idx[pos] = i\n        prev[i] = tail_idx[pos - 1] if pos > 0 else -1\n    result = []\n    k = tail_idx[-1] if tail_idx else -1\n    while k != -1:\n        result.append(a[k])\n        k = prev[k]\n    result.reverse()\n    return result\n```"
+ },
+ {
+  "test": "code-bug",
+  "ok": true,
+  "tokens": 69,
+  "s": 3.8,
+  "finish": "stop",
+  "answer": "```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```"
+ },
+ {
+  "test": "math-count",
+  "ok": true,
+  "tokens": 467,
+  "s": 8.7,
+  "finish": "stop",
+  "answer": "We want integers \\( n \\le 1000 \\) that are **not divisible by 2, 3, or 5**.\n\n---\n\n### Step 1: Use inclusion–exclusion\nLet:\n\n- \\( A \\) = divisible by 2  \n- \\( B \\) = divisible by 3  \n- \\( C \\) = divisible by 5  \n\nWe want numbers **not** in \\( A \\cup B \\cup C \\).\n\nTotal numbers: \\( 1000 \\).\n\nBy inclusion–exclusion:\n\n\\[\n|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|\n\\]\n\n---\n\n### Step 2: Compute each term\n- \\( |A| = \\lfloor 1000/2 \\rfloor = 500 \\)\n- \\( |B| = \\lfloor 1000/3 \\rfloor = 333 \\)\n- \\( |C| = \\lfloor 1000/5 \\rfloor = 200 \\)\n\nIntersections:\n\n- \\( A \\cap B \\) = divisible by 6: \\( \\lfloor 1000/6 \\rfloor = 166 \\)\n- \\( A \\cap C \\) = divisible by 10: \\( \\lfloor 1000/10 \\rfloor = 100 \\)\n- \\( B \\cap C \\) = divisible by 15: \\( \\lfloor 1000/15 \\rfloor = 66 \\)\n\nTriple intersection:\n\n- \\( A \\cap B \\cap C \\) = divisible by 30: \\( \\lfloor 1000/30 \\rfloor = 33 \\)\n\n---\n\n### Step 3: Inclusion–exclusion\n\\[\n|A \\cup B \\cup C| = 500 + 333 + 200 - 166 - 100 - 66 + 33\n\\]\n\\[\n= 1033 - 332 + 33 = 734\n\\]\n\n---\n\n### Step 4: Complement\nNumbers not divisible by 2, 3, or 5:\n\n\\[\n1000 - 734 = 266\n\\]\n\n---\n\nANSWER: 266"
+ },
+ {
+  "test": "math-prob",
+  "ok": true,
+  "tokens": 568,
+  "s": 10.2,
+  "finish": "stop",
+  "answer": "Let's go step-by-step.\n\n---\n\nWe roll two fair dice repeatedly until the sum is either 7 or 11.\n\nWe want the probability that the final sum is 7.\n\n---\n\n**Step 1: Possible sums and their probabilities**\n\nFor two dice:\n\n- Sum = 7: possible pairs: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) → 6 ways.\n- Sum = 11: possible pairs: (5,6), (6,5) → 2 ways.\n\nTotal outcomes for two dice: \\( 36 \\).\n\nSo:\n\n\\[\nP(7) = \\frac{6}{36} = \\frac{1}{6}\n\\]\n\\[\nP(11) = \\frac{2}{36} = \\frac{1}{18}\n\\]\n\n---\n\n**Step 2: Other sums**\n\nOther sums (neither 7 nor 11) have probability:\n\n\\[\n1 - \\frac{1}{6} - \\frac{1}{18} = 1 - \\frac{3}{18} - \\frac{1}{18} = 1 - \\frac{4}{18} = \\frac{14}{18} = \\frac{7}{9}\n\\]\n\n---\n\n**Step 3: Probability final sum is 7**\n\nWe can think of this as a sequence of trials until we get 7 or 11.\n\nLet \\( p_7 = \\frac{1}{6} \\), \\( p_{11} = \\frac{1}{18} \\), \\( p_{\\text{other}} = \\frac{7}{9} \\).\n\nThe probability that the final sum is 7 is:\n\n\\[\nP(\\text{final = 7}) = \\frac{p_7}{p_7 + p_{11}}\n\\]\nbecause each trial is independent, and the \"other\" outcomes just delay the result.\n\n---\n\n**Step 4: Compute**\n\n\\[\np_7 + p_{11} = \\frac{1}{6} + \\frac{1}{18} = \\frac{3}{18} + \\frac{1}{18} = \\frac{4}{18} = \\frac{2}{9}\n\\]\n\nSo:\n\n\\[\nP(\\text{final = 7}) = \\frac{\\frac{1}{6}}{\\frac{2}{9}} = \\frac{1}{6} \\times \\frac{9}{2} = \\frac{9}{12} = \\frac{3}{4} = 0.75\n\\]\n\n---\n\n**Step 5: Decimal answer**\n\n\\[\n\\boxed{0.75}\n\\]\n\nANSWER: 0.75"
+ },
+ {
+  "test": "math-int",
+  "ok": true,
+  "tokens": 652,
+  "s": 8.7,
+  "finish": "stop",
+  "answer": "Alright, let's go step-by-step.\n\nWe want:\n\n\\[\nI = \\int_{0}^{\\pi} \\frac{x \\sin x}{1 + \\cos^2 x} \\, dx\n\\]\n\n---\n\n### Step 1 – Symmetry consideration\n\nLet’s try the substitution \\( x \\to \\pi - x \\).\n\nLet \\( u = \\pi - x \\), then \\( dx = -du \\), and when \\( x=0, u=\\pi \\); when \\( x=\\pi, u=0 \\).\n\nAlso, \\(\\sin(\\pi - u) = \\sin u\\), \\(\\cos(\\pi - u) = -\\cos u\\), so \\(\\cos^2(\\pi - u) = \\cos^2 u\\).\n\nThe integrand becomes:\n\n\\[\n\\frac{(\\pi - u) \\sin u}{1 + \\cos^2 u}\n\\]\n\nSo:\n\n\\[\nI = \\int_{0}^{\\pi} \\frac{x \\sin x}{1 + \\cos^2 x} dx\n\\]\nand also\n\\[\nI = \\int_{0}^{\\pi} \\frac{(\\pi - x) \\sin x}{1 + \\cos^2 x} dx\n\\]\nby renaming \\(u\\) back to \\(x\\).\n\n---\n\n### Step 2 – Add the two forms\n\nAdding:\n\n\\[\n2I = \\int_{0}^{\\pi} \\frac{[x + (\\pi - x)] \\sin x}{1 + \\cos^2 x} dx\n\\]\n\\[\n2I = \\int_{0}^{\\pi} \\frac{\\pi \\sin x}{1 + \\cos^2 x} dx\n\\]\n\\[\nI = \\frac{\\pi}{2} \\int_{0}^{\\pi} \\frac{\\sin x}{1 + \\cos^2 x} dx\n\\]\n\n---\n\n### Step 3 – Evaluate the simpler integral\n\nLet \\( t = \\cos x \\), \\( dt = -\\sin x \\, dx \\).\n\nWhen \\(x=0\\), \\(t=1\\); when \\(x=\\pi\\), \\(t=-1\\).\n\nSo:\n\n\\[\n\\int_{0}^{\\pi} \\frac{\\sin x}{1 + \\cos^2 x} dx = \\int_{1}^{-1} \\frac{-dt}{1 + t^2} = \\int_{-1}^{1} \\frac{dt}{1 + t^2}\n\\]\n\nThat’s \\(\\arctan(t)\\) from \\(-1\\) to \\(1\\):\n\n\\[\n\\arctan(1) - \\arctan(-1) = \\frac{\\pi}{4} - \\left(-\\frac{\\pi}{4}\\right) = \\frac{\\pi}{2}\n\\]\n\n---\n\n### Step 4 – Combine\n\n\\[\nI = \\frac{\\pi}{2} \\cdot \\frac{\\pi}{2} = \\frac{\\pi^2}{4}\n\\]\n\nNumerically:\n\n\\[\n\\frac{\\pi^2}{4} \\approx \\frac{9.8696044}{4} \\approx 2.4674011\n\\]\n\nRounded to 4 decimals: \\(2.4674\\).\n\n---\n\nANSWER: 2.4674"
+ },
+ {
+  "test": "math-mod",
+  "ok": true,
+  "tokens": 543,
+  "s": 8.3,
+  "finish": "stop",
+  "answer": "Alright, let's go step-by-step.\n\nWe want the remainder of \\(7^{2026} \\mod 100\\).\n\n---\n\n### Step 1: Recognize the modulus\nWe are working modulo \\(100\\), which is \\(4 \\times 25\\).  \nWe can use the Chinese Remainder Theorem: compute mod 4 and mod 25 separately, then combine.\n\n---\n\n### Step 2: Mod 4\n\\(7 \\equiv 3 \\pmod{4}\\).  \n\\(3^2 = 9 \\equiv 1 \\pmod{4}\\).  \nSo powers of 3 mod 4 cycle with period 2:  \n- Odd exponent → 3 mod 4  \n- Even exponent → 1 mod 4  \n\n2026 is even, so:\n\n\\[\n7^{2026} \\equiv 1 \\pmod{4}.\n\\]\n\n---\n\n### Step 3: Mod 25\nWe need \\(7^{2026} \\pmod{25}\\).\n\nEuler's theorem: \\(\\varphi(25) = 20\\), and \\(\\gcd(7,25)=1\\), so  \n\\(7^{20} \\equiv 1 \\pmod{25}\\).\n\nNow reduce exponent mod 20:  \n\\(2026 \\div 20 = 101\\) remainder \\(6\\).  \nSo \\(7^{2026} \\equiv 7^6 \\pmod{25}\\).\n\nCompute \\(7^2 = 49 \\equiv -1 \\pmod{25}\\) (since 49 - 50 = -1).  \nThen \\(7^4 \\equiv (-1)^2 = 1 \\pmod{25}\\).  \n\\(7^6 = 7^4 \\cdot 7^2 \\equiv 1 \\cdot (-1) \\equiv -1 \\equiv 24 \\pmod{25}\\).\n\nSo:\n\n\\[\n7^{2026} \\equiv 24 \\pmod{25}.\n\\]\n\n---\n\n### Step 4: Combine via CRT\nWe have:\n\n\\[\nx \\equiv 1 \\pmod{4}, \\quad x \\equiv 24 \\pmod{25}.\n\\]\n\nFrom \\(x \\equiv 24 \\pmod{25}\\), possible values mod 100: 24, 49, 74, 99.  \nCheck mod 4:\n\n- 24 mod 4 = 0 → no  \n- 49 mod 4 = 1 → yes  \n- 74 mod 4 = 2 → no  \n- 99 mod 4 = 3 → no  \n\nSo \\(x = 49\\).\n\n---\n\n### Step 5: Conclusion\nThe remainder is \\(49\\).\n\nANSWER: 49"
+ },
+ {
+  "test": "phys-incline",
+  "ok": true,
+  "tokens": 214,
+  "s": 4.9,
+  "finish": "stop",
+  "answer": "For a solid sphere rolling without slipping, the energy conservation equation is:\n\nPotential energy at top = Translational KE + Rotational KE at bottom\n\nmgh = ½mv² + ½Iω²\n\nFor a solid sphere, I = (2/5)mr², and rolling without slipping means ω = v/r.\n\nSo rotational KE = ½ × (2/5)mr² × (v²/r²) = (1/5)mv².\n\nTotal KE = ½mv² + (1/5)mv² = (7/10)mv².\n\nSetting equal to mgh:\n\nmgh = (7/10)mv² → gh = (7/10)v² → v² = (10/7)gh\n\nv = √[(10/7) × 9.81 × 2.0] = √[(10/7) × 19.62] = √(28.0286) ≈ 5.294 m/s\n\nANSWER: 5.29"
+ },
+ {
+  "test": "phys-rc",
+  "ok": true,
+  "tokens": 292,
+  "s": 4.7,
+  "finish": "stop",
+  "answer": "For an RC discharge circuit, the voltage across the capacitor is given by:\n\n\\[\nV(t) = V_0 e^{-t/(RC)}\n\\]\n\nWhere:  \n- \\( V_0 = 12\\ \\text{V} \\)  \n- \\( V(t) = 3.0\\ \\text{V} \\)  \n- \\( R = 47\\ \\text{k}\\Omega = 47000\\ \\Omega \\)  \n- \\( C = 100\\ \\mu\\text{F} = 100 \\times 10^{-6}\\ \\text{F} = 1.0 \\times 10^{-4}\\ \\text{F} \\)  \n\nFirst, compute \\( RC \\):\n\n\\[\nRC = 47000 \\times 1.0\\times 10^{-4} = 4.7\\ \\text{s}\n\\]\n\nNow solve for \\( t \\):\n\n\\[\n3.0 = 12 e^{-t/4.7}\n\\]\n\\[\n\\frac{3.0}{12} = 0.25 = e^{-t/4.7}\n\\]\n\\[\n\\ln(0.25) = -\\frac{t}{4.7}\n\\]\n\\[\n-1.386294 = -\\frac{t}{4.7}\n\\]\n\\[\nt = 1.386294 \\times 4.7 \\approx 6.5156\\ \\text{s}\n\\]\n\nANSWER: 6.52"
+ },
+ {
+  "test": "phys-orbit",
+  "ok": true,
+  "tokens": 1074,
+  "s": 14.6,
+  "finish": "stop",
+  "answer": "We need to find the altitude of a circular orbit with a period of 12 hours.\n\n**Step 1 – Convert period to seconds**  \n12 hours = 12 × 3600 = 43,200 s.\n\n**Step 2 – Use Kepler’s third law for circular orbit**  \nFor circular orbit:  \nT = 2π √(r³ / GM)  \nRearrange:  \nr³ = (T² GM) / (4π²)\n\n**Step 3 – Plug in values**  \nGM = 3.986 × 10¹⁴ m³/s²  \nT² = (43,200)² = 1,866,240,000 s² (approx 1.86624 × 10⁹)\n\nNumerator: T² GM = 1.86624 × 10⁹ × 3.986 × 10¹⁴  \n= 7.438... × 10²³ (let's compute more precisely):\n\n1.86624 × 3.986 = 7.438...  \nMore precisely:  \n1.86624 × 3.986 ≈ 7.438 (yes)  \nSo 7.438 × 10²³ m³.\n\nDenominator: 4π² ≈ 39.4784176.\n\nr³ = 7.438 × 10²³ / 39.4784 ≈ 1.884 × 10²² m³.\n\n**Step 4 – Cube root**  \nr = (1.884 × 10²²)^(1/3).\n\nCube root of 1.884 ≈ 1.234 (since 1.234³ ≈ 1.879).  \n10²²^(1/3) = 10^(22/3) = 10^7.333... ≈ 2.154 × 10⁷.\n\nMultiply: 1.234 × 2.154 × 10⁷ ≈ 2.658 × 10⁷ m.\n\nLet’s check more precisely:  \n1.884 × 10²² → cube root:  \n(1.884)^(1/3) ≈ 1.234  \n10^(22/3) = 10^7 × 10^(1/3) ≈ 10^7 × 2.154434 ≈ 2.154434 × 10⁷  \nMultiply: 1.234 × 2.154434 ≈ 2.658 (yes) × 10⁷ m = 26,580 km.\n\n**Step 5 – Subtract Earth radius**  \nEarth radius = 6371 km = 6.371 × 10⁶ m.  \nr ≈ 2.658 × 10⁷ m = 26,580 km (geocentric radius).  \nAltitude = 26,580 − 6,371 ≈ 20,209 km.\n\nLet’s refine:  \nMore precise r³:  \nT² = 1,866,240,000 exactly.  \nGM = 3.986 × 10¹⁴.  \nProduct = 1.86624 × 10⁹ × 3.986 × 10¹⁴ = (1.86624 × 3.986) × 10²³.  \n1.86624 × 3.986:  \n1.86624 × 4 = 7.46496, subtract 1.86624 × 0.014 = 0.02612736 → 7.43883264.  \nSo 7.43883264 × 10²³.\n\nDivide by 4π² = 39.47841760435743:  \n7.43883264 / 39.4784176 ≈ 0.18842 (since 39.4784 × 0.18842 ≈ 7.4388).  \nSo r³ ≈ 0.18842 × 10²³ = 1.8842 × 10²² m³.\n\nCube root:  \n(1.8842)^(1/3): ln(1.8842) ≈ 0.6337, /3 ≈ 0.21123, exp ≈ 1.2352.  \n10^(22/3) = 10^7.3333... = 10^7 × 10^(1/3) ≈ 10^7 × 2.15443469.  \nMultiply: 1.2352 × 2.15443469 ≈ 2.661 (approx). Let’s do more carefully:  \n1.2352 × 2.15443469:  \n1.2352 × 2 = 2.4704  \n1.2352 × 0.15443469 ≈ 0.19075  \nSum ≈ 2.66115.  \nSo r ≈ 2.66115 × 10⁷ m = 26,611.5 km.\n\nAltitude = 26,611.5 − 6,371 = 20,240.5 km.\n\nGiven possible rounding, ~20,240 km.\n\n**Step 6 – Final answer**  \nANSWER: 20240"
+ },
+ {
+  "test": "phys-lens",
+  "ok": true,
+  "tokens": 485,
+  "s": 8.6,
+  "finish": "stop",
+  "answer": "Let's go step-by-step.\n\n---\n\n**Step 1: First lens (f₁ = 20 cm)**\n\nObject distance: \\( d_o = 30 \\) cm (positive since it's in front).\n\nLens equation:\n\n\\[\n\\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i}\n\\]\n\\[\n\\frac{1}{20} = \\frac{1}{30} + \\frac{1}{d_i}\n\\]\n\\[\n\\frac{1}{d_i} = \\frac{1}{20} - \\frac{1}{30} = \\frac{3 - 2}{60} = \\frac{1}{60}\n\\]\n\\[\nd_i = 60\\ \\text{cm}\n\\]\n\nSo the first image is 60 cm behind the first lens (real image).\n\n---\n\n**Step 2: Position relative to second lens**\n\nThe second lens is 50 cm behind the first lens.  \nThe first image is 60 cm behind the first lens, so it is \\(60 - 50 = 10\\) cm **behind** the second lens.\n\nThat means for the second lens, the object is **virtual** (on the outgoing side), so object distance is **negative**:  \n\\( d_o^{(2)} = -10 \\) cm.\n\n---\n\n**Step 3: Second lens (f₂ = 10 cm)**\n\nLens equation:\n\n\\[\n\\frac{1}{f_2} = \\frac{1}{d_o^{(2)}} + \\frac{1}{d_i^{(2)}}\n\\]\n\\[\n\\frac{1}{10} = \\frac{1}{-10} + \\frac{1}{d_i^{(2)}}\n\\]\n\\[\n\\frac{1}{10} = -\\frac{1}{10} + \\frac{1}{d_i^{(2)}}\n\\]\n\\[\n\\frac{1}{d_i^{(2)}} = \\frac{1}{10} + \\frac{1}{10} = \\frac{2}{10} = \\frac{1}{5}\n\\]\n\\[\nd_i^{(2)} = 5\\ \\text{cm}\n\\]\n\nPositive means it's **behind** the second lens.\n\n---\n\n**Final Answer:**\n\n\\[\n\\boxed{5}\n\\]\n\nANSWER: 5"
+ }
+]

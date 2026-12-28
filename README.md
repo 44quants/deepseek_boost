@@ -1,7 +1,7 @@
 # deepseek_boost
 
 DeepSeek-V4.1-Flash-1214 (748B parameters, all 384 experts per layer) running locally on two RTX 3090s and 62 GB of RAM at
-**about 30 tokens per second**. The starting point was 3.8 tok/s with llama.cpp.
+**about 27 tokens per second** on mixed text, or **about 42 with [turbo](docs/turbo.md)**. The starting point was 3.8 tok/s with llama.cpp.
 
 It uses [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), an open-source inference engine, with a patch from this
 repository, and a 1.75-bit model from
@@ -22,13 +22,17 @@ repository, and a 1.75-bit model from
 In quant_sieve DeepSeek solved every coding-agent task. For the longest one, `kiln`, the first limit of 15 minutes was too short; with 60 minutes
 the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model tested there, qwen3.8:27b, scored 93.2 and is about three times faster.
 
-By kind of text (1.75-bit, same 16 prompts): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
+**Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct), with no measurable loss in the quality test:
+[docs/turbo.md](docs/turbo.md).
+
+By kind of text (1.75-bit, same 16 prompts, without turbo): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
 
 ## Daily use
 
 ```bash
 deepseek-fast-basalt start          # 1.75-bit model, http://127.0.0.1:8080/v1, ready in about 35 s
 deepseek-fast-basalt start small    # 1.55-bit model
+deepseek-fast-basalt start turbo    # 1.75-bit, about 1.6 times faster; the choice of experts is slightly approximate
 deepseek-fast-basalt start uncensored          # 1.75-bit, does not refuse requests; same speed
 deepseek-fast-basalt start small uncensored    # 1.55-bit, the same
 deepseek-fast-basalt status         # also: restart, log, help
@@ -53,6 +57,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 |---|---|
 | [docs/setup.md](docs/setup.md) | From an empty disk to a running model, on this or another computer; OpenCode; problems and fixes |
 | [docs/how-it-works.md](docs/how-it-works.md) | Why it was slow, how Basalt works, what the patch changes, every setting |
+| [docs/turbo.md](docs/turbo.md) | The faster mode: results, how it works, what was compared, why 300 tok/s is out of reach here |
 | [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how to install and switch them, how they run here without downloading a whole model, what we did and measured, how to add another |
 | [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
 | [docs/blender.md](docs/blender.md) | Let the model build things in Blender: installation, use, safety, what was measured |
@@ -63,9 +68,10 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 | Folder | Contents |
 |---|---|
 | `scripts/` | Installation, daily use and benchmarks. Every script is described in [scripts/README.md](scripts/README.md) |
-| `patches/` | `basalt-3090-final.patch` is the one in use. `tight-spill.patch` is only our own change, without the upstream commits |
+| `patches/` | `basalt-3090-final.patch` is the one in use, `basalt-3090-turbo.patch` the one for turbo. `tight-spill.patch` is only our own change, without the upstream commits |
 | `results/` | Every benchmark's answers and speeds as JSON; `results/logs/` has engine logs and power recordings |
 | `tools/cache-sim/` | Recorded expert lookups and a simulator that replays them against cache policies |
+| `tools/limits/` | Two calculations behind [docs/turbo.md](docs/turbo.md): the time of a step, and the best possible placement of experts |
 | `examples/blender-ai/` | OpenCode settings and working rules for a Blender project folder |
 | `archive/` | The start script of the rejected pruned model |
 

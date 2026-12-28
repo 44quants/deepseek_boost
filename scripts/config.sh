@@ -7,6 +7,7 @@ LOGS=$DEEPSEEK_ROOT/logs; mkdir -p "$LOGS"
 MODEL_175=$DEEPSEEK_ROOT/models/DeepSeek-V4.1-Flash-1214-STQ-1.750bpw-v2.basalt
 MODEL_155=$DEEPSEEK_ROOT/models/DeepSeek-V4.1-Flash-1214-STQ-exp-test.basalt
 export MODEL=${MODEL:-$MODEL_175}
+ENGINE_TURBO=$DEEPSEEK_ROOT/engine-next          # newer engine for "start turbo", built by setup.sh engine-turbo
 UNCENSORED=$DEEPSEEK_ROOT/models/uncensored      # small files with replacement matrices, made by setup.sh uncensored
 export GPUS=${GPUS:-1,0}            # the main card first: here card 1, because card 0 also draws the desktop
 RAM_GIB=${RAM_GIB:-45}              # RAM the model may lock

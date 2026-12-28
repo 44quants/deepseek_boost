@@ -31,6 +31,7 @@ export DEEPSEEK_ROOT=/path/on/fast/nvme CUDA_HOME=/usr/local/cuda
 scripts/setup.sh engine test     # clone, patch, build (3m43s here), then the number-format accuracy test
 scripts/setup.sh model           # 300 GB download, then the SHA-256 check
 scripts/setup.sh model-small     # optional: the 1.55-bit model, 287 GB
+scripts/setup.sh engine-turbo    # optional: the newer engine for "start turbo" (docs/turbo.md)
 scripts/setup.sh uncensored      # optional: the uncensored versions of the models above, 2.9 GB (docs/uncensored.md)
 ```
 
@@ -167,6 +168,7 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `VISION` | `dynamic` | Image input with `deepseek.sh`: it borrows GPU memory only while it reads a picture. `off` = text only |
 | `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
+| `TURBO_SKIP` | `0` | Only with `start turbo`: 3 is a little faster, with a small loss of quality ([turbo.md](turbo.md)) |
 | `PORT` | `8080` | `8091` for the benchmarks |
 | `JOBS` | all cores | Parallel jobs when building the engine; fewer need less RAM |
 | `NICE` | `5` | Priority of the server; higher gives way more to other programs |
@@ -193,7 +195,8 @@ does not need the unlock.
 Memory the models need to avoid the SSD entirely (GPU memory + free RAM): 122.1 GiB for 1.75-bit, 109.4 GiB for 1.55-bit.
 This computer has about 93 GiB, which is why the SSD matters here.
 
-**More RAM is the simplest upgrade:** with 128 GB nothing would have to be read from the SSD while generating.
+With 128 GB of RAM nothing would have to be read from the SSD while generating. On this computer that would give only an estimated 10-20%
+([turbo.md](turbo.md#why-not-300-tokens-per-second)).
 
 ## 7. Problems
 

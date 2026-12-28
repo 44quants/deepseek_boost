@@ -114,7 +114,7 @@ gives 3-4 tokens.
 | Other measured parts | about 5 ms |
 | Not measured separately | 7-18 ms |
 
-So the next gains would come from fewer SSD reads (more RAM, a smaller model) and a faster CPU.
+So the next gain had to come from needing fewer experts from the CPU and the SSD. That is what [turbo](turbo.md) does.
 
 ## Quality
 

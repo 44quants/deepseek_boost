@@ -1,0 +1,8 @@
+5100 positions in 20 pieces of text
+current-175    perplexity 2.7324  divergence 0.3263  same word 85.02%
+turbo          perplexity 2.7327  divergence 0.3290  same word 85.06% | divergence +0.0027 [-0.0019 +0.0076] | same word +0.0392 [-0.3529 +0.4314]
+turbo-skip5-all perplexity 2.7272  divergence 0.3284  same word 84.51% | divergence +0.0021 [-0.0028 +0.0070] | same word -0.5098 [-0.9216 -0.0980]
+turbo-skip4-all perplexity 2.7397  divergence 0.3348  same word 84.73% | divergence +0.0085 [+0.0031 +0.0137] | same word -0.2941 [-0.8431 +0.1765]
+turbo-skip3-ssd perplexity 2.7396  divergence 0.3329  same word 85.06% | divergence +0.0066 [+0.0030 +0.0101] | same word +0.0392 [-0.4706 +0.5490]
+turbo-skip3-all perplexity 2.7574  divergence 0.3445  same word 84.67% | divergence +0.0182 [+0.0099 +0.0273] | same word -0.3529 [-1.0000 +0.2941]
+current-155    perplexity 3.0179  divergence 0.4456  same word 81.55% | divergence +0.1193 [+0.0865 +0.1568] | same word -3.4706 [-4.9020 -2.2157]

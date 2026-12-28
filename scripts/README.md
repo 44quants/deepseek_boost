@@ -6,8 +6,8 @@
 
 | Script | Use |
 |---|---|
-| `deepseek.sh start [small] [uncensored]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
-| `setup.sh STEP...` | Installs everything: `engine`, `test`, `model`, `model-small`, `uncensored`, `verify` |
+| `deepseek.sh start [small] [uncensored] [turbo]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
+| `setup.sh STEP...` | Installs everything: `engine`, `engine-turbo`, `test`, `model`, `model-small`, `uncensored`, `verify` |
 | `fetch_uncensored.py` | Used by `setup.sh uncensored`: fetches only the changed matrices of the uncensored versions ([docs/uncensored.md](../docs/uncensored.md)) |
 | `blender-ai.sh [file.blend]` | Opens Blender, in a sandbox, so that the model can control it ([docs/blender.md](../docs/blender.md)). In the PATH as `blender-ai` |
 | `config.sh` | Paths and engine settings. Not run directly |
@@ -26,6 +26,8 @@ These start and stop their own server on port 8091. **They do not cap the GPU cl
 |---|---|---|
 | `varied.sh LABEL` | The honest speed test: 16 different prompts, each asked once, with a power log | 4 min |
 | `hard.sh LABEL` | 12 coding, maths and physics tasks with checked answers. `BENCH_ARGS="--think --max 6000"` turns thinking on | 3-6 min |
+| `quality.sh LABEL` | How far the predictions are from the full-precision model, at 5,100 text positions; `TURBO=1` tests turbo. The most sensitive quality test here | 7 min |
+| `quality_compare.py BASELINE LABEL...` | Compares `quality.sh` runs and says whether a difference is measurable. Needs no GPU | seconds |
 | `sweep.sh LABEL` | Quick comparison: a few prompts, asked twice. The second pass is faster than real use | 1-3 min |
 | `compare.sh` | Runs `sweep.sh` for several settings, one per input line: `LABEL ENV=value \| engine options` | per line as above |
 

@@ -178,6 +178,12 @@ A new OpenCode chat took 70 s to its first word. What was tried, in this order (
 | Also saving short prompts | **7.3 s with titles** |
 | `--prompt-cache-every 2048`, for more checkpoints inside a prompt, so that another folder could reuse most of it | Refused at start: this engine has it only for another model, Qwen4 |
 
+### Turbo (2026-12-28)
+
+Letting the model prefer experts that a GPU already holds gave 42.3 instead of 26.5 tok/s on the 16 prompts, without a measurable loss of quality.
+All settings, the numbers and the limits of this computer: [turbo.md](turbo.md). Labels `varied-dec28-*`, `hard-dec28-*`; logs `quality-dec28.txt`,
+`screen-dec28.txt` and `turbo-final-dec28.txt`.
+
 ### The uncensored versions (2026-12-27)
 
 Two published uncensored versions run as our model plus a small file with replacement matrices. They are as fast as the normal model,
@@ -188,6 +194,8 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 
 | What happened | Lesson |
 |---|---|
+| The options that made turbo possible were in the engine from the start and were not tried for two days | Read the engine's list of options before writing a patch |
+| The fastest turbo setting looked best until the quality test showed a real loss; 12/12 on the tasks did not show it | Use `quality.sh`; the 12 tasks are too easy |
 | Two instant power cuts during benchmarks | [power-cuts.md](power-cuts.md) |
 | The first explanation, a simple overload, was wrong: the second cut came at about 400 W for both GPUs, with 250 W limits set | Log power to disk before drawing conclusions |
 | A download paused with `kill -STOP` was treated as ended and failed after 60 GB | Let downloads run, or stop and resume them properly |
@@ -200,7 +208,9 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 
 ## 7. Not done, ideas for later
 
-- **128 GB of RAM** would remove the SSD from the loop. This is probably the largest gain available.
+- **128 GB of RAM** would remove the SSD from the loop. By the formula in [turbo.md](turbo.md#why-not-300-tokens-per-second) that gives only 10-20%, not the largest gain, as
+  this document said before.
+- Run quant_sieve and a long OpenCode session with [turbo](turbo.md).
 - Join the power supply's rails, then test without the clock cap: [checklist](power-cuts.md#to-do-join-the-power-supplys-rails). The cap's cost was not measured.
 - Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.

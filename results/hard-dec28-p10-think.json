@@ -1,0 +1,98 @@
+[
+ {
+  "test": "code-expr",
+  "ok": true,
+  "tokens": 5252,
+  "s": 96.2,
+  "finish": "stop",
+  "answer": "```python\ndef evaluate(s):\n    if not isinstance(s, str):\n        raise ValueError(\"input must be a string\")\n\n    class _Parser:\n        def __init__(self, text):\n            self.s = text\n            self.i = 0\n            self.n = len(text)\n\n        def _skip_ws(self):\n            while self.i < self.n and self.s[self.i].isspace():\n                self.i += 1\n\n        def parse(self):\n            self._skip_ws()\n            if self.i >= self.n:\n                raise ValueError(\"empty expression\")\n            value = self._expr()\n            self._skip_ws()\n            if self.i != self.n:\n                raise ValueError(\"unexpected trailing input\")\n            return value\n\n        def _expr(self):\n            value = self._term()\n            while True:\n                self._skip_ws()\n                if self.i < self.n and self.s[self.i] in \"+-\":\n                    op = self.s[self.i]\n                    self.i += 1\n                    rhs = self._term()\n                    if op == \"+\":\n                        value += rhs\n                    else:\n                        value -= rhs\n                else:\n                    break\n            return value\n\n        def _term(self):\n            value = self._unary()\n            while True:\n                self._skip_ws()\n                if self.i < self.n and self.s[self.i] in \"*/\":\n                    op = self.s[self.i]\n                    self.i += 1\n                    rhs = self._unary()\n                    if op == \"*\":\n                        value *= rhs\n                    else:\n                        value /= rhs\n                else:\n                    break\n            return value\n\n        def _unary(self):\n            self._skip_ws()\n            if self.i < self.n and self.s[self.i] == \"-\":\n                self.i += 1\n                return -self._unary()\n            return self._power()\n\n        def _power(self):\n            base = self._primary()\n            self._skip_ws()\n            if self.i < self.n and self.s[self.i] == \"^\":\n                self.i += 1\n                exponent = self._unary()\n                return base ** exponent\n            return base\n\n        def _primary(self):\n            self._skip_ws()\n            if self.i >= self.n:\n                raise ValueError(\"unexpected end of input\")\n\n            ch = self.s[self.i]\n            if ch == \"(\":\n                self.i += 1\n                value = self._expr()\n                self._skip_ws()\n                if self.i >= self.n or self.s[self.i] != \")\":\n                    raise ValueError(\"missing closing parenthesis\")\n                self.i += 1\n                return value\n\n            if (\"0\" <= ch <= \"9\") or ch == \".\":\n                return self._number()\n\n            raise ValueError(\"unexpected character\")\n\n        def _number(self):\n            self._skip_ws()\n            start = self.i\n            digits = 0\n\n            while self.i < self.n and \"0\" <= self.s[self.i] <= \"9\":\n                self.i += 1\n                digits += 1\n\n            if self.i < self.n and self.s[self.i] == \".\":\n                self.i += 1\n                while self.i < self.n and \"0\" <= self.s[self.i] <= \"9\":\n                    self.i += 1\n                    digits += 1\n\n            if digits == 0:\n                raise ValueError(\"invalid number\")\n\n            token = self.s[start:self.i]\n            try:\n                return float(token)\n            except ValueError:\n                raise ValueError(\"invalid number\")\n\n    return _Parser(s).parse()\n```"
+ },
+ {
+  "test": "code-interval",
+  "ok": true,
+  "tokens": 2927,
+  "s": 62.6,
+  "finish": "stop",
+  "answer": "```python\nimport heapq\n\ndef min_rooms_schedule(meetings):\n    n = len(meetings)\n    result = [0] * n\n    order = sorted(range(n), key=lambda i: (meetings[i][0], meetings[i][1]))\n    active = []\n    next_room = 0\n\n    for i in order:\n        start, end = meetings[i]\n        if start == end:\n            result[i] = 0\n            continue\n\n        if active and active[0][0] <= start:\n            _, room = heapq.heappop(active)\n        else:\n            room = next_room\n            next_room += 1\n\n        result[i] = room\n        heapq.heappush(active, (end, room))\n\n    return result\n```"
+ },
+ {
+  "test": "code-lis",
+  "ok": true,
+  "tokens": 706,
+  "s": 16.6,
+  "finish": "stop",
+  "answer": "```python\nfrom bisect import bisect_left\n\ndef lis(a):\n    tails = []\n    tail_indices = []\n    prev = [-1] * len(a)\n\n    for i, x in enumerate(a):\n        pos = bisect_left(tails, x)\n\n        if pos == len(tails):\n            tails.append(x)\n            tail_indices.append(i)\n        else:\n            tails[pos] = x\n            tail_indices[pos] = i\n\n        if pos > 0:\n            prev[i] = tail_indices[pos - 1]\n\n    if not tail_indices:\n        return []\n\n    idx = tail_indices[-1]\n    result = []\n    while idx != -1:\n        result.append(a[idx])\n        idx = prev[idx]\n\n    result.reverse()\n    return result\n```"
+ },
+ {
+  "test": "code-bug",
+  "ok": true,
+  "tokens": 160,
+  "s": 9.1,
+  "finish": "stop",
+  "answer": "```python\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```"
+ },
+ {
+  "test": "math-count",
+  "ok": true,
+  "tokens": 346,
+  "s": 9.7,
+  "finish": "stop",
+  "answer": "Count numbers ≤1000 coprime to 30. Since \\(1000=33\\cdot30+10\\), each full block of 30 contributes \\(\\varphi(30)=8\\) numbers, giving \\(33\\cdot8=264\\). Among 1–10, only 1 and 7 qualify, adding 2. Total: \\(266\\).\n\nANSWER: 266"
+ },
+ {
+  "test": "math-prob",
+  "ok": true,
+  "tokens": 215,
+  "s": 6.7,
+  "finish": "stop",
+  "answer": "The probability that the final sum is 7 is\n\n\\[\n\\frac{P(\\text{sum }7)}{P(\\text{sum }7)+P(\\text{sum }11)}\n=\\frac{6/36}{6/36+2/36}\n=\\frac{6}{8}=0.75.\n\\]\n\nANSWER: 0.75"
+ },
+ {
+  "test": "math-int",
+  "ok": true,
+  "tokens": 628,
+  "s": 13.0,
+  "finish": "stop",
+  "answer": "Using \\(t=\\cos x\\), the integral becomes\n\\[\n\\int_{-1}^{1}\\frac{\\arccos(t)}{1+t^2}\\,dt.\n\\]\nPairing \\(t\\) and \\(-t\\) gives\n\\[\n\\int_0^1 \\frac{\\pi}{1+t^2}\\,dt=\\pi\\arctan(1)=\\frac{\\pi^2}{4}\\approx 2.4674011.\n\\]\nTo 4 decimals: \\(2.4674\\).\n\nANSWER: 2.4674"
+ },
+ {
+  "test": "math-mod",
+  "ok": true,
+  "tokens": 246,
+  "s": 5.9,
+  "finish": "stop",
+  "answer": "Since \\(7^4 \\equiv 1 \\pmod{100}\\), reduce the exponent modulo \\(4\\):\n\n\\[\n2026 \\equiv 2 \\pmod{4}\n\\]\n\nThus,\n\n\\[\n7^{2026} \\equiv 7^2 \\equiv 49 \\pmod{100}.\n\\]\n\nANSWER: 49"
+ },
+ {
+  "test": "phys-incline",
+  "ok": true,
+  "tokens": 681,
+  "s": 13.1,
+  "finish": "stop",
+  "answer": "Energy conservation for a solid sphere rolling without slipping:\n\n\\[\nmgh=\\frac12 mv^2+\\frac12 I\\omega^2,\\qquad I=\\frac25 mR^2,\\quad \\omega=\\frac vR\n\\]\n\n\\[\nmgh=\\frac12 mv^2+\\frac15 mv^2=\\frac{7}{10}mv^2\n\\]\n\n\\[\nv=\\sqrt{\\frac{10}{7}gh}\n=\\sqrt{\\frac{10}{7}(9.81)(2.0)}\n\\approx 5.294\\ \\text{m/s}\n\\]\n\nANSWER: 5.294"
+ },
+ {
+  "test": "phys-rc",
+  "ok": true,
+  "tokens": 247,
+  "s": 6.3,
+  "finish": "stop",
+  "answer": "The RC time constant is \\(RC = 47{,}000 \\times 100\\times10^{-6} = 4.7\\ \\text{s}\\).\n\nUsing \\(V(t)=V_0 e^{-t/RC}\\):\n\\[\n3=12e^{-t/4.7}\n\\]\n\\[\nt=4.7\\ln(4)\\approx 6.52\\ \\text{s}\n\\]\n\nANSWER: 6.52"
+ },
+ {
+  "test": "phys-orbit",
+  "ok": true,
+  "tokens": 1845,
+  "s": 27.9,
+  "finish": "stop",
+  "answer": "For a circular orbit,\n\\[\nT=2\\pi\\sqrt{\\frac{r^3}{GM}}\n\\Rightarrow r=\\left(GM\\left(\\frac{T}{2\\pi}\\right)^2\\right)^{1/3}.\n\\]\nWith \\(T=12\\text{ h}=43200\\text{ s}\\) and \\(GM=3.986\\times10^{14}\\ \\mathrm{m^3/s^2}\\),\n\\[\nr \\approx 2.6610\\times10^7\\ \\mathrm{m}=26610.2\\ \\mathrm{km}.\n\\]\nAltitude above Earth’s surface:\n\\[\nh=r-R_E\\approx 26610.2-6371=20239.2\\ \\mathrm{km}.\n\\]\n\nANSWER: 20239.2"
+ },
+ {
+  "test": "phys-lens",
+  "ok": true,
+  "tokens": 738,
+  "s": 15.9,
+  "finish": "stop",
+  "answer": "First lens:\n\\[\n\\frac{1}{f}=\\frac{1}{d_o}+\\frac{1}{d_i}\n\\Rightarrow \\frac{1}{20}=\\frac{1}{30}+\\frac{1}{d_i}\n\\Rightarrow d_i=60\\text{ cm}\n\\]\nThis image is \\(60-50=10\\) cm beyond the second lens, so it acts as a virtual object at \\(d_o=-10\\) cm for the second lens.\n\nSecond lens:\n\\[\n\\frac{1}{10}=\\frac{1}{-10}+\\frac{1}{d_i}\n\\Rightarrow d_i=5\\text{ cm}\n\\]\nThus the final image is 5 cm behind the second lens.\n\nANSWER: 5"
+ }
+]

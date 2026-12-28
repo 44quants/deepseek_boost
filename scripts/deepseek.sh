@@ -6,6 +6,7 @@
 #   deepseek-fast-basalt start small               1.55-bit (a little faster, weaker in some languages and trivia)
 #   deepseek-fast-basalt start uncensored          1.75-bit, uncensored
 #   deepseek-fast-basalt start small uncensored    1.55-bit, uncensored
+#   deepseek-fast-basalt start turbo               About 1.6 times faster (docs/turbo.md); also combines with the words above
 #       "uncensored" is Cloudroom's version; write "openuncensored" for the other one (docs/uncensored.md)
 #   deepseek-fast-basalt stop           Stop it (frees the GPUs and RAM)
 #   deepseek-fast-basalt restart        Stop + start (takes the same words as start)
@@ -38,11 +39,16 @@ cmd_start() {
     small) export MODEL=$MODEL_155 ;;
     uncensored) edits=cloudroom ;;
     openuncensored) edits=openuncensored ;;
-    *) echo "unknown model: $a (known: small, uncensored, or both)"; return 1 ;;
+    turbo) export TURBO=1 BASALT=$ENGINE_TURBO ;;
+    *) echo "unknown word: $a (known: small, uncensored, turbo, in any combination)"; return 1 ;;
   esac; done
   if [ -n "$edits" ]; then
     export EDITS=$UNCENSORED/$edits.safetensors ALIAS; ALIAS=$(basename "$MODEL" .basalt)-$edits
     [ -f "$EDITS" ] || { echo "No file $EDITS. Run: $D/setup.sh uncensored"; return 1; }
+  fi
+  if [ -n "${TURBO:-}" ]; then
+    export ALIAS=${ALIAS:-$(basename "$MODEL" .basalt)}-turbo
+    [ -x "$BASALT/bin/basalt" ] || { echo "No turbo engine in $BASALT. Run: $D/setup.sh engine-turbo"; return 1; }
   fi
   if running; then echo "already running"; cmd_status; return 0; fi
   [ -x "$BASALT/bin/basalt" ] || { echo "No engine in $BASALT. Run: $D/setup.sh engine"; return 1; }
@@ -109,6 +115,6 @@ case "${1:-help}" in
   restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
