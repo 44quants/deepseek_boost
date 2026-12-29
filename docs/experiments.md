@@ -16,7 +16,7 @@ answer, without reading the prompt.
 | + swaps on both cards | 25 | Kept |
 | + GPU clock cap (against power cuts), 16 fresh prompts | 26.5 | Kept; stricter test than the rows above |
 | + newer CPU code, 45 GiB of RAM, tuned swapping | 27.6-28.3 | **Default** |
-| The same with the 1.55-bit model | 29.4 | Optional |
+| The same with the 1.55-bit model | 29.4 | Optional; with turbo it is not faster than the 1.75-bit one ([turbo.md](turbo.md#with-the-155-bit-model)) |
 
 ## How speed was measured, and one trap
 
@@ -216,7 +216,6 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 - Compare speed and power with the tensor-core unlock off ([power-cuts.md](power-cuts.md)).
 - Upstream's faster GPU code for this format (`ac589272c`, PR #4116) is not in the patch.
 - Give the 12 hard tasks to the old 3-bit model, and find harder tasks that separate the 1.75-bit and 1.55-bit models.
-- Test the 1.55-bit model with thinking on.
 - Reuse saved prompts in another folder or on another day: `--prompt-cache-every` for DeepSeek in the engine, or an OpenCode plugin that moves the
   date and folder out of the system prompt.
 - Offer the patch to the Basalt project. Nothing has been sent to them.

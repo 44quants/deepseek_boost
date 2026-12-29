@@ -164,12 +164,22 @@ The first number in each cell counts the newest try, as quant_sieve does. Only t
 `crowned-player` could be read in two ways: if the player with the crown wins when both show the same token, it was unclear whether that round still counts as a draw. The
 question now says directly when the crown changes hands. All ten models in quant_sieve were asked again once, and all were right.
 
-**It can get stuck in a loop.** In `no-letter-e` (describe autumn without the letter "e") it went through the same list of 800 words 75 times, until the limit of
-15 minutes. Asked 8 times in total, with the same settings, it looped twice, was right five times and once used an "e". The other three versions were asked once each and
-were right, so it is open whether turbo, the uncensored matrices or the two together cause this. The 1.55-bit model without turbo also looped on this question. If an
-answer does not end, stop it and ask again: with turbo the same question can take another path.
+**Loops.** In `no-letter-e` (describe autumn without the letter "e") it once went through the same list of 800 words 75 times, until the limit of 15 minutes. Turbo
+and the uncensored files are not the cause: the normal model runs away on this question about as often, see [turbo.md](turbo.md#endless-thinking).
 
-The 1.55-bit uncensored version was only checked to start and answer; its speed and quality were not measured, because the 1.75-bit one brought no speed gain.
+### The 1.55-bit versions (2026-12-29)
+
+`start small uncensored` and `start small turbo uncensored` both work. With turbo, the 1.75-bit one is better and just as fast:
+
+| | 1.55-bit, uncensored | 1.55-bit, turbo uncensored | **1.75-bit, turbo uncensored** |
+|---|---:|---:|---:|
+| Requests refused, of 20 | not tested | 0 | 0 |
+| quant_sieve, 120 questions | 96.7 | 93.2 | **97.2** |
+| Coding tasks solved | 12 of 12 | 11 | **12** |
+| Answering time | 99 min | 72 min | **67 min** |
+
+The turbo uncensored one lost most of its points on two questions: an endless loop in a Polish application letter, and the coding task `live-wires`, where its finished
+solution was correct but it kept working past the limit of 15 minutes. All four 1.55-bit versions share the same small weaknesses: [turbo.md](turbo.md#with-the-155-bit-model).
 
 ## What we did, in order (2026-12-27)
 
@@ -184,7 +194,7 @@ The 1.55-bit uncensored version was only checked to start and answer; its speed 
 7. **Checked refusals** with 10 requests, thinking off and on, and read the answers. Cloudroom became the default.
 8. **Ran all 120 questions of quant_sieve** on the 1.75-bit Cloudroom version: 97.4 against 98.2 for the normal one, after
    `kiln` was repeated with more time, the open questions with corrected grading, and one logic question with a clearer wording.
-9. **Started the 1.55-bit version once** and asked one question. It was not measured further, because the first one brought no extra speed.
+9. **Started the 1.55-bit version once** and asked one question. It was measured on 2026-12-29 (see Quality).
 
 An uncensored model had already been tried on the first day: the pruned `K128A`. It fits in the graphics cards and is very fast, but two thirds of
 its experts are missing and its answers were broken ([experiments.md](experiments.md)). The two versions here keep all experts.

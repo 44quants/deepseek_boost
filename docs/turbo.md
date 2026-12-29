@@ -26,13 +26,54 @@ translations, summaries), judged by Claude Opus 5.6, differ. They were asked twi
 ones 97.2 and 98.2. So a difference of one point is chance. The second answers were judged without the model names and count in the table. Turbo also wrote 16% fewer
 tokens (144 against 171 thousand), mostly in one task, which is part of the time saved and may differ in another run.
 
-**With `uncensored`** it is as fast, but it got stuck in a loop on one question in 2 of 8 tries: [uncensored.md](uncensored.md#together-with-turbo-2026-12-28).
+**With `uncensored`** it is as fast and scores the same: [uncensored.md](uncensored.md#together-with-turbo-2026-12-28).
 
-**With the 1.55-bit model** (`start small turbo`): 39.0 tok/s on the same 16 prompts, asked once (`varied-v155-turbo`). Another program was working on the computer
-during this test, so the real speed may be higher and the comparison with the 1.75-bit model (42.3) is open. To be measured again. Its quality with turbo was not
-tested, and `start small turbo uncensored` was not tested at all.
+**Long chats** (2026-12-29, `scripts/growchat.py`, one chat growing to 242,000 tokens): turbo wrote 22, 28, 30 and 32 tok/s at 51, 115, 182 and 242 thousand tokens, and found
+the fact from the start each time. Normal mode wrote 21, 23, 27 and 26 on 27 December, with Blender open. So the gain is smaller there than with short prompts.
+Reading is as fast as before (370-450 tok/s).
 
 **Not tested:** long agent sessions in OpenCode, and Blender. The divergence test uses English encyclopedia text only.
+
+## With the 1.55-bit model
+
+`start small turbo` works, but there is no reason to use it: **it is not faster than the 1.75-bit model with turbo, and less accurate** (2026-12-29, nothing else running):
+
+| | 1.55-bit | 1.55-bit, turbo | **1.75-bit, turbo** |
+|---|---:|---:|---:|
+| 16 different prompts, two runs with turbo | 29.6 tok/s | 39.3 and 40.0 | **40.3 and 41.8** |
+| Divergence from the full-precision model | 0.4456 | 0.4495 | **0.3290** |
+| quant_sieve, 120 questions | 96.5 | 95.9 | **97.2** |
+| The same: answering time | 124 min | 69 min | **66 min** |
+
+Without turbo the smaller file helps, because fewer experts have to come from the RAM and the SSD. Turbo already avoids most of those, so little is left to gain.
+Turbo does not measurably lower the quality of the 1.55-bit model either (+0.004, range -0.002 to +0.010).
+
+Weaknesses that the four 1.55-bit versions (with and without turbo and uncensored) share and no 1.75-bit version showed in the ranking: asked to correct a Polish sentence, they
+also change a word that was right ("masełko" to "masło", 4 of 4), and a town name stays undeclined in a letter (3 of 4). Each of the four also got stuck in endless thinking once in the 120 questions; of the 1.75-bit
+versions only turbo uncensored did, in its first tries.
+
+## Endless thinking
+
+Sometimes the model repeats itself in its thinking ("Need final. Need answer. Need final...") and never answers. `scripts/loops.py` asks one question that provokes
+this (describe autumn without the letter "e"), 20 times per version (2026-12-29, `results/loops-dec29.json`, log `night-dec29.txt`). "Cut" means that the thinking reached the test's limit of 9,000 tokens:
+
+| 1.75-bit version | Temperature | Cut | Right in the end |
+|---|---:|---:|---:|
+| Normal | 0 | 7 of 20 | 19 |
+| Turbo | 0 | 6 | 16 |
+| Uncensored | 0 | 10 | 16 |
+| Turbo uncensored | 0 | 6 | 18 |
+| Turbo uncensored | 0.6 | 1 | 19 |
+
+- **Turbo is not the cause.** The normal model runs away about as often.
+- **Temperature 0 makes it more likely** (6 against 1; 20 tries are too few to be sure). Without a temperature in the request the server uses 1.0.
+- **A limit on the thinking cures it:** the engine then ends the thinking and the model answers, usually correctly.
+
+The limit was checked with 500 tokens: the thinking ended there and the answer was right. With 32,000 no loop happened in 8 tries, so at that length it is untested.
+
+So **`start turbo` now ends the thinking after 32,000 tokens** (`THINK_LIMIT`, `0` turns it off). The longest single thinking step in any solved quant_sieve task had
+28,827 tokens, so none of them would have been cut. OpenCode is not affected: it sends its own, smaller limit with every request. The normal start is unchanged; to use
+the limit there: `THINK_LIMIT=32000 deepseek-fast-basalt start`.
 
 ## How it works
 

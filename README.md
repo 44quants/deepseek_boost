@@ -24,6 +24,7 @@ the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model test
 
 **Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct), with no measurable loss in the quality test. The 120 questions of
 quant_sieve took 67 instead of 104 minutes, with the same quality (97.2, a difference within chance): [docs/turbo.md](docs/turbo.md).
+With turbo the 1.55-bit model is not faster than the 1.75-bit one (39-40 against 40-42 tok/s) and still less accurate, so use `start turbo` without `small`.
 
 By kind of text (1.75-bit, same 16 prompts, without turbo): code 30, reasoning 33-35, English prose 26-27, Polish 24 tok/s.
 
@@ -34,7 +35,7 @@ deepseek-fast-basalt start          # 1.75-bit model, http://127.0.0.1:8080/v1, 
 deepseek-fast-basalt start small    # 1.55-bit model
 deepseek-fast-basalt start turbo    # 1.75-bit, about 1.6 times faster; the choice of experts is slightly approximate
 deepseek-fast-basalt start uncensored          # 1.75-bit, does not refuse requests; same speed
-deepseek-fast-basalt start small uncensored    # 1.55-bit, the same
+deepseek-fast-basalt start turbo uncensored    # both; the words can be combined freely, also with small
 deepseek-fast-basalt status         # also: restart, log, help
 deepseek-fast-basalt stop
 ```

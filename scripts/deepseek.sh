@@ -19,7 +19,8 @@
 #   deepseek-fast-basalt help           This text
 #
 # Options, set before the command: CTX=262144 (context length), RAM_GIB=45 (RAM the model may lock), PORT=8080,
-#   PROMPT_CACHE_GIB=8 (disk space for prompts already read; 0 = off), VISION=dynamic (reads images; off = text only)
+#   PROMPT_CACHE_GIB=8 (disk space for prompts already read; 0 = off), VISION=dynamic (reads images; off = text only),
+#   THINK_LIMIT=32000 (after so many tokens the thinking ends and the answer starts, against endless loops; 0 = off; on by default only with turbo)
 # Example: RAM_GIB=40 deepseek-fast-basalt start
 #
 # The first start after a boot asks for the sudo password: it caps the GPU clocks, because the PC lost power twice under this
@@ -42,7 +43,7 @@ cmd_start() {
     small) export MODEL=$MODEL_155 ;;
     uncensored) edits=cloudroom ;;
     openuncensored) edits=openuncensored ;;
-    turbo) export TURBO=1 BASALT=$ENGINE_TURBO ;;
+    turbo) export TURBO=1 BASALT=$ENGINE_TURBO THINK_LIMIT=${THINK_LIMIT:-32000} ;;
     *) echo "unknown word: $a (known: small, uncensored, turbo, in any combination)"; return 1 ;;
   esac; done
   if [ -n "$edits" ]; then
@@ -118,6 +119,6 @@ case "${1:-help}" in
   restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

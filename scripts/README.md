@@ -6,7 +6,7 @@
 
 | Script | Use |
 |---|---|
-| `deepseek.sh start [small] [uncensored] [turbo]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
+| `deepseek.sh start [small] [turbo] [uncensored]\|stop\|restart\|status\|log` | **Controls the model** on port 8080. `start` caps the GPU clocks and checks free RAM and the port. In the PATH as `deepseek-fast-basalt` |
 | `setup.sh STEP...` | Installs everything: `engine`, `engine-turbo`, `test`, `model`, `model-small`, `uncensored`, `verify` |
 | `fetch_uncensored.py` | Used by `setup.sh uncensored`: fetches only the changed matrices of the uncensored versions ([docs/uncensored.md](../docs/uncensored.md)) |
 | `blender-ai.sh [file.blend]` | Opens Blender, in a sandbox, so that the model can control it ([docs/blender.md](../docs/blender.md)). In the PATH as `blender-ai` |
@@ -39,6 +39,7 @@ These need a server that is already running:
 | `bench_api.py URL LABEL [--think] [--max N] [--only code,math,...]` | The 7 short checks behind `sweep.sh`; works with any OpenAI-compatible server |
 | `trace_prompts.py URL DUMP OUT.json [max_tokens]` | The 16 prompts behind `varied.sh`; also records expert lookups for `tools/cache-sim` |
 | `refusals.py URL LABEL [--think]` | 10 harmless requests that careful models tend to refuse |
+| `loops.py URL LABEL [TRIES] [TEMPERATURE]` | How often the thinking runs away: one question that provokes it, asked 20 times. 20-30 minutes |
 | `growchat.py` | One chat that grows to about 242,000 tokens: reading and writing speed at each size, and whether a fact from the start is still found. 11 minutes |
 | `longctx.py URL FILE CHARS` | Long-prompt test: hides a fact in a source file, asks for it, then asks a follow-up question |
 

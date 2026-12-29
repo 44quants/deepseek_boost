@@ -168,6 +168,7 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `VISION` | `dynamic` | Image input with `deepseek.sh`: it borrows GPU memory only while it reads a picture. `off` = text only |
 | `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
+| `THINK_LIMIT` | `32000` with turbo, otherwise off | After so many tokens the thinking ends and the answer starts, so an endless loop still leads to an answer ([turbo.md](turbo.md#endless-thinking)); `0` = off |
 | `TURBO_SKIP` | `0` | Only with `start turbo`: 3 is a little faster, with a small loss of quality ([turbo.md](turbo.md)) |
 | `PORT` | `8080` | `8091` for the benchmarks |
 | `JOBS` | all cores | Parallel jobs when building the engine; fewer need less RAM |
