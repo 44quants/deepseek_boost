@@ -1,0 +1,60 @@
+Turbo with TURBO_PRIOR 0.1 to 0.3 (2026-12-29)
+
+[06:15:59] quality, prior 0.15
+KLD mean 0.32923  median 0.04030  p99 3.7960  max 10.5726
+same top-1 85.02%   mean |dlogp| of the base top-1 0.38792
+T 3  load s 24  run s 350.5  passes 1  prompt ms/chunk 9203  decode ms/chunk 8312  decode routed experts 818979: VRAM hits 50.9%, peer GPU/PCIe 39.6%, CPU 9.5%
+turbo-prior-0.15 perplexity 2.7266  divergence 0.3292  same word 85.02% | divergence +0.0029 [-0.0043 +0.0097] | same word +0.0000 [-0.3725 +0.3529]
+[06:22:16] quality, prior 0.2
+KLD mean 0.33800  median 0.04085  p99 3.8078  max 9.8868
+same top-1 84.78%   mean |dlogp| of the base top-1 0.39768
+T 3  load s 25  run s 331.3  passes 1  prompt ms/chunk 9301  decode ms/chunk 7263  decode routed experts 812990: VRAM hits 51.7%, peer GPU/PCIe 39.3%, CPU 8.9%
+turbo-prior-0.2 perplexity 2.7555  divergence 0.3380  same word 84.78% | divergence +0.0117 [+0.0041 +0.0196] | same word -0.2353 [-0.7843 +0.2941]
+[06:28:13] quality, prior 0.3
+KLD mean 0.35962  median 0.04775  p99 4.1495  max 12.7750
+same top-1 84.41%   mean |dlogp| of the base top-1 0.41923
+T 3  load s 26  run s 338.7  passes 1  prompt ms/chunk 9408  decode ms/chunk 7523  decode routed experts 804640: VRAM hits 53.2%, peer GPU/PCIe 45.2%, CPU 1.6%
+turbo-prior-0.3 perplexity 2.8245  divergence 0.3596  same word 84.41% | divergence +0.0333 [+0.0203 +0.0480] | same word -0.6078 [-1.4118 +0.1569]
+[06:34:20] speed, prior 0.15
+turbo-prior-0.15: ALL 44.8 tok/s over 5783 tokens | code 48.6 polish 44.7 english 38.6 reason 48.2 agent 15.3 | ssd 0.9%
+  each: 50.2 49.7 43.0 56.2 49.0 45.8 39.0 49.5 37.8 53.1 37.3 40.4 38.2 48.4 48.1 15.3
+  RAM available MiB: 5649
+  both GPUs max 368W, CPU max 74C
+[06:37:24] speed, prior 0.2
+turbo-prior-0.2: ALL 48.8 tok/s over 5874 tokens | code 53.4 polish 47.6 english 41.3 reason 55.3 agent 31.2 | ssd 0.8%
+  each: 54.7 57.0 48.3 56.8 54.7 50.3 43.2 52.9 40.0 54.4 41.5 42.4 40.2 51.0 59.4 31.2
+  RAM available MiB: 6070
+  both GPUs max 369W, CPU max 77C
+[06:40:20] speed, prior 0.3
+turbo-prior-0.3: ALL 53.1 tok/s over 5980 tokens | code 60.6 polish 49.3 english 43.8 reason 62.5 agent 19.8 | ssd 0.6%
+  each: 65.2 60.7 50.6 64.4 66.9 59.0 46.9 54.0 42.3 55.6 41.3 46.0 44.5 61.4 63.6 19.8
+  RAM available MiB: 5700
+  both GPUs max 374W, CPU max 75C
+[06:43:07] guard: 06:16:00 highest GPU clock so far: 1395 MHz
+DONE
+
+[06:47:53] speed, prior 0.1
+turbo-prior-0.1-2: ALL 42.5 tok/s over 6059 tokens | code 43.6 polish 43.2 english 36.6 reason 52.1 agent 25.0 | ssd 1.1%
+  each: 43.0 45.2 37.1 49.2 45.3 43.6 36.4 48.3 41.3 49.7 36.2 38.1 35.7 48.0 57.0 25.0
+[06:51:11] speed, prior 0.15
+turbo-prior-0.15-2: ALL 44.1 tok/s over 5865 tokens | code 47.6 polish 44.0 english 37.2 reason 49.6 agent 17.8 | ssd 1.0%
+  each: 46.6 51.5 39.3 52.5 49.1 49.3 38.0 48.5 38.0 52.2 37.8 39.5 34.7 49.0 50.3 17.8
+[06:54:19] strict quality, prior 0.15
+KLD mean 0.35548  median 0.09609  p99 3.3054  max 10.1544
+same top-1 80.34%   mean |dlogp| of the base top-1 0.43589
+T 3  load s 24  run s 922.6  passes 1  prompt ms/chunk 8690  decode ms/chunk 6684  decode routed experts 2441152: VRAM hits 50.6%, peer GPU/PCIe 38.4%, CPU 11.0%
+[07:10:07] strict quality, prior 0.1
+KLD mean 0.35206  median 0.09548  p99 3.3181  max 9.9852
+same top-1 80.27%   mean |dlogp| of the base top-1 0.43286
+T 3  load s 24  run s 979.7  passes 1  prompt ms/chunk 8711  decode ms/chunk 7612  decode routed experts 2466580: VRAM hits 49.3%, peer GPU/PCIe 38.0%, CPU 12.7%
+[07:26:52] strict quality, normal
+KLD mean 0.34876  median 0.09505  p99 3.2682  max 9.4606
+same top-1 80.37%   mean |dlogp| of the base top-1 0.42934
+T 3  load s 25  run s 1214.2  passes 1  prompt ms/chunk 8759  decode ms/chunk 11476  decode routed experts 2562092: VRAM hits 44.2%, peer GPU/PCIe 33.4%, CPU 22.4%
+15300 positions in 60 pieces of text
+strict-normal  perplexity 3.7283  divergence 0.3488  same word 80.37%
+strict-turbo-0.1 perplexity 3.7488  divergence 0.3521  same word 80.27% | divergence +0.0033 [+0.0005 +0.0061] | same word -0.0980 [-0.4444 +0.2222]
+strict-turbo-0.15 perplexity 3.7554  divergence 0.3555  same word 80.34% | divergence +0.0067 [+0.0033 +0.0104] | same word -0.0327 [-0.3725 +0.2876]
+strict-turbo-0.15 perplexity 3.7554  divergence 0.3555  same word 80.34% | divergence +0.0034 [+0.0004 +0.0064] | same word +0.0654 [-0.2484 +0.3856]
+[07:47:33] guard: 06:47:54 highest GPU clock so far: 1395 MHz
+DONE

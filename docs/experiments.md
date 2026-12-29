@@ -180,7 +180,7 @@ A new OpenCode chat took 70 s to its first word. What was tried, in this order (
 
 ### Turbo (2026-12-28)
 
-Letting the model prefer experts that a GPU already holds gave 42.3 instead of 26.5 tok/s on the 16 prompts, without a measurable loss of quality.
+Letting the model prefer experts that a GPU already holds gave 42.3 instead of 26.5 tok/s on the 16 prompts, with a very small loss of quality (found on 2026-12-29 with a stricter test).
 On the 120 questions of quant_sieve it needed 67 instead of 104 minutes, with the same quality.
 All settings, the numbers and the limits of this computer: [turbo.md](turbo.md). Labels `varied-dec28-*`, `hard-dec28-*`; logs `quality-dec28.txt`,
 `screen-dec28.txt` and `turbo-final-dec28.txt`.

@@ -14,7 +14,7 @@ Without the word `turbo` nothing changed: the same engine, the same settings and
 | 16 different prompts, each asked once | 26.5 tok/s | **42.3** | 46.3 |
 | 12 coding, maths and physics tasks | 43.1 tok/s, 12/12 | **68.4, 12/12** | 73.2, 12/12 |
 | The same with thinking on | 37.6 tok/s, 12/12 (26 December) | **56.7, 12/12** | 65.6, 12/12 |
-| Divergence from the full-precision model | 0.3263 | **0.3290** (no measurable change) | 0.3329 (small, but measurable) |
+| Divergence from the full-precision model | 0.3263 | **0.3290** (very small loss, only measurable with more text, [see below](#stronger-settings)) | 0.3329 (small, but measurable) |
 | Same next word as the full-precision model | 85.02% | **85.06%** | 85.06% |
 | 120 questions of quant_sieve: score | 98.2 | **97.2** (no measurable difference, see below) | not run |
 | The same: answering time | 104 min | **67 min** | not run |
@@ -46,7 +46,7 @@ Reading is as fast as before (370-450 tok/s).
 | The same: answering time | 124 min | 69 min | **66 min** |
 
 Without turbo the smaller file helps, because fewer experts have to come from the RAM and the SSD. Turbo already avoids most of those, so little is left to gain.
-Turbo does not measurably lower the quality of the 1.55-bit model either (+0.004, range -0.002 to +0.010).
+Turbo changes the divergence of the 1.55-bit model about as little as that of the 1.75-bit one (+0.004, range -0.002 to +0.010).
 
 Weaknesses that the four 1.55-bit versions (with and without turbo and uncensored) share and no 1.75-bit version showed in the ranking: asked to correct a Polish sentence, they
 also change a word that was right ("masełko" to "masło", 4 of 4), and a town name stays undeclined in a letter (3 of 4). Each of the four also got stuck in endless thinking once in the 120 questions; of the 1.75-bit
@@ -100,11 +100,29 @@ Speed is the time of one step in the quality test. Divergence is the difference 
 | + skip the three least important, always | 2.18x | +0.018 (+0.010 to +0.027) |
 | The 1.55-bit model instead | 0.94x | +0.119 (+0.087 to +0.157) |
 
+### Stronger settings
+
+`TURBO_PRIOR` sets how strongly turbo prefers the experts on a GPU (2026-12-29; speed on the 16 prompts, extra divergence on 20 and on 60 pieces of text; log `turbo-prior-dec29.txt`):
+
+| `TURBO_PRIOR` | Speed, tok/s | Extra divergence, 20 pieces | 60 pieces |
+|---|---|---|---|
+| **0.1 (turbo)** | 40.3, 41.8, 42.5 | +0.003 (-0.002 to +0.008) | **+0.003 (+0.001 to +0.006)** |
+| 0.15 | 44.8, 44.1 | +0.003 (-0.004 to +0.010) | +0.007 (+0.003 to +0.010) |
+| 0.2 | 48.8 | +0.012 (+0.004 to +0.020) | not run |
+| 0.3 | 53.1 | +0.033 (+0.020 to +0.048) | not run |
+
+- **Turbo does cost a little quality.** The first test with 20 pieces could not tell it from chance; 60 pieces can. It is very small: the 1.55-bit model loses 36 times as
+  much (+0.119), and how often the model picks the same next word as the full one does not change measurably (80.27% against 80.37%).
+- **0.1 stays the default.** 0.15 is 7% faster but doubles that loss, and the 120 questions of quant_sieve were only run with 0.1.
+- To try one: `TURBO_PRIOR=0.15 deepseek-fast-basalt start turbo`.
+
+### Other results
+
 - **An idea that failed:** a smaller bonus of 0.05 for experts in the RAM, so that the SSD is avoided first. It was slower than turbo
   (30.8 against 32.6 tok/s in a short test), because it gave the CPU more work. Removed.
 - **The newer engine alone** gave 24.4 instead of 22.9 tok/s in one short test. That is too small and too short a test to be sure.
 
-To judge another setting: `scripts/quality.sh LABEL [engine options]`, then `scripts/quality_compare.py BASELINE LABEL`.
+To judge another setting: `CHUNKS=60 scripts/quality.sh LABEL [engine options]` (15-20 min; the default of 20 pieces misses small losses), then `scripts/quality_compare.py BASELINE LABEL`.
 
 ## Why not 300 tokens per second
 

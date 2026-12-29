@@ -169,6 +169,7 @@ Set them in the environment, or edit `scripts/config.sh`.
 | `PROMPT_CACHE_GIB` | `8` | Disk space for saved prompts with `deepseek.sh`; 0 = off (section 4) |
 | `WORKERS` | `12` | CPU threads for experts; 9-14 were similar, 19 was slower |
 | `THINK_LIMIT` | `32000` with turbo, otherwise off | After so many tokens the thinking ends and the answer starts, so an endless loop still leads to an answer ([turbo.md](turbo.md#endless-thinking)); `0` = off |
+| `TURBO_PRIOR` | `0.1` | Only with `start turbo`: higher is faster and less accurate ([turbo.md](turbo.md#stronger-settings)) |
 | `TURBO_SKIP` | `0` | Only with `start turbo`: 3 is a little faster, with a small loss of quality ([turbo.md](turbo.md)) |
 | `PORT` | `8080` | `8091` for the benchmarks |
 | `JOBS` | all cores | Parallel jobs when building the engine; fewer need less RAM |

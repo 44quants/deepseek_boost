@@ -26,7 +26,7 @@ These start and stop their own server on port 8091. **They do not cap the GPU cl
 |---|---|---|
 | `varied.sh LABEL` | The honest speed test: 16 different prompts, each asked once, with a power log | 4 min |
 | `hard.sh LABEL` | 12 coding, maths and physics tasks with checked answers. `BENCH_ARGS="--think --max 6000"` turns thinking on | 3-6 min |
-| `quality.sh LABEL` | How far the predictions are from the full-precision model, at 5,100 text positions; `TURBO=1` tests turbo. The most sensitive quality test here | 7 min |
+| `quality.sh LABEL` | How far the predictions are from the full-precision model, at 5,100 text positions; `TURBO=1` tests turbo. The most sensitive quality test here; `CHUNKS=60` also finds small losses (15-20 min) | 7 min |
 | `quality_compare.py BASELINE LABEL...` | Compares `quality.sh` runs and says whether a difference is measurable. Needs no GPU | seconds |
 | `sweep.sh LABEL` | Quick comparison: a few prompts, asked twice. The second pass is faster than real use | 1-3 min |
 | `compare.sh` | Runs `sweep.sh` for several settings, one per input line: `LABEL ENV=value \| engine options` | per line as above |

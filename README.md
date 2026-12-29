@@ -22,7 +22,7 @@ repository, and a 1.75-bit model from
 In quant_sieve DeepSeek solved every coding-agent task. For the longest one, `kiln`, the first limit of 15 minutes was too short; with 60 minutes
 the 1.75-bit model needed 20 and the 1.55-bit one 36. The best Ollama model tested there, qwen3.8:27b, scored 92.4 and is about three times faster.
 
-**Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct), with no measurable loss in the quality test. The 120 questions of
+**Turbo (2026-12-28):** 42.3 tok/s on the 16 prompts and 68.4 on the 12 tasks (12/12 correct). The strict quality test shows a very small loss, 36 times smaller than that of the 1.55-bit model. The 120 questions of
 quant_sieve took 67 instead of 104 minutes, with the same quality (97.2, a difference within chance): [docs/turbo.md](docs/turbo.md).
 With turbo the 1.55-bit model is not faster than the 1.75-bit one (39-40 against 40-42 tok/s) and still less accurate, so use `start turbo` without `small`.
 
