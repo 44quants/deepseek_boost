@@ -58,7 +58,7 @@ cmd_start() {
   [ -x "$BASALT/bin/basalt" ] || { echo "No engine in $BASALT. Run: $D/setup.sh engine"; return 1; }
   [ -f "$MODEL" ] || { echo "No model at $MODEL. Run: $D/setup.sh model (or model-small)"; return 1; }
   if ss -ltn | grep -q ":$PORT "; then
-    echo "Port $PORT is used by another program. If it is the slow server, stop it with: deepseek-slow-llama stop"; return 1
+    echo "Port $PORT is used by another program (see: ss -ltnp). Stop it, or start with another PORT"; return 1
   fi
   local free; for _ in $(seq 1 20); do      # right after a stop, the RAM takes a moment to come back
     free=$(awk '/MemAvailable/{printf "%d", $2/1048576}' /proc/meminfo)

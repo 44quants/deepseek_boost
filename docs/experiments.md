@@ -189,7 +189,7 @@ All settings, the numbers and the limits of this computer: [turbo.md](turbo.md).
 
 Two published uncensored versions run as our model plus a small file with replacement matrices. They are as fast as the normal model,
 and refused none of 10 borderline requests (the normal model: 2 without and 1 with thinking). The method and the numbers are in
-[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`, `refusals-*`. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.4 and the normal one 98.2; a second run moves such a score by up to a point.
+[uncensored.md](uncensored.md); labels `varied-v175-dec27`, `varied-unc-ou`, `varied-unc-cr`. The answers to the borderline requests are not published. On the 120 questions of quant_sieve the uncensored 1.75-bit scored 97.4 and the normal one 98.2; a second run moves such a score by up to a point.
 
 ## 6. Mistakes, so nobody repeats them
 

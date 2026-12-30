@@ -1,11 +1,42 @@
 # deepseek_boost
 
-DeepSeek-V4.1-Flash-1214 (748B parameters, all 384 experts per layer) running locally on two RTX 3090s and 62 GB of RAM at
-**about 27 tokens per second** on mixed text, or **about 42 with [turbo](docs/turbo.md)**. The starting point was 3.8 tok/s with llama.cpp.
+**Run DeepSeek-V4.1-Flash, a 748-billion-parameter model, at home: two RTX 3090s, 62 GB of RAM and a fast SSD.**
 
-It uses [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), an open-source inference engine, with a patch from this
-repository, and a 1.75-bit model from
+It writes about **27 tokens per second** on mixed text, or about **42 with [turbo](docs/turbo.md)**, with all 384 experts per layer in place.
+Everything runs on your own computer, behind an OpenAI-compatible API.
+
+This repository has the engine patch, scripts to install and run it, and every measurement, including what didn't work. It builds on
+[Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), an open-source inference engine, and a 1.75-bit model from
 [florian862-art](https://huggingface.co/florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt).
+
+> **Before you start**
+> - **Measured on one computer only.** Yours will differ, see [other computers](docs/setup.md#6-another-computer).
+> - **It loads the power supply hard.** This PC switched off twice until the GPU clocks were capped. The start script sets the cap, the benchmark
+>   scripts don't: read [power-cuts.md](docs/power-cuts.md) first.
+> - **The cards ran with [gpu-unlock](https://github.com/Zagitta/gpu-unlock)** in all measurements. It isn't required, but without it long prompts may
+>   be read more slowly.
+
+## What you need
+
+| | |
+|---|---|
+| Graphics cards | Two RTX 30-series cards with 24 GB each |
+| Memory | 64 GB, of which about 51 GB must be free at the start |
+| Disk | NVMe SSD, about 3.5 GB/s, with 300 GB free for each model |
+| System | Linux with systemd, the NVIDIA driver and CUDA. Tested on Arch Linux |
+
+## Quick start
+
+```bash
+git clone https://github.com/44quants/deepseek_boost.git && cd deepseek_boost
+export DEEPSEEK_ROOT=/path/on/fast/nvme      # add this line to your shell profile, too
+
+scripts/setup.sh engine test                 # clone, patch and build the engine, about 4 minutes
+scripts/setup.sh model                       # download the model, 300 GB
+scripts/deepseek.sh start                    # http://127.0.0.1:8080/v1
+```
+
+The packages to install first, a check that it works, and the settings are in **[docs/setup.md](docs/setup.md)**.
 
 ## Results (2026-12-26 and 27)
 
@@ -16,6 +47,10 @@ repository, and a 1.75-bit model from
 | 16 different prompts, each asked once | not run | **27.6-28.3 tok/s** | 29.4 tok/s |
 | 5 short questions | 3.8 tok/s | not comparable | not comparable |
 
+The llama.cpp column is where this project started. It used other prompts and a 3-bit model, so the two speeds show the way travelled, not an exact factor.
+
+| | llama.cpp, 3-bit | **1.75-bit (default)** | 1.55-bit (`small`) |
+|---|---|---|---|
 | 120 questions of [quant_sieve](https://github.com/44quants/quant_sieve) (coding agents, logic, English, Polish) | not run | **98.2 of 100** | 96.5 |
 | First word of a new OpenCode chat, with [saved prompts](docs/setup.md#saved-prompts) | not run | **7.3 s** (70 s without) | not run |
 
@@ -40,10 +75,8 @@ deepseek-fast-basalt status         # also: restart, log, help
 deepseek-fast-basalt stop
 ```
 
-It runs in the background, so the terminal can be closed. The command is a link in `~/.local/bin` to `scripts/deepseek.sh`.
-
-The old llama.cpp server on this computer has the same commands under the name `deepseek-slow-llama` (it was called `deepseek`
-before 2026-12-27; it is not part of this repository). Both use port 8080, so only one can run.
+It runs in the background, so the terminal can be closed. For the short name, link the script once:
+`ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 
 - The first start after a boot asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
   cap. See [docs/power-cuts.md](docs/power-cuts.md).
@@ -70,7 +103,7 @@ before 2026-12-27; it is not part of this repository). Both use port 8080, so on
 |---|---|
 | `scripts/` | Installation, daily use and benchmarks. Every script is described in [scripts/README.md](scripts/README.md) |
 | `patches/` | `basalt-3090-final.patch` is the one in use, `basalt-3090-turbo.patch` the one for turbo. `tight-spill.patch` is only our own change, without the upstream commits |
-| `results/` | Every benchmark's answers and speeds as JSON; `results/logs/` has engine logs and power recordings |
+| `results/` | Answers and speeds of the benchmarks as JSON (without the answers of the refusal test); `results/logs/` has engine logs and power recordings |
 | `tools/cache-sim/` | Recorded expert lookups and a simulator that replays them against cache policies |
 | `tools/limits/` | Two calculations behind [docs/turbo.md](docs/turbo.md): the time of a step, and the best possible placement of experts |
 | `examples/blender-ai/` | OpenCode settings and working rules for a Blender project folder |
@@ -84,3 +117,16 @@ The engine is [Basalt](https://github.com/jesdga95/basalt) (MIT) and its RTX 30-
 [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere). The patch contains code from both, under their MIT licence,
 including three upstream commits. Two of its ideas were described first in upstream issues
 [#4192](https://github.com/jesdga95/basalt/issues/4192) and [#2978](https://github.com/jesdga95/basalt/issues/2978).
+
+## Support
+
+This is a personal project, and **support is best effort**: I read issues when I have time, and can't promise answers, fixes or dates. Results from
+other computers, bug reports and pull requests are welcome.
+
+It comes without any warranty. It puts a heavy load on graphics cards and power supplies, so you use it at your own risk. The project isn't
+affiliated with DeepSeek, NVIDIA or the Basalt authors.
+
+## Licence
+
+[MIT](LICENSE), Copyright (c) 2026 Krzysztof Suchcicki, the same licence as Basalt, so that its authors can use the patches.
+Notices for the included code: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Part of [44quants](https://github.com/44quants).

@@ -6,7 +6,7 @@ import os, pathlib; R=pathlib.Path(__file__).resolve().parent.parent/"cache-sim/
 raw=array.array("h", lzma.open(R).read()); by=[[] for _ in range(NL)]; i=0
 while i<len(raw):
     l,k=raw[i],raw[i+1]; by[l].append(list(dict.fromkeys(x for x in raw[i+2:i+2+k] if x>=0))); i+=2+k
-b=open(os.environ.get("DEEPSEEK_ROOT","/mnt/data/basalt")+"/engine/data/profiles/deepseek41-40x384.prof","rb").read(); prof=[[] for _ in range(NL)]
+b=open(os.environ.get("DEEPSEEK_ROOT",os.path.expanduser("~/basalt"))+"/engine/data/profiles/deepseek41-40x384.prof","rb").read(); prof=[[] for _ in range(NL)]
 for l,e in struct.iter_unpack("<HH", b[20:20+4*NL*NE]): prof[l].append(e)
 def belady(a):
     L,cap,lim=a; seq=by[L]; pos=[[] for _ in range(NE)]

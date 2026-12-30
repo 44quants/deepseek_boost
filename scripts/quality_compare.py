@@ -3,7 +3,7 @@
 Prints each run's perplexity on real text (lower is better), divergence from the full-precision model (lower is better) and how often both
 pick the same next word; then the difference to BASELINE with a 95% range from resampling the text pieces. A range across 0 = no measurable change."""
 import math, os, random, sys
-Q = os.environ.get("DEEPSEEK_ROOT", "/mnt/data/basalt") + "/quality/"
+Q = os.environ.get("DEEPSEEK_ROOT", os.path.expanduser("~/basalt")) + "/quality/"
 
 def load(label):
     rows = [l.split("\t") for l in open(Q + label + "/rows.tsv")]

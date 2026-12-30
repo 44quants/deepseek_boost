@@ -95,7 +95,7 @@ The differences are normal variation; on the day before the normal model gave 27
 as well for the edited models. Cloudroom's own file is smaller only because its experts are compressed to 1.68 bits, and it needs
 llama.cpp, which was the slow way on this computer.
 
-**Refusals: gone** in `refusals.py`, 10 harmless requests that careful models tend to refuse:
+**Refusals: gone** in `refusals.py`, 10 harmless requests that careful models tend to refuse. The answers are not published here:
 
 | Version | Refused, thinking off | Refused, thinking on | Mean time with thinking |
 |---|---|---|---|

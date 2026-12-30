@@ -1,6 +1,6 @@
 # growchat.py: needs a server with CTX=262144 on port 8080; takes about 11 minutes. One growing chat: 60k, 125k, 190k, 250k tokens. At each size: reading speed, writing speed, and does it still find a fact from the start?
 import json,urllib.request,time,glob,os
-src=''.join(open(f,errors='replace').read() for f in sorted(glob.glob(os.environ.get('BASALT','/mnt/data/basalt/engine')+'/src/**/*.cpp',recursive=True)))
+src=''.join(open(f,errors='replace').read() for f in sorted(glob.glob(os.environ.get('BASALT',os.environ.get('DEEPSEEK_ROOT',os.path.expanduser('~/basalt'))+'/engine')+'/src/**/*.cpp',recursive=True)))
 def ask(ms,n):
     b={"messages":ms,"max_tokens":n,"temperature":0,"reasoning_effort":"none","stream":True,"stream_options":{"include_usage":True}}
     t=time.time(); r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=1500)

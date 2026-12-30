@@ -2,7 +2,7 @@
 # DeepSeek-V4.1-Flash-1214 K128A (expert-pruned) on 2x RTX 3090 with the installed llama.cpp.
 # Reuses the Engram table of the UD-IQ3_XXS download. Same desktop safety limits as serve.sh.
 set -euo pipefail
-R=/mnt/data/unsloth
+R=${UNSLOTH_ROOT:-$HOME/unsloth}
 CTX=${CTX:-16384} UBATCH=${UBATCH:-512} THREADS=${THREADS:-8} PORT=${PORT:-8091}
 exec systemd-run --user --scope --quiet --collect --unit=deepseek-k128a \
   -p CPUQuota=1400% -p ManagedOOMMemoryPressure=kill --same-dir -- \

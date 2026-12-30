@@ -152,7 +152,7 @@ right after a fresh start (2026-12-27):
 The model's start (about 32 s) cannot get much faster: it reads 75 GB, and this motherboard limits each SSD to about 3.5 GB/s. The
 CUDA cache that fixed slow Ollama loads does not help here, because the engine is compiled for the RTX 3090 in advance.
 
-The server listens only on this computer. The old llama.cpp server uses the same port, so only one of them can run.
+The server listens only on this computer.
 
 ## 5. Settings
 
@@ -160,7 +160,7 @@ Set them in the environment, or edit `scripts/config.sh`.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `DEEPSEEK_ROOT` | `/mnt/data/basalt` | Folder for the engine, models and logs |
+| `DEEPSEEK_ROOT` | `~/basalt` | Folder for the engine, models and logs |
 | `CUDA_HOME` | `/opt/cuda` | CUDA toolkit; `/usr/local/cuda` on many systems |
 | `GPUS` | `1,0` | Main card first. Here card 0 also draws the desktop, so card 1 is the main one |
 | `RAM_GIB` | `45` | RAM the model locks. Lower is slower, because more is read from the SSD |
@@ -206,7 +206,7 @@ With 128 GB of RAM nothing would have to be read from the SSD while generating. 
 |---|---|
 | The PC switches off instantly | Clock cap missing: [power-cuts.md](power-cuts.md) |
 | "Only N GiB of RAM is available" | Close programs, or start with the smaller `RAM_GIB` it suggests |
-| "Port 8080 is used by another program" | On the original computer probably the old llama.cpp server: `deepseek-slow-llama stop` |
+| "Port 8080 is used by another program" | `ss -ltnp` shows which one. Stop it, or start with another `PORT` |
 | Out of GPU memory at start | Something else uses the cards. `nvidia-smi` shows what; unload Ollama models with `ollama stop NAME` |
 | `no grouped expert kernels for gate/up ? (214)` | The 1.55-bit model on an engine without the patch |
 | About 15-18 tok/s | The "tight spill" line is missing from the engine log. Check that `BASALT` points to the patched engine |

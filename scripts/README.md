@@ -15,8 +15,6 @@
 
 To put it in the PATH on another computer: `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 
-On the original computer, `deepseek-slow-llama` controls the old llama.cpp server. It is not part of this repository.
-
 ## Benchmarks
 
 These start and stop their own server on port 8091. **They do not cap the GPU clocks:** after a reboot run
