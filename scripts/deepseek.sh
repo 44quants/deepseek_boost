@@ -10,6 +10,7 @@
 #   deepseek-fast-basalt start small turbo               1.55-bit with turbo
 #   deepseek-fast-basalt start small uncensored          1.55-bit, uncensored
 #   deepseek-fast-basalt start small turbo uncensored    1.55-bit, both
+#   deepseek-fast-basalt start turbo nocap               UNSAFE, only for tuning the power supply: no GPU clock cap, asks you to confirm
 #       The words work in any order. "uncensored" is Cloudroom's version; "openuncensored" is the other one (docs/uncensored.md)
 #   deepseek-fast-basalt stop           Stop it (frees the GPUs and RAM)
 #   deepseek-fast-basalt restart        Stop + start (takes the same words as start)
@@ -37,14 +38,25 @@ capped() { [ "$(cat "$CAP" 2>/dev/null)" = "$(cat /proc/sys/kernel/random/boot_i
 running() { systemctl --user is-active -q "$UNIT"; }
 health() { curl -s --max-time 3 "$URL/health" 2>/dev/null | grep -q '"loaded": *true'; }
 
+# The PC can switch off within minutes, so a person has to agree, every time.
+confirm_nocap() {
+  if capped; then echo "The 1400 MHz cap is still set. Remove it first: $ME uncap"; return 1; fi
+  [ -t 0 ] || { echo "nocap needs a person to confirm it: run it in a terminal."; return 1; }
+  echo "WARNING: starting without the GPU clock cap. This PC switched off three times that way, once after"
+  echo "8 minutes with a single agent. Save your work first. See docs/power-cuts.md."
+  local answer; read -rp 'Type "yes" to start anyway: ' answer
+  [ "$answer" = yes ] || { echo "Not started."; return 1; }
+}
+
 cmd_start() {
-  local a edits=
+  local a edits='' nocap=''
   for a in "$@"; do case $a in
     small) export MODEL=$MODEL_155 ;;
     uncensored) edits=cloudroom ;;
     openuncensored) edits=openuncensored ;;
     turbo) export TURBO=1 BASALT=$ENGINE_TURBO THINK_LIMIT=${THINK_LIMIT:-32000} ;;
-    *) echo "unknown word: $a (known: small, uncensored, turbo, in any combination)"; return 1 ;;
+    nocap) nocap=1 ;;
+    *) echo "unknown word: $a (known: small, uncensored, turbo, nocap, in any combination)"; return 1 ;;
   esac; done
   if [ -n "$edits" ]; then
     export EDITS=$UNCENSORED/$edits.safetensors ALIAS; ALIAS=$(basename "$MODEL" .basalt)-$edits
@@ -68,7 +80,9 @@ cmd_start() {
     echo "Only $free GiB of RAM is available; need $((RAM_GIB + 6)). Close some programs or start with RAM_GIB=$((free > 12 ? free - 6 : 6))."; return 1
   fi
   # docs/power-cuts.md; the cap is gone after a reboot, so remember in which boot it was set
-  if [ -z "${SKIP_CLOCK_CAP:-}" ] && ! capped; then
+  if [ -n "$nocap" ]; then
+    confirm_nocap || return 1
+  elif [ -z "${SKIP_CLOCK_CAP:-}" ] && ! capped; then
     echo "Capping GPU clocks at 1400 MHz (undo later: $ME uncap)"
     local ask=; [ -t 0 ] || ask=-n        # without a terminal nobody can type a password
     sudo $ask nvidia-smi -lgc 210,1400 >/dev/null || {
@@ -119,6 +133,6 @@ case "${1:-help}" in
   restart) cmd_stop && cmd_start "${@:2}" ;;
   status) cmd_status ;;
   log|logs) exec tail -n 40 -f "$LOG" ;;
-  help|-h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "unknown command: $1"; sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  help|-h|--help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $1"; sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

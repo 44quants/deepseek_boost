@@ -2,7 +2,8 @@
 
 **Rule: never run this model without the GPU clock cap, not even for a single chat or agent.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it at the first start after a boot.
 Later starts need no password: the script remembers in which boot it set the cap. Remove the cap only with `deepseek-fast-basalt uncap`,
-otherwise the script does not know that it is gone. Started without a terminal and with no cap set, it refuses to start.
+otherwise the script does not know that it is gone. For tuning the power supply (below), `deepseek-fast-basalt start turbo nocap` starts
+without the cap: it warns, asks you to type "yes", and leaves the clocks as they are. Started without a terminal and with no cap set, it refuses to start.
 
 ```bash
 sudo nvidia-smi -lgc 210,1400     # cap both cards at 1400 MHz; gone after a reboot
@@ -86,6 +87,7 @@ sudo nvidia-smi -rgc          && scripts/varied.sh psu-nocap     # no cap at all
 - [ ] Compare the speeds. The model often waits for the CPU and the SSD, so the gain may be small. If it is, keep the cap: less heat, noise and risk.
 - [ ] If no cap is clearly faster, repeat the last line for at least an hour in total. The first cuts did not come at once, so one good run proves
       nothing.
+- [ ] Then try real use, with your work saved: `deepseek-fast-basalt uncap`, then `deepseek-fast-basalt start turbo nocap`.
 - [ ] Afterwards set the cap again with `sudo nvidia-smi -lgc 210,1400`, until the hour without a cap has passed.
 
 **If it switches off again:** the last seconds are in `$DEEPSEEK_ROOT/logs/power-psu-*.csv`. Go back to 1400 MHz, which has held so far, and suspect
