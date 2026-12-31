@@ -23,8 +23,8 @@
 #   THINK_LIMIT=32000 (after so many tokens the thinking ends and the answer starts, against endless loops; 0 = off; on by default only with turbo)
 # Example: RAM_GIB=40 deepseek-fast-basalt start
 #
-# The first start after a boot asks for the sudo password: it caps the GPU clocks, because the PC lost power twice under this
-# load without the cap. Remove the cap only with "uncap", or a later start will not know that it is gone.
+# The first start after a boot asks for the sudo password: it caps the GPU clocks, because without the cap the PC lost power
+# three times, once with a single agent. Remove the cap only with "uncap", or a later start will not know that it is gone.
 # API: http://127.0.0.1:8080/v1   Docs: README.md and docs/ in the deepseek_boost repository
 set -uo pipefail
 D=$(dirname "$(readlink -f "$0")"); . "$D/config.sh"

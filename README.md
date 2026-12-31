@@ -11,7 +11,7 @@ This repository has the engine patch, scripts to install and run it, and every m
 
 > **Before you start**
 > - **Measured on one computer only.** Yours will differ, see [other computers](docs/setup.md#6-another-computer).
-> - **It loads the power supply hard.** This PC switched off twice until the GPU clocks were capped. The start script sets the cap, the benchmark
+> - **It loads the power supply hard.** This PC switched off three times without a cap on the GPU clocks. The start script sets the cap, the benchmark
 >   scripts don't: read [power-cuts.md](docs/power-cuts.md) first.
 > - **The cards ran with [gpu-unlock](https://github.com/Zagitta/gpu-unlock)** in all measurements. It isn't required, but without it long prompts may
 >   be read more slowly.
@@ -78,8 +78,8 @@ deepseek-fast-basalt stop
 It runs in the background, so the terminal can be closed. For the short name, link the script once:
 `ln -s "$PWD/scripts/deepseek.sh" ~/.local/bin/deepseek-fast-basalt`
 
-- The first start after a boot asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power twice without the
-  cap. See [docs/power-cuts.md](docs/power-cuts.md).
+- The first start after a boot asks for the sudo password to **cap the GPU clocks at 1400 MHz**. Do not skip this: the PC lost power three times without
+  the cap, once with a single agent. See [docs/power-cuts.md](docs/power-cuts.md).
 - It needs about 51 GB of free RAM and nearly fills both cards, so stop other GPU programs (Ollama models) first.
 - In OpenCode choose `deepseek-local/deepseek-v41-flash`. OpenCode sends about 11,000 tokens of instructions with
   every new chat. The first chat of the day in a folder takes about a minute to answer; after that a new chat starts answering in
@@ -95,7 +95,7 @@ It runs in the background, so the terminal can be closed. For the short name, li
 | [docs/uncensored.md](docs/uncensored.md) | The uncensored versions: how to install and switch them, how they run here without downloading a whole model, what we did and measured, how to add another |
 | [docs/experiments.md](docs/experiments.md) | Everything that was tried, with numbers: what worked, what did not, mistakes, open ideas |
 | [docs/blender.md](docs/blender.md) | Let the model build things in Blender: installation, use, safety, what was measured |
-| [docs/power-cuts.md](docs/power-cuts.md) | The two power cuts, the evidence, the clock cap, the power supply |
+| [docs/power-cuts.md](docs/power-cuts.md) | The power cuts, the evidence, the clock cap, the power supply |
 
 ## Folders
 

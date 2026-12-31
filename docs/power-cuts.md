@@ -1,6 +1,6 @@
 # The power cuts
 
-**Rule: never run this model without the GPU clock cap.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it at the first start after a boot.
+**Rule: never run this model without the GPU clock cap, not even for a single chat or agent.** `deepseek-fast-basalt start` (`scripts/deepseek.sh`) sets it at the first start after a boot.
 Later starts need no password: the script remembers in which boot it set the cap. Remove the cap only with `deepseek-fast-basalt uncap`,
 otherwise the script does not know that it is gone. Started without a terminal and with no cap set, it refuses to start.
 
@@ -11,7 +11,9 @@ deepseek-fast-basalt uncap        # remove the cap (runs: sudo nvidia-smi -rgc)
 
 The benchmark scripts do **not** set the cap. After a reboot, run the first command before any benchmark.
 
-## What happened (2026-12-26)
+## What happened
+
+2026-12-26, under heavy load:
 
 | Time | Event |
 |---|---|
@@ -31,6 +33,10 @@ Last recorded values before the second cut (`results/logs/power-crash-2216.csv`)
 
 With the cap, both GPUs together drew at most 339 W (about 275 W on average) and the CPU reached 76 °C.
 
+**2026-12-31, under light load:** we tried whether one agent, with one request at a time, can do without the cap. It can't. The PC switched off at
+02:15, eight minutes after the start, again instantly and with no errors in the system logs. In the first minute both GPUs together had drawn up to
+445 W; the later readings are lost. So the cap is not only for benchmarks.
+
 ## The likely cause (not proven)
 
 The power supply is a be quiet! Dark Power Pro P11 1000 W, six years old. It is not one 1000 W output: its 12 V supply is
@@ -44,7 +50,7 @@ starts and stops both GPUs and the CPU many times per second, which is harder on
 That explains why the power limit did not help (`-pl` reacts too slowly) and why the clock cap did: a lower clock also lowers
 the voltage and the spikes. Other causes are still possible: ageing of the supply, a cable, or the PCIe riser that one of the
 cards uses. The cards also run with [gpu-unlock](https://github.com/Zagitta/gpu-unlock), which lets them do FP16/BF16 matrix maths
-at full speed. It was active during both cuts and may make the spikes higher; this was not tested.
+at full speed. It was active during the first two cuts and may make the spikes higher; this was not tested.
 
 ## To do: join the power supply's rails
 

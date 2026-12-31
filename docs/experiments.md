@@ -197,7 +197,7 @@ and refused none of 10 borderline requests (the normal model: 2 without and 1 wi
 |---|---|
 | The options that made turbo possible were in the engine from the start and were not tried for two days | Read the engine's list of options before writing a patch |
 | The fastest turbo setting looked best until the quality test showed a real loss; 12/12 on the tasks did not show it | Use `quality.sh`; the 12 tasks are too easy |
-| Two instant power cuts during benchmarks | [power-cuts.md](power-cuts.md) |
+| Three instant power cuts, two of them during benchmarks | [power-cuts.md](power-cuts.md) |
 | The first explanation, a simple overload, was wrong: the second cut came at about 400 W for both GPUs, with 250 W limits set | Log power to disk before drawing conclusions |
 | A download paused with `kill -STOP` was treated as ended and failed after 60 GB | Let downloads run, or stop and resume them properly |
 | The first simulator overflowed a 16-bit number, looped and used 50 GB of RAM until the system killed it | Limit memory for experiments: `ulimit -v` |
