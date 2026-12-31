@@ -129,4 +129,4 @@ affiliated with DeepSeek, NVIDIA or the Basalt authors.
 ## Licence
 
 [MIT](LICENSE), Copyright (c) 2026 Krzysztof Suchcicki, the same licence as Basalt, so that its authors can use the patches.
-Notices for the included code: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Part of [44quants](https://github.com/44quants).
+Notices for the included code: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Part of [44quants](https://44quants.com).
